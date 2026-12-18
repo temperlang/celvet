@@ -2,8 +2,8 @@
 
 Celvet implements Google's Common Expression Language (CEL) in pure
 Temper: one source, the same behavior in C++, C#, Java, JavaScript,
-Lua, Python, and Rust. Nothing past phase 1 is built yet; the rest is a
-plan, and open to change.
+Lua, Python, and Rust. Phase 1 is built, and `matches` from phase 2;
+the rest is a plan, and open to change.
 
 ## Why
 
@@ -54,6 +54,11 @@ vendored at a pinned commit:
   `CelUint`, `CelDouble`, `CelString`, `CelBytes`, `CelList`, `CelMap`,
   `CelType`, and `CelError`. Errors are values inside the evaluator,
   which is what CEL's absorption rules want.
+- **Declared errors:** Celvet's are under one root, `CelvetError`. The
+  parser throws a `CelSyntaxError` (message and offset), which
+  `compileCel` turns into its result for now (see question 1).
+  Internal helpers that may not have an answer, like reading a number,
+  return null.
 - **Integers:** Temper's `Int64` wraps, so every operation checks its
   operands first, in pure Temper. `uint` has no Temper type: its bits
   live in an `Int64`, with unsigned comparison, division, and
@@ -73,10 +78,18 @@ vendored at a pinned commit:
   variables first, then `container.name` outward, with a leading `.`
   for the root only, and the longest qualified variable name in a
   selection chain (`a.b.c`).
-- **Regex:** no regex engine of Celvet's own. RE2-dialect parsing is
-  planned as a module of a shared Temper regex parser library, matching
-  through `std/regex`; `matches` will sit behind a small internal
-  interface, and returns an error until then.
+- **Regex:** no regex engine of Celvet's own. The Temper regex
+  parser's RE2 dialect, copied into `src/regex/` (see its README),
+  parses a pattern into a `std/regex` node that matches anywhere in a
+  text, which `std/regex` matches, so a pattern means the same in every
+  language. A literal pattern compiles once, with the program; any
+  other each time it's used. A pattern that isn't valid RE2 is an
+  evaluation error, as CEL says, so `&&` and `||` absorb it. The
+  dialect also rejects, as errors, what `std/regex` can't yet say the
+  same way everywhere: `^` and `$` under `(?m)`, `\B`, Unicode classes
+  (`\pL`, `\p{Greek}`), and `(?i)` on letters past ASCII. Groups don't
+  capture. RE2's limits apply: repeat counts up to 1000, and patterns
+  up to 1000 code points and classes once repeats are expanded.
 - **Protobuf messages** are out of scope. Message literals parse, and
   evaluate to an error. A later object interface (`CelObjectType` and
   `CelObject`, declared fields for the checker, host lookups) gives
@@ -94,10 +107,11 @@ listed by hand in `tests/conformance/skips.toml` (empty now). The goal
 is no backend-specific skips: a case failing in one language and not
 another is a bug.
 
-Today, 1,145 of the suite's 2,923 cases run, and all pass on all seven
+Today, 1,154 of the suite's 2,923 cases run, and all pass on all seven
 backends. The rest are skipped: 929 cases of extensions (including
-`macros2`, the two-variable comprehensions), 673 needing protobuf
-messages, 97 timestamps and durations, 70 checker-only, and 9 `matches`.
+`macros2`, the two-variable comprehensions, and one `matches` case
+inside `cel.block`), 673 needing protobuf messages, 97 timestamps and
+durations, and 70 checker-only.
 
 ## Phases
 
@@ -108,15 +122,39 @@ messages, 97 timestamps and durations, 70 checker-only, and 9 `matches`.
    fixed offsets in pure Temper, IANA zones through an interface with
    host-backed defaults), `matches` via the shared RE2 parser, JSON
    values in and out.
+   *`matches` done* (2026-12-18): the suite's 9 cases pass on all seven
+   backends, with Temper's regex-consistency fixes and, on Lua, the
+   regex engine's regenerated runtime.
 3. **Checker, planner, and cost:** declarations, overloads, a checked
    and planned tree, cel-go's static cost estimates and runtime limits,
    unknowns and partial evaluation. First release, as beta.
 4. **Extensions and Kubernetes:** cel-go's extensions (strings, math,
    lists, sets, encoders, optionals, bindings, two-variable
-   comprehensions), then Kubernetes' libraries and structural schemas,
-   for checking CRD rules offline.
+   comprehensions, regex; see [below](#the-regex-extension)), then
+   Kubernetes' libraries and structural schemas, for checking CRD rules
+   offline.
 5. **Site:** a playground running one expression in all seven
    languages, with the conformance table.
+
+## The regex extension
+
+cel-go's regex extension (`regex.extract`, `regex.extractAll`, and
+`regex.replace` with `\1` to `\9`; conformance file
+`regex_ext.textproto`, 56 cases) is future work: unlike `matches`, it
+exposes captures, so the RE2 dialect must emit them (today its groups
+never capture), with RE2's meaning (a capture keeps its last value).
+
+Hosts disagree on captures inside repeats: JavaScript clears a
+repeat's captures before each pass, so `(?:(a)|b)+` on `ab` captures
+nothing, while the others keep the last value set (`a`); and they
+differ on passes that match the empty string. `std/regex` should
+settle this before the extension lands, most likely by accepting only
+repeats where every host agrees: a repeat holding a capture must not
+match the empty string where it has optional passes, and each capture
+inside it must be set on every pass (not under `|` or a `?`, `*`, or
+`{0,n}`). The extension's conformance cases put no capture inside a
+repeat, so they'd all pass; a user pattern that breaks the rule would
+be an evaluation error, a documented departure from cel-go.
 
 ## Known gaps
 

@@ -46,11 +46,11 @@ every backend; none is skipped for one backend only.
 | proto3 | 129 | 0 | protobuf messages: out of scope (129) |
 | regex_ext | 56 | 0 | extension library: phase 4 (56) |
 | sets_ext | 112 | 0 | extension library: phase 4 (112) |
-| string | 51 | 42 | matches: waits for RE2 syntax support (9) |
+| string | 51 | 51 |  |
 | string_ext | 216 | 0 | extension library: phase 4 (216) |
 | timestamps | 94 | 0 | protobuf messages: out of scope (2); timestamps and durations: phase 2 (92) |
 | type_deduction | 106 | 26 | check only: needs the type checker (phase 3) (70); protobuf messages: out of scope (10) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 1145 | 1778 |
+| **all** | 2923 | 1154 | 1769 |
 <!-- /table -->

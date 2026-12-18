@@ -1,0 +1,17 @@
+// The errors the dialects throw.
+
+/** The root of this library's errors. */
+export sealed interface RegexError extends Error {}
+
+/** Where and why a pattern doesn't parse, in any dialect. */
+export class RegexSyntaxError(
+  /** Code points before the problem. */
+  public offset: Int,
+  /** Both, as `at position 2: unmatched ')'`. */
+  public message: String,
+) extends RegexError {}
+
+/** The error at offset, for the dialects' parsers. */
+export let syntaxErrorAt(offset: Int, problem: String): RegexSyntaxError {
+  new RegexSyntaxError(offset, "at position ${offset}: ${problem}")
+}

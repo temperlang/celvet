@@ -14,10 +14,10 @@ grammar parses, macros included, and expressions evaluate with CEL's
 semantics: 64-bit integers whose overflow is an error, `uint`, IEEE
 doubles, numbers equal across types, commutative `&&` and `||` that
 absorb errors, strings, bytes, lists, maps, `in`, field selection,
-`has`, the comprehension macros, and the type conversions. All 1,145
-conformance cases in reach of phase 1 pass on all seven languages (see
-[Tests](#tests)). Timestamps, durations, and `matches` come next; the
-type checker, cost limits, and partial evaluation after. It stays beta
+`has`, the comprehension macros, the type conversions, and `matches`
+with RE2 patterns. All 1,154 conformance cases in reach pass on all
+seven languages (see [Tests](#tests)). Timestamps and durations come
+next; the type checker, cost limits, and partial evaluation after. It stays beta
 until Temper's translations reach 1.0, and the API will change.
 
 ## Example
@@ -37,6 +37,10 @@ program.evaluate(vars);   // CelBool(true)
 // Errors are values: overflow never wraps.
 (compileCel("9223372036854775807 + 1").program ?? panic())
   .evaluate(new Map<String, CelValue>([]));  // CelError("integer overflow")
+
+// RE2 patterns, searched for anywhere in the string.
+(compileCel("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')").program ?? panic())
+  .evaluate(new Map<String, CelValue>([]));  // CelBool(true)
 ```
 
 `compileCel` gives the program, or the first syntax error with its
@@ -53,8 +57,8 @@ reads its textproto files, with a small reader of its own, into JSON in
 turns that into one Temper test per suite, run on every backend. Cases
 Celvet can't run yet are skipped with their reasons, counted in
 [tests/conformance/README.md](tests/conformance/README.md): extensions,
-protobuf messages (out of scope), timestamps and durations, `matches`,
-and cases that only test the type checker. Hand-written tests in
+protobuf messages (out of scope), timestamps and durations, and cases
+that only test the type checker. Hand-written tests in
 `src/eval-tests.temper.md` cover the rest: edges of integer and double
 arithmetic, syntax errors, and conversions.
 
@@ -83,7 +87,11 @@ expression tree, `parser.temper.md` the lexer, parser, and macros,
 `eval.temper.md` evaluation and name resolution, and
 `functions.temper.md` the standard functions.
 `conformance.temper.md` runs the generated `conformance-*.temper.md`
-tests.
+tests. `regex/` holds the Temper regex parser's RE2 dialect, copied,
+which `matches` uses; see [its README](src/regex/README.md), and check
+the copy against its source with:
+
+    uv run scripts/check_regex_copy.py
 
 CEL's [language definition](vendor/cel-spec/doc/langdef.md) is vendored
 beside the suite, at a pinned commit, as the reference the code cites.

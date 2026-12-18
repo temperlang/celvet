@@ -121,12 +121,12 @@ integer when it's in range, and null otherwise.
 
     let doubleToInt(x: Float64): Int64? {
       if (truncate(x) != x) { return null; }
-      checkedDoubleToInt(x) orelse null
+      checkedDoubleToInt(x)
     }
 
     let doubleToUint(x: Float64): Int64? {
       if (truncate(x) != x) { return null; }
-      checkedDoubleToUint(x) orelse null
+      checkedDoubleToUint(x)
     }
 
 ## Types

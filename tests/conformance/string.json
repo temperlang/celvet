@@ -221,8 +221,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/empty_target",
@@ -232,8 +231,7 @@
    "bindings": {},
    "expect": {
     "value": "false"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/empty_arg",
@@ -243,8 +241,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/empty_empty",
@@ -254,8 +251,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/re_concat",
@@ -265,8 +261,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/re_alt",
@@ -276,8 +271,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/re_rep",
@@ -287,8 +281,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/unicode",
@@ -298,8 +291,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "matches/unicode_smp",
@@ -309,8 +301,7 @@
    "bindings": {},
    "expect": {
     "value": "true"
-   },
-   "skip": "matches: waits for RE2 syntax support"
+   }
   },
   {
    "name": "concatenation/concat_true",

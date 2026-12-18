@@ -5,12 +5,58 @@ many times as needed. Evaluation walks the tree, and the result is a
 `CelValue`, which is a `CelError` when evaluation fails: an overflow, a
 missing key, a function with no overload for its arguments.
 
-    export class CelProgram(
-      public expr: CelExpr,
-      public container: String,
-    ) {
+A program compiles its literal `matches` patterns once, when it's made,
+so that running it doesn't.
+
+    export class CelProgram {
+      public expr: CelExpr;
+      public container: String;
+      private patterns: Map<String, Pattern>;
+
+      public constructor(expr: CelExpr, container: String) {
+        let patterns = new MapBuilder<String, Pattern>();
+        literalPatterns(expr, patterns);
+        this.expr = expr;
+        this.container = container;
+        this.patterns = patterns.toMap();
+      }
+
       public evaluate(vars: Mapped<String, CelValue>): CelValue {
-        new Evaluator(vars, container).eval(expr, null)
+        new Evaluator(vars, container, patterns).eval(expr, null)
+      }
+    }
+
+Each literal pattern of a `matches` call in `e`, compiled, keyed by
+its text.
+
+    let literalPatterns(e: CelExpr, out: MapBuilder<String, Pattern>): Void {
+      when (e) {
+        is CelCall -> do {
+          let target = e.target;
+          if (target != null) { literalPatterns(target, out); }
+          for (let arg of e.args) { literalPatterns(arg, out); }
+          let n = e.args.length + (if (target == null) { 0 } else { 1 });
+          if (e.function == "matches" && n == 2) {
+            let pattern = e.args[e.args.length - 1];
+            if (pattern is CelLiteral) {
+              let value = pattern.value;
+              if (value is CelString && !out.has(value.value)) {
+                out.set(value.value, compilePattern(value.value));
+              }
+            }
+          }
+        }
+        is CelSelect -> literalPatterns(e.operand, out);
+        is CelListExpr -> for (let item of e.elements) { literalPatterns(item, out); };
+        is CelMapExpr -> do {
+          for (let key of e.keys) { literalPatterns(key, out); }
+          for (let value of e.values) { literalPatterns(value, out); }
+        }
+        is CelStructExpr -> for (let value of e.values) { literalPatterns(value, out); };
+        is CelComprehension -> for (let part of [e.iterRange, e.accuInit, e.loopCondition, e.loopStep, e.result]) {
+          literalPatterns(part, out);
+        };
+        else -> do {}
       }
     }
 
@@ -57,6 +103,7 @@ variables.
     class Evaluator(
       private vars: Mapped<String, CelValue>,
       private container: String,
+      private patterns: Mapped<String, Pattern>,
     ) {
       public eval(e: CelExpr, scope: Scope?): CelValue {
         when (e) {
@@ -197,7 +244,7 @@ evaluated, and the first error among them is the result.
           if (v is CelError) { return v; }
           values.add(v);
         }
-        callFunction(e.function, values.toList())
+        callFunction(e.function, values.toList(), patterns)
       }
 
 `&&` and `||` are commutative: the value that decides the result

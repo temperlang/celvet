@@ -141,29 +141,29 @@ gives the int 0 for -0.0).
     }
 
 A double's integer part as an `Int64`, exactly, when it's strictly
-between -2^63 and 2^63 (CEL's range for `int(double)`), and a bubble
+between -2^63 and 2^63 (CEL's range for `int(double)`), and null
 otherwise, NaN included. Built from two 32-bit halves, since `toInt64`
 only covers 53 bits.
 
-    let checkedDoubleToInt(x: Float64): Int64 throws Bubble {
-      if (!(x > -9.223372036854775808e18 && x < 9.223372036854775808e18)) { bubble() }
+    let checkedDoubleToInt(x: Float64): Int64? {
+      if (!(x > -9.223372036854775808e18 && x < 9.223372036854775808e18)) { return null; }
       let t = truncate(x);
       let negative = t < 0.0;
       let m = t.abs();
       let high = (m / 4294967296.0).floor();
       let low = m - high * 4294967296.0;
-      let v = (high.toInt64() << 32) + low.toInt64();
+      let v = ((high.toInt64() orelse panic()) << 32) + (low.toInt64() orelse panic());
       if (negative) { -v } else { v }
     }
 
 The same for `uint`: from 0 up to, not including, 2^64.
 
-    let checkedDoubleToUint(x: Float64): Int64 throws Bubble {
-      if (!(x > -1.0 && x < 1.8446744073709551616e19)) { bubble() }
+    let checkedDoubleToUint(x: Float64): Int64? {
+      if (!(x > -1.0 && x < 1.8446744073709551616e19)) { return null; }
       let m = truncate(x).abs();
       let high = (m / 4294967296.0).floor();
       let low = m - high * 4294967296.0;
-      (high.toInt64() << 32) + low.toInt64()
+      ((high.toInt64() orelse panic()) << 32) + (low.toInt64() orelse panic())
     }
 
 ## Doubles
@@ -274,23 +274,23 @@ algorithm would make this independent of the host; Lua's runtime gives
 ## Reading integers
 
 `parseUnsigned` reads decimal digits, or hex digits after `0x`, as
-unsigned 64-bit bits, bubbling for anything else or a value past 2^64 - 1.
+unsigned 64-bit bits, or null for anything else or a value past 2^64 - 1.
 
-    let parseUnsigned(text: String): Int64 throws Bubble {
+    let parseUnsigned(text: String): Int64? {
       let hex = startsWithText(text, "0x") || startsWithText(text, "0X");
       var i = if (hex) { text.step(String.begin, 2) } else { String.begin };
-      if (!text.hasIndex(i)) { bubble() }
+      if (!text.hasIndex(i)) { return null; }
       var v = 0i64;
       while (text.hasIndex(i)) {
         let c = text[i];
         if (hex) {
-          if (!isHexDigit(c) || (v >>> 60) != 0i64) { bubble() }
+          if (!isHexDigit(c) || (v >>> 60) != 0i64) { return null; }
           v = (v << 4) | hexValue(c).toInt64();
         } else {
-          if (!isDigit(c) || compareUint(v, 1844674407370955161i64) > 0) { bubble() }
+          if (!isDigit(c) || compareUint(v, 1844674407370955161i64) > 0) { return null; }
           let tens = v * 10i64;
           v = tens + (c - char'0').toInt64();
-          if (uintLess(v, tens)) { bubble() }
+          if (uintLess(v, tens)) { return null; }
         }
         i = text.next(i);
       }
@@ -298,15 +298,16 @@ unsigned 64-bit bits, bubbling for anything else or a value past 2^64 - 1.
     }
 
 `parseSigned` reads the same, as a magnitude that may be negated, within
-`int`'s range.
+`int`'s range, or null.
 
-    let parseSigned(text: String, negative: Boolean): Int64 throws Bubble {
+    let parseSigned(text: String, negative: Boolean): Int64? {
       let m = parseUnsigned(text);
+      if (m == null) { return null; }
       if (negative) {
-        if (compareUint(m, intMin) > 0) { bubble() }
+        if (compareUint(m, intMin) > 0) { return null; }
         -m
       } else {
-        if (m < 0i64) { bubble() }
+        if (m < 0i64) { return null; }
         m
       }
     }

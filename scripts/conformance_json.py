@@ -48,7 +48,6 @@ REASONS = {
     "check": "check only: needs the type checker (phase 3)",
     "unknown": "unknowns: phase 3",
     "time": "timestamps and durations: phase 2",
-    "regex": "matches: waits for RE2 syntax support",
 }
 
 
@@ -285,7 +284,6 @@ PROTO_EXPR = re.compile(
 TIME_EXPR = re.compile(
     r"\btimestamp\(|\bduration\(|\bget(FullYear|Month|DayOfYear|DayOfMonth|Date|DayOfWeek"
     r"|Hours|Minutes|Seconds|Milliseconds)\(")
-REGEX_EXPR = re.compile(r"\bmatches\(")
 
 
 def skip_reason(suite: str, test: Message) -> str | None:
@@ -302,8 +300,6 @@ def skip_reason(suite: str, test: Message) -> str | None:
         return "proto"
     if TIME_EXPR.search(expr):
         return "time"
-    if REGEX_EXPR.search(expr):
-        return "regex"
     return None
 
 

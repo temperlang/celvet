@@ -119,6 +119,48 @@ literals.
       assert(run("b'a' < b'b' && b'' < b'\\x00'") == "true");
     }
 
+`matches` searches for an RE2 pattern anywhere in the string, in its
+function and method forms. A pattern that isn't valid RE2 is an error
+when evaluated, not a syntax error, so `&&` and `||` absorb it.
+
+    test("matches") {
+      assert(run("'hubba'.matches('ubb') && matches('hubba', 'ubb')") == "true");
+      assert(run("'abc'.matches('^b')") == "false");
+      assert(run("'abc'.matches('^a') && 'abc'.matches('c$') && 'abc'.matches('\\\\Aabc\\\\z')") == "true");
+      assert(run("'abc'.matches('a' + 'b')") == "true");
+      assert(run("'ABC'.matches('(?i)b') && !'ABC'.matches('b')") == "true");
+      assert(run("'a\\nb'.matches('a.b')") == "false");
+      assert(run("'a\\nb'.matches('(?s)a.b')") == "true");
+      assert(run("'\u{1F600}'.matches('^.$')") == "true");
+      assert(run("'x1_'.matches('^\\\\w+$') && !'\u{E9}'.matches('\\\\w')") == "true");
+      assert(run("'a'.matches('(')") == "error(invalid regular expression: at position 1: missing ')')");
+      assert(isError("'a'.matches('(' + '')"));
+      assert(isError("'a'.matches('\\\\pL')"));
+      assert(isError("'a'.matches('(?m)^a')"));
+      assert(isError("'a'.matches('(a)\\\\1')"));
+      assert(run("false && 'a'.matches('(')") == "false");
+      assert(run("'a'.matches('(') || true") == "true");
+      assert(run("1.matches('a')") == "error(found no matching overload for 'matches' applied to '(int, string)')");
+      assert(isError("'a'.matches(1)"));
+    }
+
+A literal pattern compiles with the program, and a pattern from a
+variable when the program runs, each time.
+
+    test("matches with variables") {
+      let literal = compileCel("s.matches('^[a-z]+$')").program ?? panic();
+      let dynamic = compileCel("s.matches(p)").program ?? panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("s", new CelString("abc"));
+      vars.set("p", new CelString("b+"));
+      assert(show(literal.evaluate(vars)) == "true");
+      assert(show(dynamic.evaluate(vars)) == "true");
+      vars.set("s", new CelString("ABC"));
+      vars.set("p", new CelString("["));
+      assert(show(literal.evaluate(vars)) == "false");
+      assert(startsWithText(show(dynamic.evaluate(vars)), "error(invalid regular expression"));
+    }
+
     test("conversions") {
       assert(run("int('-9223372036854775808')") == "-9223372036854775808");
       assert(isError("int('0x10')"));
@@ -156,4 +198,6 @@ The README's example.
       assert(show(program.evaluate(vars)) == "true");
       let overflow = compileCel("9223372036854775807 + 1").program ?? panic();
       assert(show(overflow.evaluate(new Map<String, CelValue>([]))) == "error(integer overflow)");
+      let release = compileCel("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')").program ?? panic();
+      assert(show(release.evaluate(new Map<String, CelValue>([]))) == "true");
     }

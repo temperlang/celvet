@@ -6,6 +6,21 @@ lexer makes tokens, and a recursive-descent parser builds the tree, one
 function per precedence level. The first syntax error stops it, with
 its offset.
 
+Celvet's errors share one root, `CelvetError`. A `CelSyntaxError` says
+why source text isn't CEL, and where: its offset counts code points
+from the start, so it's the same in every language.
+
+    export sealed interface CelvetError extends Error {}
+
+    export class CelSyntaxError(
+      public message: String,
+      public offset: Int,
+    ) extends CelvetError {
+      public toString(): String { "${message} at ${offset.toString()}" }
+    }
+
+`parseCel` gives the tree, or the syntax error's message and offset.
+
     export class CelParseResult(
       public expr: CelExpr?,
       public error: String,
@@ -16,9 +31,11 @@ its offset.
 `filter` expand as macros, or are left as plain calls.
 
     export let parseCel(source: String, macros: Boolean = true): CelParseResult {
-      let parser = new Parser(source, macros);
-      let expr = parser.parseAll() orelse null;
-      new CelParseResult(expr, parser.error, parser.errorOffset)
+      do {
+        new CelParseResult(new Parser(source, macros).parseAll(), "", 0)
+      } catch (e) {
+        new CelParseResult(null, e.message, e.offset)
+      }
     }
 
 ## Tokens
@@ -75,8 +92,6 @@ field names either, and words kept for languages that embed CEL.
     let isIdentPart(c: Int): Boolean { isIdentStart(c) || isDigit(c) }
 
     class Lexer(private source: String) {
-      public var error: String = "";
-      public var errorOffset: Int = 0;
       private var pos: StringIndex = String.begin;
       private var offset: Int = 0;
 
@@ -98,13 +113,13 @@ field names either, and words kept for languages that embed CEL.
         c
       }
 
-      private fail(message: String, at: Int): Void throws Bubble {
-        error = message;
-        errorOffset = at;
-        bubble()
+The error at `at`, for `throw fail(...)`.
+
+      private fail(message: String, at: Int): CelSyntaxError {
+        new CelSyntaxError(message, at)
       }
 
-      public tokens(): List<Token> throws Bubble {
+      public tokens(): List<Token> throws CelSyntaxError {
         let out = new ListBuilder<Token>();
         while (true) {
           skipSpace();
@@ -116,38 +131,38 @@ field names either, and words kept for languages that embed CEL.
             break;
           }
           if (c == char'"' || c == char'\'') {
-            out.add(stringToken(start, false, false));
+            out.add(try stringToken(start, false, false));
           } else if ((c == char'r' || c == char'R') && isQuote(peekAt(1))) {
             advance();
-            out.add(stringToken(start, true, false));
+            out.add(try stringToken(start, true, false));
           } else if ((c == char'b' || c == char'B') && isQuote(peekAt(1))) {
             advance();
-            out.add(stringToken(start, false, true));
+            out.add(try stringToken(start, false, true));
           } else if ((c == char'b' || c == char'B') && (peekAt(1) == char'r' || peekAt(1) == char'R') && isQuote(peekAt(2))) {
             advance();
             advance();
-            out.add(stringToken(start, true, true));
+            out.add(try stringToken(start, true, true));
           } else if (isIdentStart(c)) {
             while (isIdentPart(peek())) { advance(); }
             out.add(new Token(tokIdent, source.slice(startPos, pos), start, noBytes));
           } else if (isDigit(c) || c == char'.' && isDigit(peekAt(1))) {
-            out.add(numberToken(start, startPos));
+            out.add(try numberToken(start, startPos));
           } else if (c == char'`') {
             advance();
             let nameStart = pos;
             while (peek() >= 0 && peek() != char'`') {
               let q = peek();
               if (!(isIdentPart(q) || q == char'.' || q == char'-' || q == char'/' || q == char' ')) {
-                fail("invalid character in quoted identifier", offset);
+                throw fail("invalid character in quoted identifier", offset);
               }
               advance();
             }
-            if (peek() < 0 || pos == nameStart) { fail("bad quoted identifier", start); }
+            if (peek() < 0 || pos == nameStart) { throw fail("bad quoted identifier", start); }
             let name = source.slice(nameStart, pos);
             advance();
             out.add(new Token(tokQuoted, name, start, noBytes));
           } else {
-            out.add(new Token(tokPunct, punct(start), start, noBytes));
+            out.add(new Token(tokPunct, try punct(start), start, noBytes));
           }
         }
         out.toList()
@@ -168,7 +183,7 @@ field names either, and words kept for languages that embed CEL.
         }
       }
 
-      private punct(start: Int): String throws Bubble {
+      private punct(start: Int): String throws CelSyntaxError {
         let c = advance();
         let n = peek();
         let two = if (c == char'=' && n == char'=') {
@@ -194,18 +209,17 @@ field names either, and words kept for languages that embed CEL.
         if ("+-*/%<>!?:.,()[]{}".indexOf(one) is StringIndex) {
           return one;
         }
-        fail("unexpected character '${one}'", start);
-        ""
+        throw fail("unexpected character '${one}'", start);
       }
 
 Numbers are kept as written, and read by the parser, which knows whether
 a `-` comes before.
 
-      private numberToken(start: Int, startPos: StringIndex): Token throws Bubble {
+      private numberToken(start: Int, startPos: StringIndex): Token throws CelSyntaxError {
         if (peek() == char'0' && (peekAt(1) == char'x' || peekAt(1) == char'X')) {
           advance();
           advance();
-          if (!isHexDigit(peek())) { fail("invalid hex literal", start); }
+          if (!isHexDigit(peek())) { throw fail("invalid hex literal", start); }
           while (isHexDigit(peek())) { advance(); }
         } else {
           while (isDigit(peek())) { advance(); }
@@ -220,12 +234,12 @@ a `-` comes before.
               if (!isDigit(peek())) { advance(); }
               while (isDigit(peek())) { advance(); }
             } else {
-              fail("invalid exponent", start);
+              throw fail("invalid exponent", start);
             }
           }
         }
         if (peek() == char'u' || peek() == char'U') { advance(); }
-        if (isIdentPart(peek())) { fail("invalid number", start); }
+        if (isIdentPart(peek())) { throw fail("invalid number", start); }
         new Token(tokNumber, source.slice(startPos, pos), start, noBytes)
       }
 
@@ -234,7 +248,7 @@ a `-` comes before.
 A string's value, or with `isBytes`, its octets: the UTF-8 of its text,
 except that `\x` and octal escapes give single octets.
 
-      private stringToken(start: Int, raw: Boolean, isBytes: Boolean): Token throws Bubble {
+      private stringToken(start: Int, raw: Boolean, isBytes: Boolean): Token throws CelSyntaxError {
         let quote = advance();
         let triple = peek() == quote && peekAt(1) == quote;
         if (triple) {
@@ -245,7 +259,7 @@ except that `\x` and octal escapes give single octets.
         let bytes = new ListBuilder<Int>();
         while (true) {
           let c = peek();
-          if (c < 0) { fail("unterminated string", start); }
+          if (c < 0) { throw fail("unterminated string", start); }
           if (c == quote) {
             if (!triple) {
               advance();
@@ -258,7 +272,7 @@ except that `\x` and octal escapes give single octets.
               break;
             }
           }
-          if (!triple && (c == char'\n' || c == char'\r')) { fail("newline in string", start); }
+          if (!triple && (c == char'\n' || c == char'\r')) { throw fail("newline in string", start); }
           advance();
           if (c != char'\\' || raw) {
             addCodePoint(text, bytes, c, isBytes);
@@ -271,18 +285,18 @@ except that `\x` and octal escapes give single octets.
           let escapeAt = offset - 1;
           let e = advance();
           if (e == char'x' || e == char'X') {
-            let v = hexDigits(2, escapeAt);
+            let v = try hexDigits(2, escapeAt);
             if (isBytes) { bytes.add(v); } else { addCodePoint(text, bytes, v, false); }
           } else if (e == char'u') {
-            addCodePoint(text, bytes, codePointEscape(4, escapeAt), isBytes);
+            addCodePoint(text, bytes, try codePointEscape(4, escapeAt), isBytes);
           } else if (e == char'U') {
-            if (isBytes) { fail("\\U is not allowed in bytes", escapeAt); }
-            addCodePoint(text, bytes, codePointEscape(8, escapeAt), false);
+            if (isBytes) { throw fail("\\U is not allowed in bytes", escapeAt); }
+            addCodePoint(text, bytes, try codePointEscape(8, escapeAt), false);
           } else if (e >= char'0' && e <= char'3') {
             let d1 = advance();
             let d2 = advance();
             if (!(d1 >= char'0' && d1 <= char'7' && d2 >= char'0' && d2 <= char'7')) {
-              fail("invalid octal escape", escapeAt);
+              throw fail("invalid octal escape", escapeAt);
             }
             let v = (e - char'0') * 64 + (d1 - char'0') * 8 + (d2 - char'0');
             if (isBytes) { bytes.add(v); } else { addCodePoint(text, bytes, v, false); }
@@ -298,7 +312,7 @@ except that `\x` and octal escapes give single octets.
               char'\\', char'?', char'"', char'\'', char'`' -> e;
               else -> -1;
             };
-            if (v < 0) { fail("invalid escape sequence", escapeAt); }
+            if (v < 0) { throw fail("invalid escape sequence", escapeAt); }
             addCodePoint(text, bytes, v, isBytes);
           }
         }
@@ -309,27 +323,27 @@ except that `\x` and octal escapes give single octets.
         }
       }
 
-      private hexDigits(n: Int, at: Int): Int throws Bubble {
+      private hexDigits(n: Int, at: Int): Int throws CelSyntaxError {
         var v = 0;
         for (var k = 0; k < n; k += 1) {
           let d = advance();
-          if (!isHexDigit(d)) { fail("invalid hex escape", at); }
+          if (!isHexDigit(d)) { throw fail("invalid hex escape", at); }
           v = v * 16 + hexValue(d);
         }
         v
       }
 
-      private codePointEscape(n: Int, at: Int): Int throws Bubble {
+      private codePointEscape(n: Int, at: Int): Int throws CelSyntaxError {
         if (n == 8) {
-          let high = hexDigits(4, at);
-          let low = hexDigits(4, at);
-          if (high > 0x10) { fail("invalid code point", at); }
+          let high = try hexDigits(4, at);
+          let low = try hexDigits(4, at);
+          if (high > 0x10) { throw fail("invalid code point", at); }
           let v = high * 65536 + low;
-          if (v >= 0xD800 && v <= 0xDFFF) { fail("invalid code point", at); }
+          if (v >= 0xD800 && v <= 0xDFFF) { throw fail("invalid code point", at); }
           return v;
         }
-        let v = hexDigits(n, at);
-        if (v >= 0xD800 && v <= 0xDFFF) { fail("invalid code point", at); }
+        let v = try hexDigits(n, at);
+        if (v >= 0xD800 && v <= 0xDFFF) { throw fail("invalid code point", at); }
         v
       }
     }
@@ -370,21 +384,15 @@ nesting and 32 repetitions, and cel-go allows 250 levels.
     let maxDepth = 250;
 
     class Parser(private source: String, private macros: Boolean) {
-      public var error: String = "";
-      public var errorOffset: Int = 0;
       private var toks: List<Token> = [];
       private var at: Int = 0;
       private var depth: Int = 0;
 
-      public parseAll(): CelExpr throws Bubble {
+      public parseAll(): CelExpr throws CelSyntaxError {
         let lexer = new Lexer(source);
-        toks = lexer.tokens() orelse do {
-          error = lexer.error;
-          errorOffset = lexer.errorOffset;
-          bubble()
-        };
-        let e = expr();
-        if (peek().kind != tokEnd) { fail("unexpected '${peek().text}'"); }
+        toks = try lexer.tokens();
+        let e = try expr();
+        if (peek().kind != tokEnd) { throw fail("unexpected '${peek().text}'"); }
         e
       }
 
@@ -408,21 +416,21 @@ nesting and 32 repetitions, and cel-go allows 250 levels.
         false
       }
 
-      private expect(text: String): Void throws Bubble {
+      private expect(text: String): Void throws CelSyntaxError {
         if (!accept(text)) {
           let t = peek();
-          fail(if (t.kind == tokEnd) { "expected '${text}' at end of input" } else { "expected '${text}', found '${t.text}'" });
+          throw fail(if (t.kind == tokEnd) { "expected '${text}' at end of input" } else { "expected '${text}', found '${t.text}'" });
         }
       }
 
-      private fail(message: String): Void throws Bubble {
-        failAt(message, peek().offset);
+The error at the next token, or at `offset`, for `throw fail(...)`.
+
+      private fail(message: String): CelSyntaxError {
+        failAt(message, peek().offset)
       }
 
-      private failAt(message: String, offset: Int): Void throws Bubble {
-        error = message;
-        errorOffset = offset;
-        bubble()
+      private failAt(message: String, offset: Int): CelSyntaxError {
+        new CelSyntaxError(message, offset)
       }
 
       private call(offset: Int, name: String, args: List<CelExpr>): CelExpr {
@@ -431,42 +439,42 @@ nesting and 32 repetitions, and cel-go allows 250 levels.
 
 `Expr = ConditionalOr ["?" ConditionalOr ":" Expr]`
 
-      private expr(): CelExpr throws Bubble {
+      private expr(): CelExpr throws CelSyntaxError {
         depth += 1;
-        if (depth > maxDepth) { fail("expression nested too deeply"); }
-        let condition = or();
+        if (depth > maxDepth) { throw fail("expression nested too deeply"); }
+        let condition = try or();
         var result = condition;
         if (isPunct("?")) {
           let offset = next().offset;
-          let whenTrue = or();
-          expect(":");
-          let whenFalse = expr();
+          let whenTrue = try or();
+          try expect(":");
+          let whenFalse = try expr();
           result = call(offset, "_?_:_", [condition, whenTrue, whenFalse]);
         }
         depth -= 1;
         result
       }
 
-      private or(): CelExpr throws Bubble {
-        var left = and();
+      private or(): CelExpr throws CelSyntaxError {
+        var left = try and();
         while (isPunct("||")) {
           let offset = next().offset;
-          left = call(offset, "_||_", [left, and()]);
+          left = call(offset, "_||_", [left, try and()]);
         }
         left
       }
 
-      private and(): CelExpr throws Bubble {
-        var left = relation();
+      private and(): CelExpr throws CelSyntaxError {
+        var left = try relation();
         while (isPunct("&&")) {
           let offset = next().offset;
-          left = call(offset, "_&&_", [left, relation()]);
+          left = call(offset, "_&&_", [left, try relation()]);
         }
         left
       }
 
-      private relation(): CelExpr throws Bubble {
-        var left = addition();
+      private relation(): CelExpr throws CelSyntaxError {
+        var left = try addition();
         while (true) {
           let t = peek();
           let name = if (t.kind == tokPunct) {
@@ -486,25 +494,25 @@ nesting and 32 repetitions, and cel-go allows 250 levels.
           };
           if (name == "") { break; }
           next();
-          left = call(t.offset, name, [left, addition()]);
+          left = call(t.offset, name, [left, try addition()]);
         }
         left
       }
 
-      private addition(): CelExpr throws Bubble {
-        var left = multiplication();
+      private addition(): CelExpr throws CelSyntaxError {
+        var left = try multiplication();
         while (isPunct("+") || isPunct("-")) {
           let t = next();
-          left = call(t.offset, "_${t.text}_", [left, multiplication()]);
+          left = call(t.offset, "_${t.text}_", [left, try multiplication()]);
         }
         left
       }
 
-      private multiplication(): CelExpr throws Bubble {
-        var left = unary();
+      private multiplication(): CelExpr throws CelSyntaxError {
+        var left = try unary();
         while (isPunct("*") || isPunct("/") || isPunct("%")) {
           let t = next();
-          left = call(t.offset, "_${t.text}_", [left, unary()]);
+          left = call(t.offset, "_${t.text}_", [left, try unary()]);
         }
         left
       }
@@ -512,25 +520,25 @@ nesting and 32 repetitions, and cel-go allows 250 levels.
 A `-` straight before a number makes a negative literal, so that
 `-9223372036854775808`, the least `int`, can be written.
 
-      private unary(): CelExpr throws Bubble {
+      private unary(): CelExpr throws CelSyntaxError {
         if (isPunct("!")) {
           let offset = next().offset;
-          return call(offset, "!_", [unary()]);
+          return call(offset, "!_", [try unary()]);
         }
         if (isPunct("-")) {
           let offset = next().offset;
           if (peek().kind == tokNumber) {
             let digits = next();
-            return member(number(offset, digits, true));
+            return try member(try number(offset, digits, true));
           }
-          return call(offset, "-_", [unary()]);
+          return call(offset, "-_", [try unary()]);
         }
-        member(primary())
+        try member(try primary())
       }
 
 `Member = Primary | Member "." SELECTOR ["(" [ExprList] ")"] | Member "[" Expr "]"`
 
-      private member(start: CelExpr): CelExpr throws Bubble {
+      private member(start: CelExpr): CelExpr throws CelSyntaxError {
         var e = start;
         while (true) {
           if (isPunct(".")) {
@@ -541,21 +549,21 @@ A `-` straight before a number makes a negative literal, so that
             } else if (t.kind == tokIdent && !isOneOf(t.text, keywords)) {
               if (isPunct("(")) {
                 next();
-                let args = exprList(")");
-                e = receiverCall(offset, e, t.text, args);
+                let args = try exprList(")");
+                e = try receiverCall(offset, e, t.text, args);
               } else {
                 e = new CelSelect(offset, e, t.text, false);
               }
             } else {
-              failAt("expected a field name after '.'", t.offset);
+              throw failAt("expected a field name after '.'", t.offset);
             }
           } else if (isPunct("[")) {
             let offset = next().offset;
-            let index = expr();
-            expect("]");
+            let index = try expr();
+            try expect("]");
             e = call(offset, "_[_]", [e, index]);
           } else if (isPunct("{") && qualifiedName(e) != null) {
-            e = structLiteral(e);
+            e = try structLiteral(e);
           } else {
             break;
           }
@@ -563,36 +571,35 @@ A `-` straight before a number makes a negative literal, so that
         e
       }
 
-      private primary(): CelExpr throws Bubble {
+      private primary(): CelExpr throws CelSyntaxError {
         let t = next();
-        if (t.kind == tokNumber) { return number(t.offset, t, false); }
+        if (t.kind == tokNumber) { return try number(t.offset, t, false); }
         if (t.kind == tokString) { return new CelLiteral(t.offset, new CelString(t.text)); }
         if (t.kind == tokBytes) { return new CelLiteral(t.offset, new CelBytes(t.bytes)); }
-        if (t.kind == tokIdent) { return identOrCall(t.offset, t.text, ""); }
+        if (t.kind == tokIdent) { return try identOrCall(t.offset, t.text, ""); }
         if (t.kind == tokPunct) {
           when (t.text) {
             "." -> do {
               let name = next();
               if (name.kind != tokIdent || isOneOf(name.text, keywords)) {
-                failAt("expected a name after '.'", name.offset);
+                throw failAt("expected a name after '.'", name.offset);
               }
-              return identOrCall(t.offset, name.text, ".");
+              return try identOrCall(t.offset, name.text, ".");
             }
             "(" -> do {
-              let e = expr();
-              expect(")");
+              let e = try expr();
+              try expect(")");
               return e;
             }
-            "[" -> return new CelListExpr(t.offset, exprList("]"));
-            "{" -> return mapLiteral(t.offset);
+            "[" -> return new CelListExpr(t.offset, try exprList("]"));
+            "{" -> return try mapLiteral(t.offset);
             else -> do {}
           }
         }
-        failAt(if (t.kind == tokEnd) { "unexpected end of input" } else { "unexpected '${t.text}'" }, t.offset);
-        panic()
+        throw failAt(if (t.kind == tokEnd) { "unexpected end of input" } else { "unexpected '${t.text}'" }, t.offset);
       }
 
-      private identOrCall(offset: Int, name: String, prefix: String): CelExpr throws Bubble {
+      private identOrCall(offset: Int, name: String, prefix: String): CelExpr throws CelSyntaxError {
         when (name) {
           "true" -> return new CelLiteral(offset, celTrue);
           "false" -> return new CelLiteral(offset, celFalse);
@@ -600,25 +607,25 @@ A `-` straight before a number makes a negative literal, so that
           else -> do {}
         }
         if (isOneOf(name, keywords) || isOneOf(name, reservedWords)) {
-          failAt("reserved identifier '${name}'", offset);
+          throw failAt("reserved identifier '${name}'", offset);
         }
         if (isPunct("(")) {
           next();
-          let args = exprList(")");
-          return globalCall(offset, "${prefix}${name}", args);
+          let args = try exprList(")");
+          return try globalCall(offset, "${prefix}${name}", args);
         }
         new CelIdent(offset, "${prefix}${name}")
       }
 
 `ExprList`, up to `close`, allowing a trailing comma (as list literals do).
 
-      private exprList(close: String): List<CelExpr> throws Bubble {
+      private exprList(close: String): List<CelExpr> throws CelSyntaxError {
         let out = new ListBuilder<CelExpr>();
         depth += 1;
         while (!accept(close)) {
-          out.add(expr());
+          out.add(try expr());
           if (!accept(",")) {
-            expect(close);
+            try expect(close);
             break;
           }
         }
@@ -626,35 +633,35 @@ A `-` straight before a number makes a negative literal, so that
         out.toList()
       }
 
-      private mapLiteral(offset: Int): CelExpr throws Bubble {
+      private mapLiteral(offset: Int): CelExpr throws CelSyntaxError {
         let keys = new ListBuilder<CelExpr>();
         let values = new ListBuilder<CelExpr>();
         while (!accept("}")) {
-          keys.add(expr());
-          expect(":");
-          values.add(expr());
+          keys.add(try expr());
+          try expect(":");
+          values.add(try expr());
           if (!accept(",")) {
-            expect("}");
+            try expect("}");
             break;
           }
         }
         new CelMapExpr(offset, keys.toList(), values.toList())
       }
 
-      private structLiteral(typeExpr: CelExpr): CelExpr throws Bubble {
+      private structLiteral(typeExpr: CelExpr): CelExpr throws CelSyntaxError {
         let offset = next().offset;
         let fields = new ListBuilder<String>();
         let values = new ListBuilder<CelExpr>();
         while (!accept("}")) {
           let t = next();
           if (!(t.kind == tokIdent || t.kind == tokQuoted)) {
-            failAt("expected a field name", t.offset);
+            throw failAt("expected a field name", t.offset);
           }
           fields.add(t.text);
-          expect(":");
-          values.add(expr());
+          try expect(":");
+          values.add(try expr());
           if (!accept(",")) {
-            expect("}");
+            try expect("}");
             break;
           }
         }
@@ -665,32 +672,26 @@ Numbers, as written, possibly after a `-`: `int`, `uint` with a `u`,
 or `double` with a point or exponent. An integer out of range is a
 syntax error, as in cel-go.
 
-      private number(offset: Int, t: Token, negative: Boolean): CelExpr throws Bubble {
+      private number(offset: Int, t: Token, negative: Boolean): CelExpr throws CelSyntaxError {
         let text = t.text;
         let last = text[text.prev(text.end)];
         let isUint = last == char'u' || last == char'U';
         let isHex = startsWithText(text, "0x") || startsWithText(text, "0X");
         let isDouble = !isHex && (text.indexOf(".") is StringIndex || text.indexOf("e") is StringIndex || text.indexOf("E") is StringIndex);
         if (isDouble) {
-          let v = parseDouble(text) orelse do {
-            failAt("invalid double literal", offset);
-            0.0
-          };
+          let v = parseDouble(text);
+          if (v == null) { throw failAt("invalid double literal", offset); }
           return new CelLiteral(offset, new CelDouble(if (negative) { -v } else { v }));
         }
         let digits = if (isUint) { text.slice(String.begin, text.prev(text.end)) } else { text };
         if (isUint) {
-          if (negative) { failAt("negative uint literal", offset); }
-          let v = parseUnsigned(digits) orelse do {
-            failAt("uint literal out of range", offset);
-            0i64
-          };
+          if (negative) { throw failAt("negative uint literal", offset); }
+          let v = parseUnsigned(digits);
+          if (v == null) { throw failAt("uint literal out of range", offset); }
           return new CelLiteral(offset, new CelUint(v));
         }
-        let v = parseSigned(digits, negative) orelse do {
-          failAt("int literal out of range", offset);
-          0i64
-        };
+        let v = parseSigned(digits, negative);
+        if (v == null) { throw failAt("int literal out of range", offset); }
         new CelLiteral(offset, new CelInt(v))
       }
 
@@ -699,7 +700,7 @@ syntax error, as in cel-go.
 Calls that are macros become comprehensions here, as CEL's parsers do,
 unless macros are off. `has(e.f)` becomes a test-only select.
 
-      private globalCall(offset: Int, name: String, args: List<CelExpr>): CelExpr throws Bubble {
+      private globalCall(offset: Int, name: String, args: List<CelExpr>): CelExpr throws CelSyntaxError {
         if (macros && name == "has" && args.length == 1) {
           let arg = args[0];
           when (arg) {
@@ -708,7 +709,7 @@ unless macros are off. `has(e.f)` becomes a test-only select.
             };
             else -> do {}
           }
-          failAt("invalid argument to has() macro", offset);
+          throw failAt("invalid argument to has() macro", offset);
         }
         new CelCall(offset, null, name, args)
       }
@@ -718,7 +719,7 @@ The comprehension macros, after a receiver: `e.all(x, p)`,
 `e.map(x, p, t)`, and `e.filter(x, p)`. The accumulator is
 `@result`, a name no expression can write.
 
-      private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>): CelExpr throws Bubble {
+      private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>): CelExpr throws CelSyntaxError {
         let n = args.length;
         let isMacro = macros && (
           (name == "all" || name == "exists" || name == "exists_one" || name == "filter") && n == 2 ||
@@ -731,7 +732,7 @@ The comprehension macros, after a receiver: `e.all(x, p)`,
           else -> "";
         };
         if (x == "" || startsWithText(x, ".")) {
-          failAt("argument must be a simple name", offset);
+          throw failAt("argument must be a simple name", offset);
         }
         let accu = "@result";
         let result = new CelIdent(offset, accu);

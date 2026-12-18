@@ -3,9 +3,10 @@
 CEL's standard functions and operators, chosen by name and then by the
 types of their arguments (a receiver, as in `s.size()`, comes first).
 Arguments here are never errors: the evaluator has already passed
-those on.
+those on. `patterns` holds the program's literal patterns for
+`matches`, compiled with it.
 
-    let callFunction(name: String, args: List<CelValue>): CelValue {
+    let callFunction(name: String, args: List<CelValue>, patterns: Mapped<String, Pattern>): CelValue {
       let n = args.length;
       if (n == 1) {
         let a = args[0];
@@ -49,7 +50,7 @@ those on.
           "_[_]" -> index(a, b);
           "@in" -> contains(b, a);
           "contains", "startsWith", "endsWith" -> stringTest(name, a, b);
-          "matches" -> new CelError("matches() isn't supported yet: it waits for RE2 syntax");
+          "matches" -> matches(a, b, patterns);
           else -> unknownFunction(name, args);
         };
       }
@@ -69,6 +70,48 @@ those on.
       "_>_", "_>=_", "_[_]", "@in", "size", "int", "uint", "double", "string", "bytes",
       "bool", "dyn", "type", "contains", "startsWith", "endsWith", "matches",
     ];
+
+## Regular expressions
+
+`s.matches(re)`, or `matches(s, re)`, is true when the RE2 pattern `re`
+matches some part of `s`; anchors (`^`, `$`, `\A`, `\z`) pin it
+to the start or end. A pattern that isn't valid RE2 is an error when evaluated,
+not when compiled, as CEL says.
+
+Patterns are parsed by the RE2 dialect of the Temper regex parser,
+copied into [`regex/`](regex/README.md), and matched by `std/regex`,
+so they mean the same in every language. The dialect rejects, with an
+error, what `std/regex` can't yet express the same way everywhere:
+`^` and `$` under `(?m)`, `\B`, Unicode classes like `\pL`, and
+`(?i)` past ASCII. Groups don't capture, since `matches` needs no
+captures.
+
+    let { Regex } = import("std/regex");
+    let { compileRe2 } = import("./regex/re2");
+
+A compiled pattern, or, with a null `regex`, why it isn't one.
+
+    class Pattern(public regex: Regex?, public error: String) {}
+
+    let compilePattern(source: String): Pattern {
+      do {
+        new Pattern(compileRe2(source), "")
+      } catch (e) {
+        new Pattern(null, "invalid regular expression: ${e.message}")
+      }
+    }
+
+A literal pattern comes compiled, from `patterns`; any other compiles
+each time.
+
+    let matches(a: CelValue, b: CelValue, patterns: Mapped<String, Pattern>): CelValue {
+      if (!(a is CelString && b is CelString)) { return noOverload("matches", [a, b]); }
+      let source = (b as CelString orelse panic()).value;
+      let pattern = patterns.get(source) orelse compilePattern(source);
+      let regex = pattern.regex;
+      if (regex == null) { return new CelError(pattern.error); }
+      celBool(regex.found((a as CelString orelse panic()).value))
+    }
 
 ## Arithmetic
 
@@ -254,18 +297,16 @@ text with an optional sign.
         is CelInt -> a;
         is CelUint -> if (a.bits < 0i64) { rangeError("int") } else { new CelInt(a.bits) };
         is CelDouble -> do {
-          let v: CelValue = new CelInt(checkedDoubleToInt(a.value)) orelse rangeError("int");
-          v
+          let v = checkedDoubleToInt(a.value);
+          if (v == null) { rangeError("int") } else { new CelInt(v) }
         }
         is CelString -> do {
           let text = a.value;
           let negative = startsWithText(text, "-");
           let digits = if (negative || startsWithText(text, "+")) { text.slice(text.next(String.begin), text.end) } else { text };
           if (!allDigits(digits)) { return conversionError("int", text); }
-          do {
-          let v: CelValue = new CelInt(parseSigned(digits, negative)) orelse rangeError("int");
-          v
-        }
+          let v = parseSigned(digits, negative);
+          if (v == null) { rangeError("int") } else { new CelInt(v) }
         }
         else -> noOverload("int", [a]);
       }
@@ -276,15 +317,13 @@ text with an optional sign.
         is CelUint -> a;
         is CelInt -> if (a.value < 0i64) { rangeError("uint") } else { new CelUint(a.value) };
         is CelDouble -> do {
-          let v: CelValue = new CelUint(checkedDoubleToUint(a.value)) orelse rangeError("uint");
-          v
+          let v = checkedDoubleToUint(a.value);
+          if (v == null) { rangeError("uint") } else { new CelUint(v) }
         }
         is CelString -> do {
           if (!allDigits(a.value)) { return conversionError("uint", a.value); }
-          do {
-          let v: CelValue = new CelUint(parseUnsigned(a.value)) orelse rangeError("uint");
-          v
-        }
+          let v = parseUnsigned(a.value);
+          if (v == null) { rangeError("uint") } else { new CelUint(v) }
         }
         else -> noOverload("uint", [a]);
       }
@@ -296,8 +335,8 @@ text with an optional sign.
         is CelInt -> new CelDouble(intToDouble(a.value));
         is CelUint -> new CelDouble(uintToDouble(a.bits));
         is CelString -> do {
-          let v: CelValue = new CelDouble(parseDouble(a.value)) orelse conversionError("double", a.value);
-          v
+          let v = parseDouble(a.value);
+          if (v == null) { conversionError("double", a.value) } else { new CelDouble(v) }
         }
         else -> noOverload("double", [a]);
       }
@@ -311,8 +350,8 @@ text with an optional sign.
         is CelUint -> new CelString(uintToString(a.bits));
         is CelDouble -> new CelString(formatDouble(a.value));
         is CelBytes -> do {
-          let v: CelValue = new CelString(utf8Decode(a.bytes)) orelse new CelError("invalid UTF-8 in bytes");
-          v
+          let v = utf8Decode(a.bytes);
+          if (v == null) { new CelError("invalid UTF-8 in bytes") } else { new CelString(v) }
         }
         else -> noOverload("string", [a]);
       }
@@ -365,9 +404,9 @@ Text to a double: decimal, with an optional sign, fraction, and
 exponent, or `inf`, `infinity`, or `nan` in any case, as Go's
 `strconv.ParseFloat` reads them. The number is rebuilt in one plain
 form (`-12.5e3`) before the host reads it, so every host sees text it
-accepts.
+accepts. Anything else, or a value too large for a double, gives null.
 
-    let parseDouble(text: String): Float64 throws Bubble {
+    let parseDouble(text: String): Float64? {
       var i = String.begin;
       var sign = "";
       if (text.hasIndex(i) && (text[i] == char'+' || text[i] == char'-')) {
@@ -394,7 +433,7 @@ accepts.
       }
       let w = whole.toString();
       let f = fraction.toString();
-      if (w == "" && f == "") { bubble() }
+      if (w == "" && f == "") { return null; }
       if (text.hasIndex(i) && (text[i] == char'e' || text[i] == char'E')) {
         i = text.next(i);
         if (text.hasIndex(i) && (text[i] == char'+' || text[i] == char'-')) {
@@ -407,13 +446,13 @@ accepts.
           i = text.next(i);
           any = true;
         }
-        if (!any) { bubble() }
+        if (!any) { return null; }
       }
-      if (text.hasIndex(i)) { bubble() }
+      if (text.hasIndex(i)) { return null; }
       let e = exponent.toString();
       let plain = "${sign}${if (w == "") { "0" } else { w }}.${if (f == "") { "0" } else { f }}${if (e == "") { "" } else { "e${e}" }}";
-      let v = plain.toFloat64();
-      if (v == Infinity || v == -Infinity) { bubble() }
+      let v = plain.toFloat64() orelse null;
+      if (v == null || v == Infinity || v == -Infinity) { return null; }
       v
     }
 
@@ -426,9 +465,9 @@ accepts.
     }
 
 Strict UTF-8: no overlong forms, surrogates, or code points past
-U+10FFFF, and no sequence cut short.
+U+10FFFF, and no sequence cut short; null for anything else.
 
-    let utf8Decode(bytes: List<Int>): String throws Bubble {
+    let utf8Decode(bytes: List<Int>): String? {
       let out = new StringBuilder();
       var i = 0;
       let n = bytes.length;
@@ -452,16 +491,16 @@ U+10FFFF, and no sequence cut short.
           cp = b & 0x07;
           min = 0x10000;
         } else {
-          bubble()
+          return null;
         }
-        if (i + need >= n) { bubble() }
+        if (i + need >= n) { return null; }
         for (var k = 1; k <= need; k += 1) {
           let c = bytes[i + k];
-          if ((c & 0xC0) != 0x80) { bubble() }
+          if ((c & 0xC0) != 0x80) { return null; }
           cp = (cp << 6) | (c & 0x3F);
         }
-        if (cp < min || cp > 0x10FFFF || cp >= 0xD800 && cp <= 0xDFFF) { bubble() }
-        out.appendCodePoint(cp) orelse bubble();
+        if (cp < min || cp > 0x10FFFF || cp >= 0xD800 && cp <= 0xDFFF) { return null; }
+        out.appendCodePoint(cp) orelse panic();
         i += need + 1;
       }
       out.toString()
