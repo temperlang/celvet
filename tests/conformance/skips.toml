@@ -1,0 +1,4 @@
+# Conformance cases Celvet should pass but doesn't yet, by suite, each
+# with the reason. Keys are "section/test", as in the JSON files.
+# scripts/conformance_json.py marks these skipped, and fails if one
+# names a case that doesn't exist.

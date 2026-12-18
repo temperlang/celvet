@@ -1,0 +1,599 @@
+{
+ "suite": "lists_ext",
+ "description": "Tests for the lists extension library.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/lists_ext.textproto",
+ "cases": [
+  {
+   "name": "slice/sublist",
+   "expr": "[1, 2, 3, 4].slice(1, 3) == [2, 3]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/full",
+   "expr": "[1, 2, 3, 4].slice(0, 4) == [1, 2, 3, 4]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/empty_start",
+   "expr": "[1, 2, 3, 4].slice(0, 0) == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/empty_middle",
+   "expr": "[1, 2, 3, 4].slice(2, 2) == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/empty_end",
+   "expr": "[1, 2, 3, 4].slice(4, 4) == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/start_greater_than_end",
+   "expr": "[1, 2, 3, 4].slice(3, 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/end_greater_than_length",
+   "expr": "[1, 2, 3, 4].slice(1, 5)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/negative_start_index",
+   "expr": "[1, 2, 3, 4].slice(-1, 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "slice/negative_end_index",
+   "expr": "[1, 2, 3, 4].slice(1, -1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/default_depth",
+   "expr": "[1, [2, 3], [4]].flatten() == [1, 2, 3, 4]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/default_depth_nested",
+   "expr": "[1, [2, [3, 4]]].flatten() == [1, 2, [3, 4]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/empty_sublists",
+   "expr": "[1, 2, [], [], [3, 4]].flatten() == [1, 2, 3, 4]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/depth_two",
+   "expr": "[1, [2, [3, [4]]]].flatten(2) == [1, 2, 3, [4]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/depth_zero",
+   "expr": "[1, [2, 3]].flatten(0) == [1, [2, 3]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/empty_list",
+   "expr": "dyn([]).flatten() == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/already_flat",
+   "expr": "dyn([1, 2, 3]).flatten() == [1, 2, 3]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "flatten/negative_depth",
+   "expr": "[1, [2, 3]].flatten(-1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "distinct/ints",
+   "expr": "[1, 2, 2, 3, 3, 3].distinct() == [1, 2, 3]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "distinct/strings",
+   "expr": "[\"b\", \"b\", \"c\", \"a\", \"c\"].distinct() == [\"b\", \"c\", \"a\"]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "distinct/heterogeneous",
+   "expr": "[1, \"b\", 2, \"b\"].distinct() == [1, \"b\", 2]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "distinct/empty",
+   "expr": "[].distinct() == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "distinct/single_element",
+   "expr": "[1].distinct() == [1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "distinct/uints",
+   "expr": "[2u, 5u, 100u, 1u, 1u, 5u].distinct() == [2u, 5u, 100u, 1u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "distinct/bools",
+   "expr": "[false, true, true, false].distinct() == [false, true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "range/positive",
+   "expr": "lists.range(5) == [0, 1, 2, 3, 4]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "range/zero",
+   "expr": "lists.range(0) == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "range/single",
+   "expr": "lists.range(1) == [0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "range/negative_error",
+   "expr": "lists.range(-1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "range/limit_exceeded_error",
+   "expr": "lists.range(1000001)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "reverse/integers",
+   "expr": "[5, 3, 1, 2].reverse() == [2, 1, 3, 5]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "reverse/strings",
+   "expr": "[\"are\", \"you\", \"as\", \"bored\"].reverse() == [\"bored\", \"as\", \"you\", \"are\"]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "reverse/empty",
+   "expr": "[].reverse() == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "reverse/single",
+   "expr": "[1].reverse() == [1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "reverse/double_reverse",
+   "expr": "[false, true, true].reverse().reverse() == [false, true, true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/integers",
+   "expr": "[3, 2, 1].sort() == [1, 2, 3]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/uints",
+   "expr": "[42u, 3u, 1337u].sort() == [3u, 42u, 1337u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/doubles",
+   "expr": "[1.0, -1.5, 2.0].sort() == [-1.5, 1.0, 2.0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/strings",
+   "expr": "[\"b\", \"c\", \"a\"].sort() == [\"a\", \"b\", \"c\"]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/bytes",
+   "expr": "[b\"d\", b\"a\", b\"aa\"].sort() == [b\"a\", b\"aa\", b\"d\"]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/bools",
+   "expr": "[true, false, true].sort() == [false, true, true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/durations",
+   "expr": "[duration('1m'), duration('2s'), duration('3h')].sort() == [duration('2s'), duration('1m'), duration('3h')]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/timestamps",
+   "expr": "[timestamp('2024-01-03T00:00:00Z'), timestamp('2024-01-01T00:00:00Z')].sort() == [timestamp('2024-01-01T00:00:00Z'), timestamp('2024-01-03T00:00:00Z')]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/empty",
+   "expr": "[].sort() == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/single",
+   "expr": "[1].sort() == [1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/mixed_types_error",
+   "expr": "[1, \"b\"].sort()",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sort/incomparable_type_error",
+   "expr": "dyn([[1, 2, 3]]).sort()",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sortBy/number_key",
+   "expr": "[-3, 1, -5, -2, 4].sortBy(e, -(e * e)) == [-5, 4, -3, -2, 1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sortBy/identity_key",
+   "expr": "[1, 2, 3].sortBy(e, -e) == [3, 2, 1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sortBy/string_key",
+   "expr": "[\"a\", \"c\", \"b\", \"first\"].sortBy(e, e == \"first\" ? \"\" : e) == [\"first\", \"a\", \"b\", \"c\"]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sortBy/empty",
+   "expr": "[].sortBy(e, e) == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sortBy/single",
+   "expr": "[\"a\"].sortBy(e, e) == [\"a\"]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "sortBy/mixed_key_types_error",
+   "expr": "[[1], [\"a\"]].sortBy(e, e[0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  }
+ ]
+}

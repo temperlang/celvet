@@ -1,0 +1,152 @@
+# Plan
+
+Celvet implements Google's Common Expression Language (CEL) in pure
+Temper: one source, the same behavior in C++, C#, Java, JavaScript,
+Lua, Python, and Rust. Nothing past phase 1 is built yet; the rest is a
+plan, and open to change.
+
+## Why
+
+CEL is the expression language of Kubernetes (CRD validation rules,
+ValidatingAdmissionPolicy, MutatingAdmissionPolicy, DRA selectors),
+Kyverno, Google Cloud IAM conditions, Envoy, and Buf's Protovalidate.
+Its pitch, "write the rule once, evaluate it anywhere", is Temper's
+too. Today each language has its own implementation, official in Go,
+Java, C++, and Python, community ones elsewhere, none in Lua, and
+several competing in C#; they disagree in corners (regex dialects,
+double formatting, overflow, time zones), and the official ones depend
+on protobuf. Celvet aims for cel-go's semantics, checker, and cost
+model, conformance-tested, in all seven languages, without protobuf.
+
+## The language
+
+From CEL's [language definition](../vendor/cel-spec/doc/langdef.md),
+vendored at a pinned commit:
+
+- **Types:** `int` (64-bit signed), `uint` (64-bit unsigned), `double`,
+  `bool`, `string`, `bytes`, `list`, `map` (keys `int`, `uint`, `bool`,
+  or `string`), `null_type`, `type`, protobuf messages, and the
+  abstract `google.protobuf.Timestamp` and `Duration`; `dyn` for the
+  checker.
+- **Syntax:** C-like operators, `?:`, `in`, member access and indexing,
+  list, map, and message literals, raw, triple-quoted, and bytes
+  strings, `u` suffixes, hex literals, backtick-quoted field names, and
+  reserved words. Implementations must accept 32 repetitions (terms of
+  `||`, list elements, arguments) and 12 levels of nesting.
+- **Macros:** `has(e.f)`, `all`, `exists`, `exists_one`, `map` (with an
+  optional filter), and `filter`, expanded to comprehensions as they're
+  parsed.
+- **Errors are values:** overflow, division by zero, a missing key, or
+  a bad conversion gives an error, never a wrap or a crash. `&&` and
+  `||` are commutative: `false && error` and `error && false` are both
+  `false`.
+- **Numbers:** `int`, `uint`, and `double` compare and test equal
+  across types at run time, also as map keys (`{1: 'a'}[1u]`), while
+  arithmetic never mixes them (`1 + 1u` has no overload). Comparing an
+  integer with a double converts the integer to a double first, so it
+  may round, as the suite's `*_lossy_double` cases require.
+- **Time:** timestamps from year 1 to 9999 with nanoseconds, durations
+  of about ±10,000 years, and time zones by IANA name or `±HH:MM`.
+
+## Design
+
+- **Values** are a sealed `CelValue`: `CelNull`, `CelBool`, `CelInt`,
+  `CelUint`, `CelDouble`, `CelString`, `CelBytes`, `CelList`, `CelMap`,
+  `CelType`, and `CelError`. Errors are values inside the evaluator,
+  which is what CEL's absorption rules want.
+- **Integers:** Temper's `Int64` wraps, so every operation checks its
+  operands first, in pure Temper. `uint` has no Temper type: its bits
+  live in an `Int64`, with unsigned comparison, division, and
+  formatting written once here (RFC 663's unsigned helpers would replace
+  them if it lands). Doubles convert to and from 64-bit integers in two
+  32-bit halves, since hosts differ past 2^53.
+- **Doubles:** IEEE comparison (NaN unordered, `-0.0 == 0.0`) is written
+  out, since Temper's own `==` and `<` order NaN and the zeros for
+  sorting. Division by zero gives infinities, where Temper's `/`
+  bubbles.
+- **Maps** index keys by a canonical text (`n1` for `1`, `1u`, and
+  `1.0`), giving CEL's cross-type key lookup in constant time.
+- **Strings** are compared by code point, as Temper's strings are.
+  `size` counts code points. `bytes` is an interim `List<Int>` until
+  Temper has bytes (RFC 663).
+- **Names** resolve as the language definition says: comprehension
+  variables first, then `container.name` outward, with a leading `.`
+  for the root only, and the longest qualified variable name in a
+  selection chain (`a.b.c`).
+- **Regex:** no regex engine of Celvet's own. RE2-dialect parsing is
+  planned as a module of a shared Temper regex parser library, matching
+  through `std/regex`; `matches` will sit behind a small internal
+  interface, and returns an error until then.
+- **Protobuf messages** are out of scope. Message literals parse, and
+  evaluate to an error. A later object interface (`CelObjectType` and
+  `CelObject`, declared fields for the checker, host lookups) gives
+  message-like values without protobuf.
+
+## Conformance
+
+The suite is vendored from cel-expr/cel-conformance (it moved out of
+cel-spec) at a pinned commit. Two scripts of our own, standard library
+only, convert it: textproto to JSON (`tests/conformance/*.json`), then
+JSON to one Temper test per suite. Each case's values are written as
+CEL expressions, which Celvet evaluates and compares by type and value.
+Skips are recorded per case with a reason, found by the converter or
+listed by hand in `tests/conformance/skips.toml` (empty now). The goal
+is no backend-specific skips: a case failing in one language and not
+another is a bug.
+
+Today, 1,145 of the suite's 2,923 cases run, and all pass on all seven
+backends. The rest are skipped: 929 cases of extensions (including
+`macros2`, the two-variable comprehensions), 673 needing protobuf
+messages, 97 timestamps and durations, 70 checker-only, and 9 `matches`.
+
+## Phases
+
+1. **Parse and evaluate** (done): the full grammar, macros, dynamic
+   evaluation with errors as values, numbers, strings, bytes, lists,
+   maps, conversions. Conformance harness on every backend.
+2. **Standard library complete:** timestamps and durations (UTC and
+   fixed offsets in pure Temper, IANA zones through an interface with
+   host-backed defaults), `matches` via the shared RE2 parser, JSON
+   values in and out.
+3. **Checker, planner, and cost:** declarations, overloads, a checked
+   and planned tree, cel-go's static cost estimates and runtime limits,
+   unknowns and partial evaluation. First release, as beta.
+4. **Extensions and Kubernetes:** cel-go's extensions (strings, math,
+   lists, sets, encoders, optionals, bindings, two-variable
+   comprehensions), then Kubernetes' libraries and structural schemas,
+   for checking CRD rules offline.
+5. **Site:** a playground running one expression in all seven
+   languages, with the conformance table.
+
+## Known gaps
+
+- `string(double)` formats as cel-go does (Go's `%g`: `1e+06`,
+  `1.5e+300`), from the host's shortest digits. Lua's runtime gives 16
+  significant digits where 17 are sometimes needed, so a few doubles
+  print differently there; a pure-Temper shortest-digits algorithm
+  would remove the dependency. Official implementations disagree here
+  (cel-java uses Java's formatting).
+- Syntax errors: the first only, with an offset in code points.
+- Error messages are Celvet's own; the suite checks only that an error
+  happens.
+- No depth limit beyond 250 nested expressions, cel-go's default.
+
+## Open questions
+
+1. **API shape:** `compileCel(source, container, macros)` and
+   `CelProgram.evaluate(vars)` are placeholders until the checker
+   brings an environment (`CelEnv` with declarations and options).
+   Should `evaluate` keep returning a `CelError` value, or throw once
+   Temper's custom error kinds land?
+2. **Host helpers:** pure generated API only, or thin per-language
+   helpers converting native data (Python dicts, Java maps, serde
+   values) to `CelValue`?
+3. **Time zones:** host-backed IANA zones with Rust and Lua getting
+   only UTC and offsets, or a compact generated zone database in pure
+   Temper?
+4. **Cost model:** cel-go-exact costs from the first release (needed
+   for Kubernetes), or a documented model of our own first?
+5. **Double formatting:** keep cel-go's `%g`, or another
+   implementation's?
+6. **Oracles:** a Go toolchain for differential tests against cel-go,
+   or Python CEL packages, each needing approval.

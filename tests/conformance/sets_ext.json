@@ -1,0 +1,1239 @@
+{
+ "suite": "sets_ext",
+ "description": "Tests for the sets extension library.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/sets_ext.textproto",
+ "cases": [
+  {
+   "name": "contains/empty_empty",
+   "expr": "sets.contains([], [])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/nonempty_empty",
+   "expr": "sets.contains([1], [])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/empty_nonempty",
+   "expr": "!sets.contains([], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/single_equal",
+   "expr": "sets.contains([1], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/single_not_equal",
+   "expr": "!sets.contains([1], [2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/duplicates_in_sublist",
+   "expr": "sets.contains([1], [1, 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/duplicates_in_list",
+   "expr": "sets.contains([1, 1], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/subset",
+   "expr": "sets.contains([1, 2, 3, 4], [2, 3])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/not_subset",
+   "expr": "!sets.contains([1, 2], [2, 3])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/superset_not_contained",
+   "expr": "!sets.contains([1], [1, 2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/heterogeneous_numeric",
+   "expr": "sets.contains([1, 2.0, 3u], [1.0, 2u, 3])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/heterogeneous_numeric_duplicates",
+   "expr": "sets.contains([1, 2], [2u, 2.0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/heterogeneous_numeric_fractional_false",
+   "expr": "!sets.contains([1], [1.1, 1u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/numeric_negatives",
+   "expr": "sets.contains([-1, -9223372036854775808], [-1.0, -9223372036854775808])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/numeric_negatives_and_uint_false",
+   "expr": "!sets.contains([18446744073709551615u, 0u, 1], [-1, -9223372036854775808])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/numeric_uint64_max",
+   "expr": "sets.contains([18446744073709551615u, 0u], [18446744073709551615u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/numeric_uint64_max_false",
+   "expr": "!sets.contains([-1, 9223372036854775807, 18446744073709590000.0], [18446744073709551615u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/double_nan_false",
+   "expr": "!sets.contains([double('NaN')], [double('NaN')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/double_inf",
+   "expr": "sets.contains([double('Infinity'), double('-Infinity')], [double('Infinity')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/double_inf_false",
+   "expr": "!sets.contains([double('Infinity'), 9223372036854775807, 18446744073709551615u], [double('-Infinity')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/heterogeneous_types_true",
+   "expr": "sets.contains([1, '1'], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/heterogeneous_types_false",
+   "expr": "!sets.contains([1], ['1', 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/strings",
+   "expr": "sets.contains(['a', 'b', 'c'], ['b', 'a'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/strings_false",
+   "expr": "!sets.contains(['a', 'b'], ['b', 'c'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/bools",
+   "expr": "sets.contains([true, false], [false])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/bytes",
+   "expr": "sets.contains([b'a', b'b'], [b'b'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/nested_lists",
+   "expr": "sets.contains([[1], [2, 3]], [[2, 3.0]])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/nested_lists_false",
+   "expr": "!sets.contains([[1], [2], [3]], [[2, 3]])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/maps",
+   "expr": "sets.contains([{'a': 'b'}, {'c': 'd'}], [{'a': 'b'}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/maps_heterogeneous_numeric",
+   "expr": "sets.contains([{1: 1}], [{1: 1u}, {1: 1.0}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/maps_heterogeneous_keys",
+   "expr": "sets.contains([{'a': 1, 1: 2, 2u: 3, true: 4}, {'b': 5}], [{true: 4, 2u: 3.0, 1: 2u, 'a': 1.0}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/maps_heterogeneous_keys_false",
+   "expr": "!sets.contains([{'a': 1, 1: 2}], [{'a': 1, '1': 2}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/maps_false",
+   "expr": "!sets.contains([{'a': 'b'}], [{'a': 'b'}, {'c': 'd'}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/proto_wrappers",
+   "expr": "sets.contains([TestAllTypes{single_int64_wrapper: 1}.single_int64_wrapper, TestAllTypes{}.single_int64_wrapper], [1, null])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/proto_wrappers_messages",
+   "expr": "sets.contains([google.protobuf.Int64Value{value: 1}, google.protobuf.Int64Value{}], [1u, 0.0])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/proto_wrappers_null_not_default_false",
+   "expr": "!sets.contains([TestAllTypes{}.single_int64_wrapper], [0])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/proto_messages",
+   "expr": "sets.contains([TestAllTypes{single_int64: 1, single_uint64: 2u}, TestAllTypes{single_int64: 3}], [TestAllTypes{single_int64: 1, single_uint64: 2u}])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "contains/proto_messages_false",
+   "expr": "!sets.contains([TestAllTypes{single_int64: 1, single_uint64: 2u}], [TestAllTypes{single_int64: 2, single_uint64: 3u}])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/empty_empty",
+   "expr": "sets.equivalent([], [])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/nonempty_empty",
+   "expr": "!sets.equivalent([1], [])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/empty_nonempty",
+   "expr": "!sets.equivalent([], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/single_equal",
+   "expr": "sets.equivalent([1], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/single_not_equal",
+   "expr": "!sets.equivalent([1], [2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/duplicates_right",
+   "expr": "sets.equivalent([1], [1, 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/duplicates_left",
+   "expr": "sets.equivalent([1, 1], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/duplicates_both_reordered",
+   "expr": "sets.equivalent([1, 1, 2], [2, 2, 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/strict_superset_left",
+   "expr": "!sets.equivalent([2, 1], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/strict_subset_left",
+   "expr": "!sets.equivalent([1], [1, 2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/heterogeneous_numeric_single",
+   "expr": "sets.equivalent([1], [1u, 1.0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/heterogeneous_numeric_reordered",
+   "expr": "sets.equivalent([1, 2, 3], [3u, 2.0, 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/heterogeneous_numeric_missing_element",
+   "expr": "!sets.equivalent([1, 2], [2u, 2, 2.0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/heterogeneous_numeric_fractional_false",
+   "expr": "!sets.equivalent([1, 2], [1u, 2, 2.3])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/numeric_negatives",
+   "expr": "sets.equivalent([-1, -9223372036854775808], [-9223372036854775808, -1.0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/numeric_negatives_and_uint_false",
+   "expr": "!sets.equivalent([-1, -1.0], [18446744073709551615u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/numeric_uint64_max",
+   "expr": "sets.equivalent([18446744073709551615u], [18446744073709551615u, 18446744073709551615u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/numeric_uint64_max_false",
+   "expr": "!sets.equivalent([18446744073709551615u], [-1, 9223372036854775807, 18446744073709590000.0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/double_nan_false",
+   "expr": "!sets.equivalent([double('NaN')], [double('NaN')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/double_inf",
+   "expr": "sets.equivalent([double('Infinity'), double('-Infinity')], [double('-Infinity'), double('Infinity')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/double_inf_false",
+   "expr": "!sets.equivalent([double('Infinity')], [double('-Infinity')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/strings",
+   "expr": "sets.equivalent(['foo', 'bar'], ['bar', 'foo'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/strings_false",
+   "expr": "!sets.equivalent(['foo'], ['bar'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/bools",
+   "expr": "sets.equivalent([false, true], [true, false])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/bools_false",
+   "expr": "!sets.equivalent([true], [false])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/bytes",
+   "expr": "sets.equivalent([b'foo', b'bar'], [b'bar', b'foo'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/nulls",
+   "expr": "sets.equivalent([null], [null, null])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/durations",
+   "expr": "sets.equivalent([duration('0s'), duration('1s')], [duration('1s'), duration('0s')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/timestamps",
+   "expr": "sets.equivalent([timestamp('1970-01-01T00:00:00Z'), timestamp('1970-01-01T00:00:01Z')], [timestamp('1970-01-01T00:00:01Z'), timestamp('1970-01-01T00:00:00Z')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/nested_lists",
+   "expr": "sets.equivalent([[1.0], [2, 3]], [[1], [2, 3.0]])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/nested_lists_order_matters",
+   "expr": "!sets.equivalent([[false, true]], [[true, false]])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/maps",
+   "expr": "sets.equivalent([{'foo': true, 'bar': false}], [{'bar': false, 'foo': true}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/maps_heterogeneous_numeric",
+   "expr": "sets.equivalent([{1: 1}], [{1: 1u}, {1: 1.0}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/maps_heterogeneous_keys",
+   "expr": "sets.equivalent([{'a': 1, 1: 2, 2u: 3, true: 4}], [{true: 4, 2u: 3.0, 1: 2u, 'a': 1.0}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/maps_heterogeneous_keys_false",
+   "expr": "!sets.equivalent([{'a': 1, 1: 2}], [{'a': 1, '1': 2}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/proto_wrappers",
+   "expr": "sets.equivalent([TestAllTypes{single_int64_wrapper: 1}.single_int64_wrapper, TestAllTypes{}.single_int64_wrapper], [null, 1u, 1.0])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/proto_wrappers_messages",
+   "expr": "sets.equivalent([google.protobuf.Int64Value{value: 1}, google.protobuf.Int64Value{}], [0, 1.0])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/proto_wrappers_null_not_default_false",
+   "expr": "!sets.equivalent([TestAllTypes{}.single_int64_wrapper], [0])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/proto_messages",
+   "expr": "sets.equivalent([TestAllTypes{single_int64: 1, single_uint64: 2u}, TestAllTypes{single_int64: 1, single_uint64: 2u}], [TestAllTypes{single_int64: 1, single_uint64: 2u}])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "equivalent/proto_messages_false",
+   "expr": "!sets.equivalent([TestAllTypes{single_int64: 1, single_uint64: 2u}], [TestAllTypes{single_int64: 2, single_uint64: 3u}])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/empty_empty",
+   "expr": "!sets.intersects([], [])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/nonempty_empty",
+   "expr": "!sets.intersects([1], [])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/empty_nonempty",
+   "expr": "!sets.intersects([], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/single_equal",
+   "expr": "sets.intersects([1], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/single_not_equal",
+   "expr": "!sets.intersects([1], [2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/duplicates_right",
+   "expr": "sets.intersects([1], [1, 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/duplicates_left",
+   "expr": "sets.intersects([1, 1], [1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/overlap",
+   "expr": "sets.intersects([1], [1, 2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/disjoint",
+   "expr": "!sets.intersects([1, 3], [2, 4])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/heterogeneous_numeric",
+   "expr": "sets.intersects([1], [1.0, 2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/heterogeneous_numeric_multiple",
+   "expr": "sets.intersects([1, 2], [2u, 2, 2.0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/heterogeneous_numeric_with_fractional",
+   "expr": "sets.intersects([1, 2], [1u, 2, 2.3])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/heterogeneous_numeric_false",
+   "expr": "!sets.intersects([1], [1.1, 2u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/numeric_negatives",
+   "expr": "sets.intersects([-1, -9223372036854775808], [-1.0, 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/numeric_negatives_and_uint_false",
+   "expr": "!sets.intersects([-1, -9223372036854775808], [18446744073709551615u, 0u, 1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/numeric_uint64_max",
+   "expr": "sets.intersects([18446744073709551615u], [0u, 18446744073709551615u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/numeric_uint64_max_false",
+   "expr": "!sets.intersects([18446744073709551615u], [-1, 9223372036854775807, 18446744073709590000.0])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/double_nan_false",
+   "expr": "!sets.intersects([double('NaN')], [double('NaN')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/double_inf",
+   "expr": "sets.intersects([double('Infinity'), 1.0], [double('Infinity'), double('-Infinity')])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/double_inf_false",
+   "expr": "!sets.intersects([double('Infinity')], [double('-Infinity'), 9223372036854775807, 18446744073709551615u])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/heterogeneous_types_false",
+   "expr": "!sets.intersects([1], ['1', 2])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/strings",
+   "expr": "sets.intersects(['a', 'b'], ['b', 'c'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/strings_false",
+   "expr": "!sets.intersects(['a', 'b'], ['c', 'd'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/nested_lists",
+   "expr": "sets.intersects([[1], [2, 3]], [[1, 2], [2, 3.0]])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/maps",
+   "expr": "sets.intersects([{'a': 'b'}, {'a': 'b'}], [{'a': 'b'}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/maps_heterogeneous_numeric",
+   "expr": "sets.intersects([{1: 1}], [{1: 1u}, {1: 1.0}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/maps_heterogeneous_keys",
+   "expr": "sets.intersects([{'a': 1, 1: 2, 2u: 3, true: 4}], [{'b': 5}, {true: 4, 2u: 3.0, 1: 2u, 'a': 1.0}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/maps_heterogeneous_keys_false",
+   "expr": "!sets.intersects([{'a': 1, 1: 2}], [{'a': 1, '1': 2}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/maps_false",
+   "expr": "!sets.intersects([{'a': 'b'}], [{'c': 'd'}])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/proto_wrappers",
+   "expr": "sets.intersects([TestAllTypes{single_int64_wrapper: 1}.single_int64_wrapper, TestAllTypes{}.single_int64_wrapper], [2, null])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/proto_wrappers_messages",
+   "expr": "sets.intersects([google.protobuf.Int64Value{value: 1}], [2u, 1.0])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/proto_wrappers_null_not_default_false",
+   "expr": "!sets.intersects([TestAllTypes{}.single_int64_wrapper], [0, 0u, 0.0])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/proto_messages",
+   "expr": "sets.intersects([TestAllTypes{single_int64: 1, single_uint64: 2u}], [TestAllTypes{single_int64: 1, single_uint64: 2u}, TestAllTypes{single_int64: 3}])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "intersects/proto_messages_false",
+   "expr": "!sets.intersects([TestAllTypes{single_int64: 1, single_uint64: 2u}], [TestAllTypes{single_int64: 2, single_uint64: 3u}])",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  }
+ ]
+}

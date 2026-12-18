@@ -1,0 +1,33 @@
+This library includes material from the following sources.
+
+==============================================================================
+cel-conformance
+==============================================================================
+
+This software includes test data copied from cel-conformance
+(https://github.com/cel-expr/cel-conformance), the Common Expression
+Language's conformance tests, at commit
+0f664b33b606cba1e52d1f134d9d2b81fec09548: the files of
+tests/simple/testdata/ (*.textproto and README.md), in
+vendor/cel-conformance/tests/simple/testdata/, the JSON converted from
+them in tests/conformance/, and the tests generated from that in
+src/conformance-*.temper.md.
+
+Copyright Google LLC. Licensed under the Apache License, Version 2.0;
+the license's text is in vendor/cel-conformance/LICENSE, and at
+https://www.apache.org/licenses/LICENSE-2.0.
+
+==============================================================================
+cel-spec
+==============================================================================
+
+This software includes the Common Expression Language's language
+definition, doc/langdef.md, copied from cel-spec
+(https://github.com/cel-expr/cel-spec, formerly google/cel-spec) at
+commit 18643d305660e8db1c6f13d6d176c33b5241edda, in
+vendor/cel-spec/doc/langdef.md. The language Celvet implements in src/
+follows it.
+
+Copyright Google LLC. Licensed under the Apache License, Version 2.0;
+the license's text is in vendor/cel-spec/LICENSE, and at
+https://www.apache.org/licenses/LICENSE-2.0.

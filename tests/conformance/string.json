@@ -1,0 +1,526 @@
+{
+ "suite": "string",
+ "description": "Tests for string and bytes operations.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/string.textproto",
+ "cases": [
+  {
+   "name": "size/empty",
+   "expr": "size('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "name": "size/one_ascii",
+   "expr": "size('A')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   }
+  },
+  {
+   "name": "size/one_unicode",
+   "expr": "size('ÿ')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   }
+  },
+  {
+   "name": "size/ascii",
+   "expr": "size('four')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "4"
+   }
+  },
+  {
+   "name": "size/unicode",
+   "expr": "size('πέντε')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "5"
+   }
+  },
+  {
+   "name": "size/bytes_empty",
+   "expr": "size(b'')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "name": "size/bytes",
+   "expr": "size(b'abc')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "3"
+   }
+  },
+  {
+   "name": "starts_with/basic_true",
+   "expr": "'foobar'.startsWith('foo')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "starts_with/basic_false",
+   "expr": "'foobar'.startsWith('bar')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "starts_with/empty_target",
+   "expr": "''.startsWith('foo')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "starts_with/empty_arg",
+   "expr": "'foobar'.startsWith('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "starts_with/empty_empty",
+   "expr": "''.startsWith('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "starts_with/unicode",
+   "expr": "'завтра'.startsWith('за')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "starts_with/unicode_smp",
+   "expr": "'🐱😀😛'.startsWith('🐱')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "ends_with/basic_true",
+   "expr": "'foobar'.endsWith('bar')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "ends_with/basic_false",
+   "expr": "'foobar'.endsWith('foo')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "ends_with/empty_target",
+   "expr": "''.endsWith('foo')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "ends_with/empty_arg",
+   "expr": "'foobar'.endsWith('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "ends_with/empty_empty",
+   "expr": "''.endsWith('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "ends_with/unicode",
+   "expr": "'forté'.endsWith('té')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "ends_with/unicode_smp",
+   "expr": "'🐱😀😛'.endsWith('😛')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "matches/basic",
+   "expr": "'hubba'.matches('ubb')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/empty_target",
+   "expr": "''.matches('foo|bar')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/empty_arg",
+   "expr": "'cows'.matches('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/empty_empty",
+   "expr": "''.matches('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/re_concat",
+   "expr": "'abcd'.matches('bc')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/re_alt",
+   "expr": "'grey'.matches('gr(a|e)y')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/re_rep",
+   "expr": "'banana'.matches('ba(na)*')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/unicode",
+   "expr": "'mañana'.matches('a+ñ+a+')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "matches/unicode_smp",
+   "expr": "'🐱😀😀'.matches('(a|😀){2}')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "matches: waits for RE2 syntax support"
+  },
+  {
+   "name": "concatenation/concat_true",
+   "expr": "'he' + 'llo'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"hello\""
+   }
+  },
+  {
+   "name": "concatenation/concat_with_spaces",
+   "expr": "'hello' + ' ' == 'hello'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "concatenation/concat_empty_string_beginning",
+   "expr": "'' + 'abc'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"abc\""
+   }
+  },
+  {
+   "name": "concatenation/concat_empty_string_end",
+   "expr": "'abc' + ''",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"abc\""
+   }
+  },
+  {
+   "name": "concatenation/concat_empty_with_empty",
+   "expr": "'' + ''",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"\""
+   }
+  },
+  {
+   "name": "concatenation/unicode_unicode",
+   "expr": "'¢' + 'ÿ' + 'Ȁ'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"¢ÿȀ\""
+   }
+  },
+  {
+   "name": "concatenation/ascii_unicode",
+   "expr": "'r' + 'ô' + 'le'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"rôle\""
+   }
+  },
+  {
+   "name": "concatenation/ascii_unicode_unicode_smp",
+   "expr": "'a' + 'ÿ' + '🐱'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"aÿ🐱\""
+   }
+  },
+  {
+   "name": "concatenation/empty_unicode",
+   "expr": "'' + 'Ω' + ''",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"Ω\""
+   }
+  },
+  {
+   "name": "contains/contains_true",
+   "expr": "'hello'.contains('he')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "contains/contains_empty",
+   "expr": "'hello'.contains('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "contains/contains_false",
+   "expr": "'hello'.contains('ol')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "contains/contains_multiple",
+   "expr": "'abababc'.contains('ababc')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "contains/contains_unicode",
+   "expr": "'Straße'.contains('aß')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "contains/contains_unicode_smp",
+   "expr": "'🐱😀😁'.contains('😀')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "contains/empty_contains",
+   "expr": "''.contains('something')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "contains/empty_empty",
+   "expr": "''.contains('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "bytes_concat/concat",
+   "expr": "b'abc' + b'def'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"abcdef\""
+   }
+  },
+  {
+   "name": "bytes_concat/left_unit",
+   "expr": "b'' + b'\\xffoo'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"\\xffoo\""
+   }
+  },
+  {
+   "name": "bytes_concat/right_unit",
+   "expr": "b'zxy' + b''",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"zxy\""
+   }
+  },
+  {
+   "name": "bytes_concat/empty_empty",
+   "expr": "b'' + b''",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"\""
+   }
+  }
+ ]
+}

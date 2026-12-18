@@ -1,0 +1,529 @@
+{
+ "suite": "macros2",
+ "description": "Tests for CEL comprehensions v2",
+ "source": "vendor/cel-conformance/tests/simple/testdata/macros2.textproto",
+ "cases": [
+  {
+   "name": "exists/list_elem_all_true",
+   "expr": "[1, 2, 3].exists(i, v, i > -1 && v > 0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/list_elem_some_true",
+   "expr": "[1, 2, 3].exists(i, v, i == 1 && v == 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/list_elem_none_true",
+   "expr": "[1, 2, 3].exists(i, v, i > 2 && v > 3)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/list_elem_type_shortcircuit",
+   "expr": "[1, 'foo', 3].exists(i, v, i == 1 && v != '1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/list_elem_type_exhaustive",
+   "expr": "[1, 'foo', 3].exists(i, v, i == 3 || v == '10')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/list_elem_exists_error",
+   "expr": "[1, 2, 3].exists(i, v, v / i == 17)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/list_empty",
+   "expr": "[].exists(i, v, i == 0 || v == 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/map_key",
+   "expr": "{'key1':1, 'key2':2}.exists(k, v, k == 'key2' && v == 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/not_map_key",
+   "expr": "!{'key1':1, 'key2':2}.exists(k, v, k == 'key3' || v == 3)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/map_key_type_shortcircuit",
+   "expr": "{'key':1, 1:21}.exists(k, v, k != 2 && v != 22)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "exists/map_key_type_exhaustive",
+   "expr": "!{'key':1, 1:42}.exists(k, v, k == 2 && v == 43)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_all_true",
+   "expr": "[1, 2, 3].all(i, v, i > -1 && v > 0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_some_true",
+   "expr": "[1, 2, 3].all(i, v, i == 1 && v == 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_none_true",
+   "expr": "[1, 2, 3].all(i, v, i == 3 || v == 4)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_type_shortcircuit",
+   "expr": "[1, 'foo', 3].all(i, v, i == 0 || v == 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_type_exhaustive",
+   "expr": "[0, 'foo', 3].all(i, v, v % 2 == i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_type_error_exhaustive",
+   "expr": "[0, 'foo', 5].all(i, v, v % 3 == i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no_such_overload"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_error_shortcircuit",
+   "expr": "[1, 2, 3].all(i, v, 6 / (2 - v) == i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_elem_error_exhaustive",
+   "expr": "[1, 2, 3].all(i, v, v / i != 17)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/list_empty",
+   "expr": "[].all(i, v, i > -1 || v > 0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "all/map_key",
+   "expr": "{'key1':1, 'key2':2}.all(k, v, k == 'key2' && v == 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_empty",
+   "expr": "[].existsOne(i, v, i == 3 || v == 7)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_one_true",
+   "expr": "[7].existsOne(i, v, i == 0 && v == 7)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_one_false",
+   "expr": "[8].existsOne(i, v, i == 0 && v == 7)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_none",
+   "expr": "[1, 2, 3].existsOne(i, v, i > 2 || v > 3)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_one",
+   "expr": "[5, 7, 8].existsOne(i, v, v % 5 == i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_many",
+   "expr": "[0, 1, 2, 3, 4].existsOne(i, v, v % 2 == i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_all",
+   "expr": "['foal', 'foo', 'four'].existsOne(i, v, i > -1 && v.startsWith('fo'))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/list_no_shortcircuit",
+   "expr": "[3, 2, 1, 0].existsOne(i, v, v / i > 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "existsOne/map_one",
+   "expr": "{6: 'six', 7: 'seven', 8: 'eight'}.existsOne(k, v, k % 5 == 2 && v == 'seven')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/empty",
+   "expr": "[].transformList(i, v, i / v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/empty_filter",
+   "expr": "[].transformList(i, v, i > v, i / v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/one",
+   "expr": "[3].transformList(i, v, v * v + i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[9]"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/one_filter",
+   "expr": "[3].transformList(i, v, i == 0 && v == 3, v * v + i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[9]"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/many",
+   "expr": "[2, 4, 6].transformList(i, v, v / 2 + i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[1, 3, 5]"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/many_filter",
+   "expr": "[2, 4, 6].transformList(i, v, i != 1 && v != 4, v / 2 + i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[1, 5]"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/error",
+   "expr": "[2, 1, 0].transformList(i, v, v / i)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformList/error_filter",
+   "expr": "[2, 1, 0].transformList(i, v, v / i > 0, v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/empty",
+   "expr": "{}.transformMap(k, v, k + v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{}"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/empty_filter",
+   "expr": "{}.transformMap(k, v, k == 'foo' && v == 'bar', k + v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{}"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/one",
+   "expr": "{'foo': 'bar'}.transformMap(k, v, k + v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"foo\": \"foobar\"}"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/one_filter",
+   "expr": "{'foo': 'bar'}.transformMap(k, v, k == 'foo' && v == 'bar', k + v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"foo\": \"foobar\"}"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/many",
+   "expr": "{'foo': 'bar', 'baz': 'bux', 'hello': 'world'}.transformMap(k, v, k + v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"foo\": \"foobar\", \"baz\": \"bazbux\", \"hello\": \"helloworld\"}"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/many_filter",
+   "expr": "{'foo': 'bar', 'baz': 'bux', 'hello': 'world'}.transformMap(k, v, k != 'baz' && v != 'bux', k + v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"foo\": \"foobar\", \"hello\": \"helloworld\"}"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/error",
+   "expr": "{'foo': 2, 'bar': 1, 'baz': 0}.transformMap(k, v, 4 / v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "transformMap/error_filter",
+   "expr": "{'foo': 2, 'bar': 1, 'baz': 0}.transformMap(k, v, k == 'baz' && 4 / v == 0, v)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  }
+ ]
+}

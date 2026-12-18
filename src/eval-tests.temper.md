@@ -1,0 +1,159 @@
+# Evaluation tests
+
+Hand-written checks beside the [conformance suite](conformance.temper.md),
+for what it doesn't cover or covers only through Celvet's own
+literals.
+
+    let run(source: String): String {
+      let compiled = compileCel(source);
+      let program = compiled.program;
+      if (program == null) { return "syntax error at ${compiled.errorOffset.toString()}: ${compiled.error}"; }
+      show(program.evaluate(new Map<String, CelValue>([])))
+    }
+
+    let isError(source: String): Boolean { startsWithText(run(source), "error(") }
+
+    test("literals") {
+      assert(run("-9223372036854775808") == "-9223372036854775808");
+      assert(run("0x7fffffffffffffff") == "9223372036854775807");
+      assert(run("18446744073709551615u") == "18446744073709551615u");
+      assert(run("0xFFFFFFFFFFFFFFFFu") == "18446744073709551615u");
+      assert(run(".5") == "0.5d");
+      assert(run("1e3") == "1000d");
+      assert(run("'\\x41\\101\\u0041\\U0001F600'") == "\"AAA\u{1F600}\"");
+      assert(run("b'\\xff\\377\u{E9}'") == "b[255 255 195 169]");
+      assert(run("r'\\n'") == "\"\\n\"");
+      assert(run("'''a\nb'''") == "\"a\nb\"");
+    }
+
+    test("syntax errors") {
+      assert(run("9223372036854775808") == "syntax error at 0: int literal out of range");
+      assert(run("18446744073709551616u") == "syntax error at 0: uint literal out of range");
+      assert(run("1 +") == "syntax error at 3: unexpected end of input");
+      assert(run("'\\uD800'") == "syntax error at 1: invalid code point");
+      assert(run("[1, 2") == "syntax error at 5: expected ']' at end of input");
+      assert(run("a.true") == "syntax error at 2: expected a field name after '.'");
+      assert(run("if") == "syntax error at 0: reserved identifier 'if'");
+      assert(run("has(a)") == "syntax error at 0: invalid argument to has() macro");
+      assert(run("[1].all(x.y, true)") == "syntax error at 3: argument must be a simple name");
+      assert(run("1 = 2") == "syntax error at 2: unexpected character '='");
+    }
+
+    test("integer overflow is an error") {
+      assert(isError("9223372036854775807 + 1"));
+      assert(isError("-9223372036854775808 - 1"));
+      assert(isError("-(-9223372036854775808)"));
+      assert(isError("-9223372036854775808 / -1"));
+      assert(run("-9223372036854775808 % -1") == "0");
+      assert(isError("3037000500 * 3037000500"));
+      assert(run("3037000499 * 3037000499") == "9223372030926249001");
+      assert(run("-3037000499 * 3037000499") == "-9223372030926249001");
+      assert(isError("18446744073709551615u + 1u"));
+      assert(isError("0u - 1u"));
+      assert(isError("4294967296u * 4294967296u"));
+      assert(run("4294967295u * 4294967297u") == "18446744073709551615u");
+      assert(run("18446744073709551615u / 10u") == "1844674407370955161u");
+      assert(run("18446744073709551615u % 10u") == "5u");
+      assert(run("18446744073709551615u / 9223372036854775808u") == "1u");
+    }
+
+    test("doubles follow IEEE") {
+      assert(run("1.0 / 0.0") == "+Infd");
+      assert(run("-1.0 / 0.0") == "-Infd");
+      assert(run("1.0 / -0.0") == "-Infd");
+      assert(run("0.0 / 0.0") == "NaNd");
+      assert(run("double('NaN') == double('NaN')") == "false");
+      assert(run("-0.0 == 0.0") == "true");
+      assert(run("double('NaN') < 1.0 || double('NaN') >= 1.0") == "false");
+    }
+
+    test("string(double) as cel-go formats") {
+      assert(run("string(123.456)") == "\"123.456\"");
+      assert(run("string(-0.0045)") == "\"-0.0045\"");
+      assert(run("string(100000.0)") == "\"100000\"");
+      assert(run("string(1000000.0)") == "\"1e+06\"");
+      assert(run("string(0.0001)") == "\"0.0001\"");
+      assert(run("string(0.00001)") == "\"1e-05\"");
+      assert(run("string(1.5e300)") == "\"1.5e+300\"");
+      assert(run("string(-0.0)") == "\"-0\"");
+    }
+
+    test("numbers compare across types") {
+      assert(run("1 == 1u && 1u == 1.0 && 1.0 == 1") == "true");
+      assert(run("{1: 'a'}[1u]") == "\"a\"");
+      assert(run("{1u: 'a'}[1.0]") == "\"a\"");
+      assert(isError("{1: 'a'}[1.5]"));
+      assert(run("-1 < 0u") == "true");
+      assert(run("18446744073709551615u > 9223372036854775807") == "true");
+      assert(isError("1 + 1u"));
+    }
+
+    test("logic absorbs errors") {
+      assert(run("1/0 == 0 || true") == "true");
+      assert(run("false && 1/0 == 0") == "false");
+      assert(isError("1/0 == 0 && true"));
+      assert(run("[1, 0].exists(x, 1 / x == 1)") == "true");
+      assert(run("[0, 1].all(x, 1 / x == 2)") == "false");
+      assert(isError("[0, 1].exists_one(x, 1 / x == 1)"));
+    }
+
+    test("macros") {
+      assert(run("[1, 2, 3].map(x, x * 2)") == "[2, 4, 6]");
+      assert(run("[1, 2, 3].map(x, x > 1, x * 2)") == "[4, 6]");
+      assert(run("[1, 2, 3].filter(x, x != 2)") == "[1, 3]");
+      assert(run("{'a': 1, 'b': 2}.map(k, k)") == "[\"a\", \"b\"]");
+      assert(run("[[1], [2, 3]].all(l, l.exists(x, x > 0))") == "true");
+      assert(run("has({'a': 1}.a) && !has({'a': 1}.b)") == "true");
+      assert(isError("has(1.a)"));
+    }
+
+    test("strings and bytes") {
+      assert(run("size('\u{1F600}a')") == "2");
+      assert(run("'\u{1F600}' > '\u{FFFF}'") == "true");
+      assert(run("'abc'.endsWith('bc') && 'abc'.startsWith('ab') && 'abc'.contains('b')") == "true");
+      assert(run("string(b'\\xf0\\x9f\\x98\\x80')") == "\"\u{1F600}\"");
+      assert(isError("string(b'\\xc0\\x80')"));
+      assert(isError("string(b'\\xed\\xa0\\x80')"));
+      assert(isError("string(b'\\xf0\\x9f\\x98')"));
+      assert(run("bytes('\u{E9}')") == "b[195 169]");
+      assert(run("b'a' < b'b' && b'' < b'\\x00'") == "true");
+    }
+
+    test("conversions") {
+      assert(run("int('-9223372036854775808')") == "-9223372036854775808");
+      assert(isError("int('0x10')"));
+      assert(isError("int('9223372036854775808')"));
+      assert(run("int(-1.9)") == "-1");
+      assert(run("uint(18446744073709549568.0)") == "18446744073709549568u");
+      assert(isError("uint(18446744073709551616.0)"));
+      assert(run("int(-9223372036854774784.0)") == "-9223372036854774784");
+      assert(run("double(9007199254740993u)") == "9.007199254740992e+15d");
+      assert(run("double('-1e-3')") == "-0.001d");
+      assert(isError("double('1e400')"));
+      assert(run("type(1u) == uint && type(type(1)) == type") == "true");
+    }
+
+    test("variables and containers") {
+      let program = compileCel("x + y.z", "a.b").program ?? panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("a.x", new CelInt(1i64));
+      vars.set("x", new CelInt(100i64));
+      vars.set("y.z", new CelInt(2i64));
+      assert(show(program.evaluate(vars)) == "3");
+      let missing = compileCel("nope").program ?? panic();
+      assert(show(missing.evaluate(vars)) == "error(undeclared reference to 'nope' (in container ''))");
+    }
+
+The README's example.
+
+    test("readme example") {
+      let program = compileCel("user.age >= 18 && 'admin' in user.roles").program ?? panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("user", celMapOf(
+        [new CelString("age"), new CelString("roles")],
+        [new CelInt(42i64), new CelList([new CelString("admin")])],
+      ));
+      assert(show(program.evaluate(vars)) == "true");
+      let overflow = compileCel("9223372036854775807 + 1").program ?? panic();
+      assert(show(overflow.evaluate(new Map<String, CelValue>([]))) == "error(integer overflow)");
+    }

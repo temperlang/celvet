@@ -1,0 +1,1122 @@
+{
+ "suite": "conversions",
+ "description": "Tests for type conversions.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/conversions.textproto",
+ "cases": [
+  {
+   "name": "bytes/string_empty",
+   "expr": "bytes('')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"\""
+   }
+  },
+  {
+   "name": "bytes/string",
+   "expr": "bytes('abc')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"abc\""
+   }
+  },
+  {
+   "name": "bytes/string_unicode",
+   "expr": "bytes('ÿ')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"\\xc3\\xbf\""
+   }
+  },
+  {
+   "name": "bytes/string_unicode_vs_literal",
+   "expr": "bytes('\\377') == b'\\377'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "double/int_zero",
+   "expr": "double(0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0.0"
+   }
+  },
+  {
+   "name": "double/int_pos",
+   "expr": "double(1000000000000)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1000000000000.0"
+   }
+  },
+  {
+   "name": "double/int_neg",
+   "expr": "double(-1000000000000000)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-1000000000000000.0"
+   }
+  },
+  {
+   "name": "double/int_min_exact",
+   "expr": "double(-9007199254740992)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-9007199254740992.0"
+   }
+  },
+  {
+   "name": "double/int_max_exact",
+   "expr": "double(9007199254740992)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "9007199254740992.0"
+   }
+  },
+  {
+   "name": "double/int_range",
+   "expr": "double(9223372036854775807)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "9.223372036854776e+18"
+   }
+  },
+  {
+   "name": "double/uint_zero",
+   "expr": "double(0u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0.0"
+   }
+  },
+  {
+   "name": "double/uint_pos",
+   "expr": "double(123u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "123.0"
+   }
+  },
+  {
+   "name": "double/uint_max_exact",
+   "expr": "double(9007199254740992u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "9007199254740992.0"
+   }
+  },
+  {
+   "name": "double/uint_range",
+   "expr": "double(18446744073709551615u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1.8446744073709552e+19"
+   }
+  },
+  {
+   "name": "double/string_zero",
+   "expr": "double('0')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0.0"
+   }
+  },
+  {
+   "name": "double/string_zero_dec",
+   "expr": "double('0.0')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0.0"
+   }
+  },
+  {
+   "name": "double/string_neg_zero",
+   "expr": "double('-0.0')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-0.0"
+   }
+  },
+  {
+   "name": "double/string_no_dec",
+   "expr": "double('123')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "123.0"
+   }
+  },
+  {
+   "name": "double/string_pos",
+   "expr": "double('123.456')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "123.456"
+   }
+  },
+  {
+   "name": "double/string_neg",
+   "expr": "double('-987.654')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-987.654"
+   }
+  },
+  {
+   "name": "double/string_exp_pos_pos",
+   "expr": "double('6.02214e23')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "6.02214e+23"
+   }
+  },
+  {
+   "name": "double/string_exp_pos_neg",
+   "expr": "double('1.38e-23')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1.38e-23"
+   }
+  },
+  {
+   "name": "double/string_exp_neg_pos",
+   "expr": "double('-84.32e7')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-843200000.0"
+   }
+  },
+  {
+   "name": "double/string_exp_neg_neg",
+   "expr": "double('-5.43e-21')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-5.43e-21"
+   }
+  },
+  {
+   "name": "dyn/dyn_heterogeneous_list",
+   "expr": "type(dyn([1, 'one']))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "list"
+   }
+  },
+  {
+   "name": "int/uint",
+   "expr": "int(42u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "42"
+   }
+  },
+  {
+   "name": "int/uint_zero",
+   "expr": "int(0u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "name": "int/uint_max_exact",
+   "expr": "int(9223372036854775807u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "9223372036854775807"
+   }
+  },
+  {
+   "name": "int/uint_range",
+   "expr": "int(18446744073709551615u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "range error"
+    ]
+   }
+  },
+  {
+   "name": "int/double_round_neg",
+   "expr": "int(-123.456)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-123"
+   }
+  },
+  {
+   "name": "int/double_truncate",
+   "expr": "int(1.9)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   }
+  },
+  {
+   "name": "int/double_truncate_neg",
+   "expr": "int(-7.9)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-7"
+   }
+  },
+  {
+   "name": "int/double_half_pos",
+   "expr": "int(11.5)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "11"
+   }
+  },
+  {
+   "name": "int/double_half_neg",
+   "expr": "int(-3.5)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-3"
+   }
+  },
+  {
+   "name": "int/double_big_exact",
+   "expr": "int(double(36028797018963968))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "36028797018963968"
+   }
+  },
+  {
+   "name": "int/double_big_precision",
+   "expr": "int(double(36028797018963969))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "36028797018963968"
+   }
+  },
+  {
+   "name": "int/double_int_max_range",
+   "expr": "int(9223372036854775807.0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "range"
+    ]
+   }
+  },
+  {
+   "name": "int/double_int_min_range",
+   "expr": "int(-9223372036854775808.0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "range"
+    ]
+   }
+  },
+  {
+   "name": "int/double_range",
+   "expr": "int(1e99)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "range"
+    ]
+   }
+  },
+  {
+   "name": "int/string",
+   "expr": "int('987')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "987"
+   }
+  },
+  {
+   "name": "int/timestamp",
+   "expr": "int(timestamp('2004-09-16T23:59:59Z'))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1095379199"
+   },
+   "skip": "timestamps and durations: phase 2"
+  },
+  {
+   "name": "string/int",
+   "expr": "string(123)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"123\""
+   }
+  },
+  {
+   "name": "string/int_neg",
+   "expr": "string(-456)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"-456\""
+   }
+  },
+  {
+   "name": "string/uint",
+   "expr": "string(9876u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"9876\""
+   }
+  },
+  {
+   "name": "string/double",
+   "expr": "string(123.456)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"123.456\""
+   }
+  },
+  {
+   "name": "string/double_hard",
+   "expr": "string(-4.5e-3)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"-0.0045\""
+   }
+  },
+  {
+   "name": "string/bytes",
+   "expr": "string(b'abc')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"abc\""
+   }
+  },
+  {
+   "name": "string/bytes_unicode",
+   "expr": "string(b'\\303\\277')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"ÿ\""
+   }
+  },
+  {
+   "name": "string/bytes_invalid",
+   "expr": "string(b'\\000\\xff')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid UTF-8"
+    ]
+   }
+  },
+  {
+   "name": "type/bool",
+   "expr": "type(true)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "bool"
+   }
+  },
+  {
+   "name": "type/bool_denotation",
+   "expr": "bool",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "bool"
+   }
+  },
+  {
+   "name": "type/dyn_no_denotation",
+   "expr": "dyn",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unknown variable"
+    ]
+   }
+  },
+  {
+   "name": "type/int",
+   "expr": "type(0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "int"
+   }
+  },
+  {
+   "name": "type/int_denotation",
+   "expr": "int",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "int"
+   }
+  },
+  {
+   "name": "type/eq_same",
+   "expr": "type(true) == type(false)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "type/uint",
+   "expr": "type(64u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "uint"
+   }
+  },
+  {
+   "name": "type/uint_denotation",
+   "expr": "uint",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "uint"
+   }
+  },
+  {
+   "name": "type/double",
+   "expr": "type(3.14)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "double"
+   }
+  },
+  {
+   "name": "type/double_denotation",
+   "expr": "double",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "double"
+   }
+  },
+  {
+   "name": "type/null_type",
+   "expr": "type(null)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "null_type"
+   }
+  },
+  {
+   "name": "type/null_type_denotation",
+   "expr": "null_type",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "null_type"
+   }
+  },
+  {
+   "name": "type/string",
+   "expr": "type('foo')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "string"
+   }
+  },
+  {
+   "name": "type/string_denotation",
+   "expr": "string",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "string"
+   }
+  },
+  {
+   "name": "type/bytes",
+   "expr": "type(b'\\xff')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "bytes"
+   }
+  },
+  {
+   "name": "type/bytes_denotation",
+   "expr": "bytes",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "bytes"
+   }
+  },
+  {
+   "name": "type/list",
+   "expr": "type([1, 2, 3])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "list"
+   }
+  },
+  {
+   "name": "type/list_denotation",
+   "expr": "list",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "list"
+   }
+  },
+  {
+   "name": "type/lists_monomorphic",
+   "expr": "type([1, 2, 3]) == type(['one', 'two', 'three'])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "type/map",
+   "expr": "type({4: 16})",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "map"
+   }
+  },
+  {
+   "name": "type/map_denotation",
+   "expr": "map",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "map"
+   }
+  },
+  {
+   "name": "type/map_monomorphic",
+   "expr": "type({'one': 1}) == type({1: 'one'})",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "type/eq_diff",
+   "expr": "type(7) == type(7u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "type/neq_same",
+   "expr": "type(0.0) != type(-0.0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "type/neq_diff",
+   "expr": "type(0.0) != type(0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "type/meta",
+   "expr": "type(type(7)) == type(type(7u))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "type/type",
+   "expr": "type(int)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "type"
+   }
+  },
+  {
+   "name": "type/type_denotation",
+   "expr": "type",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "type"
+   }
+  },
+  {
+   "name": "type/type_type",
+   "expr": "type(type)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "type"
+   }
+  },
+  {
+   "name": "uint/int",
+   "expr": "uint(1729)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1729u"
+   }
+  },
+  {
+   "name": "uint/int_max",
+   "expr": "uint(9223372036854775807)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "9223372036854775807u"
+   }
+  },
+  {
+   "name": "uint/int_neg",
+   "expr": "uint(-1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "range"
+    ]
+   }
+  },
+  {
+   "name": "uint/double",
+   "expr": "uint(3.14159265)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "3u"
+   }
+  },
+  {
+   "name": "uint/double_truncate",
+   "expr": "uint(1.9)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1u"
+   }
+  },
+  {
+   "name": "uint/double_half",
+   "expr": "uint(25.5)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "25u"
+   }
+  },
+  {
+   "name": "uint/double_big_exact",
+   "expr": "uint(double(36028797018963968u))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "36028797018963968u"
+   }
+  },
+  {
+   "name": "uint/double_big_precision",
+   "expr": "uint(double(36028797018963969u))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "36028797018963968u"
+   }
+  },
+  {
+   "name": "uint/double_uint_max_range",
+   "expr": "int(18446744073709551615.0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "range"
+    ]
+   }
+  },
+  {
+   "name": "uint/double_range_beyond_uint",
+   "expr": "uint(6.022e23)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "range"
+    ]
+   }
+  },
+  {
+   "name": "uint/string",
+   "expr": "uint('300')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "300u"
+   }
+  },
+  {
+   "name": "bool/string_1",
+   "expr": "bool('1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "bool/string_t",
+   "expr": "bool('t')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "bool/string_true_lowercase",
+   "expr": "bool('true')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "bool/string_true_uppercase",
+   "expr": "bool('TRUE')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "bool/string_true_pascalcase",
+   "expr": "bool('True')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "bool/string_0",
+   "expr": "bool('0')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "bool/string_f",
+   "expr": "bool('f')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "bool/string_false_lowercase",
+   "expr": "bool('false')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "bool/string_false_uppercase",
+   "expr": "bool('FALSE')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "bool/string_false_pascalcase",
+   "expr": "bool('False')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "bool/string_true_badcase",
+   "expr": "bool('TrUe')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "Type conversion error"
+    ]
+   }
+  },
+  {
+   "name": "bool/string_false_badcase",
+   "expr": "bool('FaLsE')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "Type conversion error"
+    ]
+   }
+  },
+  {
+   "name": "identity/bool",
+   "expr": "bool(true)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "identity/int",
+   "expr": "int(1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   }
+  },
+  {
+   "name": "identity/uint",
+   "expr": "uint(1u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1u"
+   }
+  },
+  {
+   "name": "identity/double",
+   "expr": "double(5.5)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "5.5"
+   }
+  },
+  {
+   "name": "identity/string",
+   "expr": "string('hello')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"hello\""
+   }
+  },
+  {
+   "name": "identity/bytes",
+   "expr": "bytes(b'abc')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"abc\""
+   }
+  },
+  {
+   "name": "identity/duration",
+   "expr": "duration(duration('100s')) == duration('100s')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "timestamps and durations: phase 2"
+  },
+  {
+   "name": "identity/timestamp",
+   "expr": "timestamp(timestamp(1000000000)) == timestamp(1000000000)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "timestamps and durations: phase 2"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "suite": "unknowns",
+ "description": "Tests for evaluation with unknown inputs.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/unknowns.textproto",
+ "cases": []
+}

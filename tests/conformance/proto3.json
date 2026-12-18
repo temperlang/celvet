@@ -1,0 +1,1415 @@
+{
+ "suite": "proto3",
+ "description": "Protocol buffer version 3 tests.  See notes for the available set of protos for tests.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/proto3.textproto",
+ "cases": [
+  {
+   "name": "literal_singular/int64_nocontainer",
+   "expr": "cel.expr.conformance.proto3.TestAllTypes{single_int64: 17}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/int32",
+   "expr": "TestAllTypes{single_int32: -34}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/int64",
+   "expr": "TestAllTypes{single_int64: 17}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/uint32",
+   "expr": "TestAllTypes{single_uint32: 1u}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/uint64",
+   "expr": "TestAllTypes{single_uint64: 9999u}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/sint32",
+   "expr": "TestAllTypes{single_sint32: -3}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/sint64",
+   "expr": "TestAllTypes{single_sint64: 255}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/fixed32",
+   "expr": "TestAllTypes{single_fixed32: 43u}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/fixed64",
+   "expr": "TestAllTypes{single_fixed64: 1880u}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/sfixed32",
+   "expr": "TestAllTypes{single_sfixed32: -404}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/sfixed64",
+   "expr": "TestAllTypes{single_sfixed64: -1}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/float",
+   "expr": "TestAllTypes{single_float: 3.1416}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/double",
+   "expr": "TestAllTypes{single_double: 6.022e23}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/bool",
+   "expr": "TestAllTypes{single_bool: true}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/string",
+   "expr": "TestAllTypes{single_string: 'foo'}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_singular/bytes",
+   "expr": "TestAllTypes{single_bytes: b'\\377'}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/any",
+   "expr": "TestAllTypes{single_any: TestAllTypes{single_int32: 1}}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/duration",
+   "expr": "TestAllTypes{single_duration: duration('123s')}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/timestamp",
+   "expr": "TestAllTypes{single_timestamp: timestamp('2009-02-13T23:31:30Z')}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/struct",
+   "expr": "TestAllTypes{single_struct: {'one': 1, 'two': 2}}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/value",
+   "expr": "TestAllTypes{single_value: 'foo'}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/int64_wrapper",
+   "expr": "TestAllTypes{single_int64_wrapper: -321}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/int32_wrapper",
+   "expr": "TestAllTypes{single_int32_wrapper: -456}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/double_wrapper",
+   "expr": "TestAllTypes{single_double_wrapper: 2.71828}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/float_wrapper",
+   "expr": "TestAllTypes{single_float_wrapper: 2.99792e8}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/uint64_wrapper",
+   "expr": "TestAllTypes{single_uint64_wrapper: 8675309u}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/uint32_wrapper",
+   "expr": "TestAllTypes{single_uint32_wrapper: 987u}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/string_wrapper",
+   "expr": "TestAllTypes{single_string_wrapper: 'hubba'}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/bool_wrapper",
+   "expr": "TestAllTypes{single_bool_wrapper: true}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "literal_wellknown/bytes_wrapper",
+   "expr": "TestAllTypes{single_bytes_wrapper: b'\\301\\103'}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "singular_bind/int32",
+   "expr": "x.single_int32",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "singular_bind/int64",
+   "expr": "x.single_int64",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/scalar",
+   "expr": "TestAllTypes{}.single_fixed32",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "0u"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/nested_message",
+   "expr": "TestAllTypes{}.single_nested_message",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/nested_message_subfield",
+   "expr": "TestAllTypes{}.single_nested_message.bb",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/wkt",
+   "expr": "TestAllTypes{}.single_int64_wrapper",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "null"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/repeated_scalar",
+   "expr": "TestAllTypes{}.repeated_int64",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/repeated_enum",
+   "expr": "TestAllTypes{}.repeated_nested_enum",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/repeated_nested",
+   "expr": "TestAllTypes{}.repeated_nested_message",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "empty_field/map",
+   "expr": "TestAllTypes{}.map_string_string",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "{}"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/undefined",
+   "expr": "has(TestAllTypes{}.no_such_field)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no_such_field"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/repeated_none_implicit",
+   "expr": "has(TestAllTypes{}.repeated_int32)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/repeated_none_explicit",
+   "expr": "has(TestAllTypes{repeated_int32: []}.repeated_int32)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/repeated_one",
+   "expr": "has(TestAllTypes{repeated_int32: [1]}.repeated_int32)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/repeated_many",
+   "expr": "has(TestAllTypes{repeated_int32: [1, 2, 3]}.repeated_int32)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/map_none_implicit",
+   "expr": "has(TestAllTypes{}.map_string_string)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/map_none_explicit",
+   "expr": "has(TestAllTypes{map_string_string: {}}.map_string_string)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/map_one_default",
+   "expr": "has(TestAllTypes{map_string_string: {'MT': ''}}.map_string_string)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/map_one",
+   "expr": "has(TestAllTypes{map_string_string: {'one': 'uno'}}.map_string_string)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/map_many",
+   "expr": "has(TestAllTypes{map_string_string: {'one': 'uno', 'two': 'dos'}}.map_string_string)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_unset",
+   "expr": "has(TestAllTypes{}.single_int32)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_set",
+   "expr": "has(TestAllTypes{single_int32: 16}.single_int32)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_set_to_default",
+   "expr": "has(TestAllTypes{single_int32: 0}.single_int32)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_message_unset",
+   "expr": "has(TestAllTypes{}.standalone_message)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_message_set",
+   "expr": "has(TestAllTypes{standalone_message: TestAllTypes.NestedMessage{bb: 123}}.standalone_message)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_message_set_to_default",
+   "expr": "has(TestAllTypes{standalone_message: TestAllTypes.NestedMessage{}}.standalone_message)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_enum_unset",
+   "expr": "has(TestAllTypes{}.standalone_enum)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_enum_set",
+   "expr": "has(TestAllTypes{standalone_enum: TestAllTypes.NestedEnum.BAR}.standalone_enum)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/single_enum_set_zero",
+   "expr": "has(TestAllTypes{standalone_enum: TestAllTypes.NestedEnum.FOO}.standalone_enum)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/oneof_unset",
+   "expr": "has(TestAllTypes{}.single_nested_message)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/oneof_other_set",
+   "expr": "has(TestAllTypes{single_nested_enum: TestAllTypes.NestedEnum.BAZ}.single_nested_message)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/oneof_set",
+   "expr": "has(TestAllTypes{single_nested_message: TestAllTypes.NestedMessage{}}.single_nested_message)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "has/oneof_set_default",
+   "expr": "has(TestAllTypes{single_nested_enum: TestAllTypes.NestedEnum.FOO}.single_nested_enum)",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/single_message",
+   "expr": "TestAllTypes{single_nested_message: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/single_any",
+   "expr": "TestAllTypes{single_any: null}.single_any",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "null"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/single_value",
+   "expr": "TestAllTypes{single_value: null}.single_value",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "null"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/single_duration",
+   "expr": "TestAllTypes{single_duration: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/single_timestamp",
+   "expr": "TestAllTypes{single_timestamp: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/repeated_field_timestamp_null_pruned",
+   "expr": "TestAllTypes{repeated_timestamp: [timestamp(1), null]}.repeated_timestamp == [timestamp(1)]",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/repeated_field_duration_null_pruned",
+   "expr": "TestAllTypes{repeated_duration: [duration('1s'), null]}.repeated_duration == [duration('1s')]",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/repeated_field_wrapper_null_pruned",
+   "expr": "TestAllTypes{repeated_int32_wrapper: [1, null]}.repeated_int32_wrapper == [1]",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/repeated_field_anytype_null_retained",
+   "expr": "TestAllTypes{repeated_any: [1, null]}.repeated_any == [1, null]",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/repeated_field_jsontype_null_retained",
+   "expr": "TestAllTypes{repeated_value: [google.protobuf.Value{bool_value: true}, null]}.repeated_value == [true, null]",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/map_timestamp_null_pruned",
+   "expr": "TestAllTypes{map_bool_timestamp: {true: null, false: timestamp(1)}}.map_bool_timestamp == {false: timestamp(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/map_duration_null_pruned",
+   "expr": "TestAllTypes{map_bool_duration: {true: null, false: duration('1s')}}.map_bool_duration == {false: duration('1s')}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/map_wrapper_null_pruned",
+   "expr": "TestAllTypes{map_bool_int32_wrapper: {true: null, false: 1}}.map_bool_int32_wrapper == {false: 1}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/map_anytype_null_retained",
+   "expr": "TestAllTypes{map_bool_any: {true: null, false: 1}}.map_bool_any == {true: null, false: 1}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/map_jsontype_null_retained",
+   "expr": "TestAllTypes{map_bool_value: {true: null, false: google.protobuf.Value{bool_value: true}}}.map_bool_value == {true: null, false: true}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/single_scalar",
+   "expr": "TestAllTypes{single_bool: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unsupported field type"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/repeated",
+   "expr": "TestAllTypes{repeated_int32: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unsupported field type"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/map",
+   "expr": "TestAllTypes{map_string_string: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unsupported field type"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/list_value",
+   "expr": "TestAllTypes{list_value: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unsupported field type"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "set_null/single_struct",
+   "expr": "TestAllTypes{single_struct: null} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unsupported field type"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/matching_uint32",
+   "expr": "TestAllTypes{single_uint32: dyn(1u)}.single_uint32 == 1u",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/matching_int32",
+   "expr": "TestAllTypes{single_int32: dyn(1)}.single_int32 == 1",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/matching_float",
+   "expr": "TestAllTypes{single_float: dyn(1.5)}.single_float == 1.5",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/matching_uint64_wrapper",
+   "expr": "TestAllTypes{single_uint64_wrapper: dyn(1u)}.single_uint64_wrapper == 1u",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/matching_repeated_uint64",
+   "expr": "TestAllTypes{repeated_uint64: dyn([1u])}.repeated_uint64 == [1u]",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/matching_map_uint64_key",
+   "expr": "TestAllTypes{map_uint64_bool: dyn({1u: true})}.map_uint64_bool == {1u: true}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_uint32",
+   "expr": "TestAllTypes{single_uint32: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_uint64",
+   "expr": "TestAllTypes{single_uint64: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_int32",
+   "expr": "TestAllTypes{single_int32: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_int64",
+   "expr": "TestAllTypes{single_int64: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/double_to_int32",
+   "expr": "TestAllTypes{single_int32: dyn(1.0)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/double_to_int64",
+   "expr": "TestAllTypes{single_int64: dyn(1.0)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/double_to_uint32",
+   "expr": "TestAllTypes{single_uint32: dyn(1.0)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/double_to_uint64",
+   "expr": "TestAllTypes{single_uint64: dyn(1.0)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_float",
+   "expr": "TestAllTypes{single_float: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_double",
+   "expr": "TestAllTypes{single_double: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_float",
+   "expr": "TestAllTypes{single_float: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_double",
+   "expr": "TestAllTypes{single_double: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_enum",
+   "expr": "TestAllTypes{standalone_enum: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/double_to_enum",
+   "expr": "TestAllTypes{standalone_enum: dyn(1.0)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_uint32_wrapper",
+   "expr": "TestAllTypes{single_uint32_wrapper: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_uint64_wrapper",
+   "expr": "TestAllTypes{single_uint64_wrapper: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_int32_wrapper",
+   "expr": "TestAllTypes{single_int32_wrapper: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_int64_wrapper",
+   "expr": "TestAllTypes{single_int64_wrapper: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/double_to_int64_wrapper",
+   "expr": "TestAllTypes{single_int64_wrapper: dyn(1.0)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_float_wrapper",
+   "expr": "TestAllTypes{single_float_wrapper: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_double_wrapper",
+   "expr": "TestAllTypes{single_double_wrapper: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_repeated_uint64",
+   "expr": "TestAllTypes{repeated_uint64: dyn([1])}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_repeated_int64",
+   "expr": "TestAllTypes{repeated_int64: dyn([1u])}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/double_to_repeated_int32",
+   "expr": "TestAllTypes{repeated_int32: dyn([1.0])}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_repeated_double",
+   "expr": "TestAllTypes{repeated_double: dyn([1])}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/mixed_to_repeated_uint64",
+   "expr": "TestAllTypes{repeated_uint64: dyn([1u, 2])}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_repeated_uint64_wrapper",
+   "expr": "TestAllTypes{repeated_uint64_wrapper: dyn([1])}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_map_uint32_key",
+   "expr": "TestAllTypes{map_uint32_bool: dyn({1: true})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_map_uint64_key",
+   "expr": "TestAllTypes{map_uint64_bool: dyn({1: true})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_map_int32_key",
+   "expr": "TestAllTypes{map_int32_bool: dyn({1u: true})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_map_int64_key",
+   "expr": "TestAllTypes{map_int64_bool: dyn({1u: true})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_map_uint64_value",
+   "expr": "TestAllTypes{map_bool_uint64: dyn({true: 1})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_map_int64_value",
+   "expr": "TestAllTypes{map_bool_int64: dyn({true: 1u})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_map_double_value",
+   "expr": "TestAllTypes{map_bool_double: dyn({true: 1})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_map_uint64_wrapper_value",
+   "expr": "TestAllTypes{map_bool_uint64_wrapper: dyn({true: 1})}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_uint64_value_message",
+   "expr": "google.protobuf.UInt64Value{value: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/uint_to_int32_value_message",
+   "expr": "google.protobuf.Int32Value{value: dyn(1u)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "numeric_field_types/int_to_double_value_message",
+   "expr": "google.protobuf.DoubleValue{value: dyn(1)}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "type conversion error"
+    ]
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "quoted_fields/set_field",
+   "expr": "TestAllTypes{`in`: true} == TestAllTypes{}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "quoted_fields/get_field",
+   "expr": "TestAllTypes{`in`: true}.`in`",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "protobuf messages: out of scope"
+  }
+ ]
+}

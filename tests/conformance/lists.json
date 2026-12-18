@@ -1,0 +1,411 @@
+{
+ "suite": "lists",
+ "description": "Tests for list operations.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/lists.textproto",
+ "cases": [
+  {
+   "name": "concatenation/list_append",
+   "expr": "[0, 1, 2] + [3, 4, 5] == [0, 1, 2, 3, 4, 5]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "concatenation/list_not_commutative",
+   "expr": "[0, 1, 2] + [3, 4, 5] == [3, 4, 5, 0, 1, 2]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "concatenation/list_repeat",
+   "expr": "[2] + [2]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[2, 2]"
+   }
+  },
+  {
+   "name": "concatenation/empty_empty",
+   "expr": "[] + []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   }
+  },
+  {
+   "name": "concatenation/left_unit",
+   "expr": "[] + [3, 4]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[3, 4]"
+   }
+  },
+  {
+   "name": "concatenation/right_unit",
+   "expr": "[1, 2] + []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[1, 2]"
+   }
+  },
+  {
+   "name": "index/zero_based",
+   "expr": "[7, 8, 9][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "7"
+   }
+  },
+  {
+   "name": "index/zero_based_double",
+   "expr": "[7, 8, 9][dyn(0.0)]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "7"
+   }
+  },
+  {
+   "name": "index/zero_based_double_error",
+   "expr": "[7, 8, 9][dyn(0.1)]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   }
+  },
+  {
+   "name": "index/zero_based_uint",
+   "expr": "[7, 8, 9][dyn(0u)]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "7"
+   }
+  },
+  {
+   "name": "index/singleton",
+   "expr": "['foo'][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"foo\""
+   }
+  },
+  {
+   "name": "index/middle",
+   "expr": "[0, 1, 1, 2, 3, 5, 8, 13][4]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "3"
+   }
+  },
+  {
+   "name": "index/last",
+   "expr": "['George', 'John', 'Paul', 'Ringo'][3]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"Ringo\""
+   }
+  },
+  {
+   "name": "index/index_out_of_bounds",
+   "expr": "[1, 2, 3][3]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   }
+  },
+  {
+   "name": "index/index_out_of_bounds_or_false",
+   "expr": "dyn([1, 2, 3][3]) || false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   }
+  },
+  {
+   "name": "index/index_out_of_bounds_or_true",
+   "expr": "dyn([1, 2, 3][3]) || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "index/index_out_of_bounds_and_false",
+   "expr": "dyn([1, 2, 3][3]) && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "index/index_out_of_bounds_and_true",
+   "expr": "dyn([1, 2, 3][3]) && true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   }
+  },
+  {
+   "name": "index/bad_index_type",
+   "expr": "[1, 2, 3][dyn('')]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   }
+  },
+  {
+   "name": "index/bad_index_type_or_false",
+   "expr": "dyn([1, 2, 3][dyn('')]) || false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   }
+  },
+  {
+   "name": "index/bad_index_type_or_true",
+   "expr": "dyn([1, 2, 3][dyn('')]) || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "index/bad_index_type_and_false",
+   "expr": "dyn([1, 2, 3][dyn('')]) && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "index/bad_index_type_and_true",
+   "expr": "dyn([1, 2, 3][dyn('')]) && true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid_argument"
+    ]
+   }
+  },
+  {
+   "name": "in/empty",
+   "expr": "7 in []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "in/singleton",
+   "expr": "4u in [4u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/first",
+   "expr": "'alpha' in ['alpha', 'beta', 'gamma']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/middle",
+   "expr": "3 in [5, 4, 3, 2, 1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/last",
+   "expr": "20u in [4u, 6u, 8u, 12u, 20u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/double_in_ints",
+   "expr": "dyn(3.0) in [5, 4, 3, 2, 1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/uint_in_ints",
+   "expr": "dyn(3u) in [5, 4, 3, 2, 1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/int_in_doubles",
+   "expr": "dyn(3) in [5.0, 4.0, 3.0, 2.0, 1.0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/uint_in_doubles",
+   "expr": "dyn(3u) in [5.0, 4.0, 3.0, 2.0, 1.0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/int_in_uints",
+   "expr": "dyn(3) in [5u, 4u, 3u, 2u, 1u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/double_in_uints",
+   "expr": "dyn(3.0) in [5u, 4u, 3u, 2u, 1u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/missing",
+   "expr": "'hawaiian' in ['meat', 'veggie', 'margarita', 'cheese']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "size/list_empty",
+   "expr": "size([])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "name": "size/list",
+   "expr": "size([1, 2, 3])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "3"
+   }
+  },
+  {
+   "name": "size/map_empty",
+   "expr": "size({})",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "name": "size/map",
+   "expr": "size({1: 'one', 2: 'two', 3: 'three'})",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "3"
+   }
+  }
+ ]
+}

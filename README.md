@@ -1,0 +1,96 @@
+# Celvet
+
+[CEL](https://cel.dev/), the Common Expression Language, the same in
+every language. CEL is the small, safe expression language behind
+Kubernetes validation rules and admission policies, Google Cloud IAM
+conditions, Envoy, and Buf's Protovalidate: no loops, no side effects,
+and errors as values. Celvet evaluates it in pure Temper, so a rule
+means exactly the same in C++, C#, Java, JavaScript, Lua, Python, and
+Rust, with no protobuf dependency, checked against CEL's own
+conformance suite on every one.
+
+**Status: early, phase 1 of [the plan](docs/plan.md).** The full
+grammar parses, macros included, and expressions evaluate with CEL's
+semantics: 64-bit integers whose overflow is an error, `uint`, IEEE
+doubles, numbers equal across types, commutative `&&` and `||` that
+absorb errors, strings, bytes, lists, maps, `in`, field selection,
+`has`, the comprehension macros, and the type conversions. All 1,145
+conformance cases in reach of phase 1 pass on all seven languages (see
+[Tests](#tests)). Timestamps, durations, and `matches` come next; the
+type checker, cost limits, and partial evaluation after. It stays beta
+until Temper's translations reach 1.0, and the API will change.
+
+## Example
+
+In Temper:
+
+```temper
+let program = compileCel("user.age >= 18 && 'admin' in user.roles").program ?? panic();
+
+let vars = new MapBuilder<String, CelValue>();
+vars.set("user", celMapOf(
+  [new CelString("age"), new CelString("roles")],
+  [new CelInt(42i64), new CelList([new CelString("admin")])],
+));
+program.evaluate(vars);   // CelBool(true)
+
+// Errors are values: overflow never wraps.
+(compileCel("9223372036854775807 + 1").program ?? panic())
+  .evaluate(new Map<String, CelValue>([]));  // CelError("integer overflow")
+```
+
+`compileCel` gives the program, or the first syntax error with its
+offset; `evaluate` gives a `CelValue`, which is a `CelError` when
+evaluation fails.
+
+## Tests
+
+The tests are CEL's own conformance suite (cel-expr/cel-conformance),
+vendored in [vendor/cel-conformance](vendor/cel-conformance) at a
+pinned commit (see [NOTICE](NOTICE)). `scripts/conformance_json.py`
+reads its textproto files, with a small reader of its own, into JSON in
+[tests/conformance](tests/conformance), and `scripts/conformance_tests.py`
+turns that into one Temper test per suite, run on every backend. Cases
+Celvet can't run yet are skipped with their reasons, counted in
+[tests/conformance/README.md](tests/conformance/README.md): extensions,
+protobuf messages (out of scope), timestamps and durations, `matches`,
+and cases that only test the type checker. Hand-written tests in
+`src/eval-tests.temper.md` cover the rest: edges of integer and double
+arithmetic, syntax errors, and conversions.
+
+## Development
+
+Written with Claude Code and Opus 5.5.
+
+Run tests with [Temper](https://temperlang.dev/), on the interpreter
+while working:
+
+    temper test -b interp
+
+Or on every backend:
+
+    temper test -b cpp -b csharp -b java -b js -b lua -b py -b rust
+
+After changing the conversion scripts or `tests/conformance/skips.toml`,
+regenerate the JSON and the tests:
+
+    uv run scripts/conformance_json.py && uv run scripts/conformance_tests.py
+
+Source files in `src/` are literate Markdown: `values.temper.md` has
+the values, equality, and ordering, `numbers.temper.md` checked
+integer arithmetic, `uint`, and number formatting, `ast.temper.md` the
+expression tree, `parser.temper.md` the lexer, parser, and macros,
+`eval.temper.md` evaluation and name resolution, and
+`functions.temper.md` the standard functions.
+`conformance.temper.md` runs the generated `conformance-*.temper.md`
+tests.
+
+CEL's [language definition](vendor/cel-spec/doc/langdef.md) is vendored
+beside the suite, at a pinned commit, as the reference the code cites.
+
+CI ([test.yml](.github/workflows/test.yml)) runs the tests on every
+backend, with Temper's compiler built from a pinned commit.
+
+## License
+
+Apache-2.0 OR MIT, at your option; see [COPYRIGHT](COPYRIGHT).

@@ -1,0 +1,61 @@
+{
+ "suite": "plumbing",
+ "description": "Check that the ConformanceService server can accept all arguments and return all responses.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/plumbing.textproto",
+ "cases": [
+  {
+   "name": "min/min_program",
+   "expr": "17",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "17"
+   }
+  },
+  {
+   "name": "eval_results/error_result",
+   "expr": "1 / 0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "foo"
+    ]
+   }
+  },
+  {
+   "name": "eval_results/eval_map_results",
+   "expr": "{\"k1\":\"v1\",\"k\":\"v\"}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"k\": \"v\", \"k1\": \"v1\"}"
+   }
+  },
+  {
+   "name": "check_inputs/skip_check",
+   "expr": "[17, 'pancakes']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[17, \"pancakes\"]"
+   }
+  },
+  {
+   "name": "eval_inputs/one_ignored_value_arg",
+   "expr": "'foo'",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x": "17"
+   },
+   "expect": {
+    "value": "\"foo\""
+   }
+  }
+ ]
+}

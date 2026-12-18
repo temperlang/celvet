@@ -1,0 +1,293 @@
+# Values
+
+Every CEL value is a `CelValue`: null, a bool, an int, a uint, a
+double, a string, bytes, a list, a map, or a type. Evaluation errors
+are values too (`CelError`), as CEL treats them: `&&`, `||`, and the
+macros built on them may absorb an error from one side, and everything
+else passes the first error on.
+
+    export sealed interface CelValue {}
+
+    export class CelNull extends CelValue {}
+    export let celNull = new CelNull();
+
+    export class CelBool(public value: Boolean) extends CelValue {}
+    export let celTrue = new CelBool(true);
+    export let celFalse = new CelBool(false);
+    export let celBool(value: Boolean): CelBool {
+      if (value) { celTrue } else { celFalse }
+    }
+
+`int` is a signed 64-bit integer.
+
+    export class CelInt(public value: Int64) extends CelValue {}
+
+`uint` is an unsigned 64-bit integer. Temper has no unsigned type, so
+its 64 bits are held in an `Int64`: values from 2^63 up read as
+negative there. [Numbers](numbers.temper.md) compares, divides, and
+formats them as unsigned.
+
+    export class CelUint(public bits: Int64) extends CelValue {}
+
+    export class CelDouble(public value: Float64) extends CelValue {}
+
+    export class CelString(public value: String) extends CelValue {}
+
+`bytes` are octets, each an `Int` from 0 to 255. (An interim type, until
+Temper has bytes of its own, RFC 663.)
+
+    export class CelBytes(public bytes: List<Int>) extends CelValue {}
+
+    export class CelList(public items: List<CelValue>) extends CelValue {}
+
+A map keeps its entries in the order given, and an index from each
+key's [`mapKey`](#map-keys) to its position, so `1`, `1u`, and `1.0`
+find the same entry, as CEL's numeric equality says.
+
+    export class CelMap(
+      public keys: List<CelValue>,
+      public values: List<CelValue>,
+      private index: Map<String, Int>,
+    ) extends CelValue {
+      public get length(): Int { keys.length }
+
+The value for `key`, or null when the map has no such key.
+
+      public lookup(key: CelValue): CelValue? {
+        let k = mapKey(key);
+        if (k == null) { return null; }
+        let i = index.getOr(k, -1);
+        if (i < 0) { null } else { values[i] }
+      }
+    }
+
+A map from keys and values, or an error when a key isn't an `int`,
+`uint`, `bool`, or `string`, or appears twice.
+
+    export let celMapOf(keys: List<CelValue>, values: List<CelValue>): CelValue {
+      let index = new MapBuilder<String, Int>();
+      for (var i = 0; i < keys.length; i += 1) {
+        let key = keys[i];
+        if (key is CelError) { return key; }
+        if (!isKeyType(key)) { return new CelError("unsupported key type"); }
+        let k = mapKey(key) ?? "";
+        if (index.has(k)) { return new CelError("Failed with repeated key"); }
+        index.set(k, i);
+      }
+      new CelMap(keys, values, index.toMap())
+    }
+
+    let isKeyType(v: CelValue): Boolean {
+      v is CelInt || v is CelUint || v is CelBool || v is CelString
+    }
+
+A type, by its CEL name: `int`, `uint`, `double`, `bool`, `string`,
+`bytes`, `list`, `map`, `null_type`, or `type`.
+
+    export class CelType(public name: String) extends CelValue {}
+
+An error, with a message saying what went wrong.
+
+    export class CelError(public message: String) extends CelValue {}
+
+## Map keys
+
+The text an index finds a key by: one for each number on the number
+line, whichever type holds it, so that `int`, `uint`, and integral
+`double` keys meet. A `double` with a fraction, or out of the integer
+ranges, finds nothing; other types have no keys.
+
+    let mapKey(v: CelValue): String? {
+      when (v) {
+        is CelInt -> "n${v.value.toString()}";
+        is CelUint -> "n${uintToString(v.bits)}";
+        is CelDouble -> do {
+          let i = doubleToInt(v.value);
+          if (i != null) {
+            "n${i.toString()}"
+          } else {
+            let u = doubleToUint(v.value);
+            if (u != null) { "n${uintToString(u)}" } else { null }
+          }
+        }
+        is CelBool -> if (v.value) { "t" } else { "f" };
+        is CelString -> "s${v.value}";
+        else -> null;
+      }
+    }
+
+`doubleToInt` and `doubleToUint` give an integral double's exact
+integer when it's in range, and null otherwise.
+
+    let doubleToInt(x: Float64): Int64? {
+      if (truncate(x) != x) { return null; }
+      checkedDoubleToInt(x) orelse null
+    }
+
+    let doubleToUint(x: Float64): Int64? {
+      if (truncate(x) != x) { return null; }
+      checkedDoubleToUint(x) orelse null
+    }
+
+## Types
+
+Each value's type, as `type(x)` gives it.
+
+    export let typeName(v: CelValue): String {
+      when (v) {
+        is CelNull -> "null_type";
+        is CelBool -> "bool";
+        is CelInt -> "int";
+        is CelUint -> "uint";
+        is CelDouble -> "double";
+        is CelString -> "string";
+        is CelBytes -> "bytes";
+        is CelList -> "list";
+        is CelMap -> "map";
+        is CelType -> "type";
+        else -> "error";
+      }
+    }
+
+The names that mean types where no variable has them.
+
+    let typeNames = ["bool", "bytes", "double", "int", "list", "map", "null_type", "string", "type", "uint"];
+
+    let isTypeName(name: String): Boolean {
+      for (let t of typeNames) {
+        if (t == name) { return true; }
+      }
+      false
+    }
+
+## Equality
+
+CEL's `==`: numbers equal across types by value on the number line, NaN
+equal to nothing, lists by element, maps by key and value, and any other
+types never equal. (Errors are handled before this, by the caller.)
+
+    export let celEquals(a: CelValue, b: CelValue): Boolean {
+      if (isNumber(a) && isNumber(b)) {
+        return compareNumbers(a, b) == 0;
+      }
+      when (a) {
+        is CelNull -> b is CelNull;
+        is CelBool -> b is CelBool && a.value == (b as CelBool).value orelse false;
+        is CelString -> b is CelString && a.value == (b as CelString).value orelse false;
+        is CelBytes -> b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0;
+        is CelType -> b is CelType && a.name == (b as CelType).name orelse false;
+        is CelList -> do {
+          if (!(b is CelList)) { return false; }
+          let other = (b as CelList) orelse panic();
+          if (a.items.length != other.items.length) { return false; }
+          for (var i = 0; i < a.items.length; i += 1) {
+            if (!celEquals(a.items[i], other.items[i])) { return false; }
+          }
+          true
+        }
+        is CelMap -> do {
+          if (!(b is CelMap)) { return false; }
+          let other = (b as CelMap) orelse panic();
+          if (a.length != other.length) { return false; }
+          for (var i = 0; i < a.keys.length; i += 1) {
+            let found = other.lookup(a.keys[i]);
+            if (found == null || !celEquals(a.values[i], found)) { return false; }
+          }
+          true
+        }
+        else -> false;
+      }
+    }
+
+    let isNumber(v: CelValue): Boolean {
+      v is CelInt || v is CelUint || v is CelDouble
+    }
+
+## Ordering
+
+`compareNumbers` orders two numbers of any numeric types on the number
+line: -1, 0, or 1, or 2 when either is NaN (unordered).
+
+    let compareNumbers(a: CelValue, b: CelValue): Int {
+      when (a) {
+        is CelInt -> when (b) {
+          is CelInt -> compareInt64(a.value, b.value);
+          is CelUint -> if (a.value < 0i64 || b.bits < 0i64) { -1 } else { compareInt64(a.value, b.bits) };
+          is CelDouble -> flip(compareDoubleInt(b.value, a.value));
+          else -> 2;
+        }
+        is CelUint -> when (b) {
+          is CelInt -> flip(compareNumbers(b, a));
+          is CelUint -> compareUint(a.bits, b.bits);
+          is CelDouble -> flip(compareDoubleUint(b.value, a.bits));
+          else -> 2;
+        }
+        is CelDouble -> when (b) {
+          is CelInt -> compareDoubleInt(a.value, b.value);
+          is CelUint -> compareDoubleUint(a.value, b.bits);
+          is CelDouble -> compareDoubles(a.value, b.value);
+          else -> 2;
+        }
+        else -> 2;
+      }
+    }
+
+Unordered stays unordered when flipped.
+
+    let flip(c: Int): Int { if (c == 2) { 2 } else { -c } }
+
+    let compareInt64(a: Int64, b: Int64): Int {
+      if (a < b) { -1 } else if (a > b) { 1 } else { 0 }
+    }
+
+IEEE comparison: NaN is unordered, and the zeros are equal. (Temper's
+own `<` and `==` order NaN and -0.0 for sorting.)
+
+    let compareDoubles(a: Float64, b: Float64): Int {
+      if (a == NaN || b == NaN) { return 2; }
+      if (isZero(a) && isZero(b)) { return 0; }
+      if (a < b) { -1 } else if (a > b) { 1 } else { 0 }
+    }
+
+    let isZero(x: Float64): Boolean { x == 0.0 || x == -0.0 }
+
+A double against an int or a uint compares with the integer converted to
+a double, as cel-go does, so the conversion may round: `9223372036854775807`
+is not less than `9223372036854775808.0` (the conformance suite's
+`not_lt_dyn_int_big_lossy_double`).
+
+    let compareDoubleInt(x: Float64, i: Int64): Int {
+      compareDoubles(x, intToDouble(i))
+    }
+
+    let compareDoubleUint(x: Float64, u: Int64): Int {
+      compareDoubles(x, uintToDouble(u))
+    }
+
+Strings order by code point, bytes by octet, and `false` before `true`.
+
+    let compareStrings(a: String, b: String): Int {
+      var i = String.begin;
+      var j = String.begin;
+      while (true) {
+        let aMore = a.hasIndex(i);
+        let bMore = b.hasIndex(j);
+        if (!aMore || !bMore) {
+          return if (aMore) { 1 } else if (bMore) { -1 } else { 0 };
+        }
+        let ca = a[i];
+        let cb = b[j];
+        if (ca != cb) { return if (ca < cb) { -1 } else { 1 }; }
+        i = a.next(i);
+        j = b.next(j);
+      }
+      0
+    }
+
+    let compareBytes(a: List<Int>, b: List<Int>): Int {
+      let n = a.length.min(b.length);
+      for (var i = 0; i < n; i += 1) {
+        if (a[i] != b[i]) { return if (a[i] < b[i]) { -1 } else { 1 }; }
+      }
+      if (a.length < b.length) { -1 } else if (a.length > b.length) { 1 } else { 0 }
+    }

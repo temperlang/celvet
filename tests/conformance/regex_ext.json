@@ -1,0 +1,643 @@
+{
+ "suite": "regex_ext",
+ "description": "Tests for the regex extension library.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/regex_ext.textproto",
+ "cases": [
+  {
+   "name": "extract/full_match",
+   "expr": "regex.extract('hello world', 'hello .*') == optional.of('hello world')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extract/capture_group",
+   "expr": "regex.extract('hello world', 'hello (.*)') == optional.of('world')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extract/named_capture_group",
+   "expr": "regex.extract('id:12345', r'id:(?P<id>\\d+)') == optional.of('12345')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extract/non_capturing_group",
+   "expr": "regex.extract('item:a1', r'(?:item:|topic:)([a-z]\\d)') == optional.of('a1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extract/no_match",
+   "expr": "regex.extract('hello world', 'goodbye (.*)') == optional.none()",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extract/multiple_capturing_groups_error",
+   "expr": "regex.extract('abc', '(a)(b)')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "regular expression has more than one capturing group"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extract/invalid_regex_error",
+   "expr": "regex.extract('foo', 'fo(o+)(abc')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid regular expression"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/no_match",
+   "expr": "regex.extractAll('id:123, id:456', 'xyz') == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/full_match",
+   "expr": "regex.extractAll('id:123, id:456', r'id:\\d+') == ['id:123', 'id:456']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/capture_group",
+   "expr": "regex.extractAll('Files: f_1.txt, f_2.csv', r'f_(\\d+)') == ['1', '2']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/non_overlapping",
+   "expr": "regex.extractAll('banananana', '(ana)') == ['ana', 'ana']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/empty_capture_group_skipped",
+   "expr": "regex.extractAll('val=a, val=, val=c', 'val=([^,]*)') == ['a', 'c']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/start_anchor",
+   "expr": "regex.extractAll('aa', '^a') == ['a']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/word_boundary_anchor",
+   "expr": "regex.extractAll('hello', r'\\b\\w') == ['h']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/utf8_zero_length_capture",
+   "expr": "regex.extractAll('a😀b', '(b*)') == ['b']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/end_anchor_zero_length_capture",
+   "expr": "regex.extractAll('abc', '($)') == []",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/multiple_capturing_groups_error",
+   "expr": "regex.extractAll('abc', '(a)(b)')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "regular expression has more than one capturing group"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "extractAll/invalid_regex_error",
+   "expr": "regex.extractAll('foo bar', '[a-z')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid regular expression"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/basic",
+   "expr": "regex.replace('hello world hello', 'hello', 'hi')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"hi world hi\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/no_match",
+   "expr": "regex.replace('hello world', 'xyz', 'hi')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"hello world\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/non_overlapping",
+   "expr": "regex.replace('banana', 'ana', 'x')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"bxna\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/capture_groups",
+   "expr": "regex.replace('foo bar', '(fo)o (ba)r', r'\\2 \\1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"ba fo\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/whole_match_backreference",
+   "expr": "regex.replace('foo bar baz', r'\\w+', r'(\\0)')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"(foo) (bar) (baz)\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/named_capture_groups_by_number",
+   "expr": "regex.replace('User: Alice, Age: 30', r'User: (?P<name>\\w+), Age: (?P<age>\\d+)', r'\\1 (\\2)')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"Alice (30)\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/literal_dollar_not_interpolated",
+   "expr": "regex.replace('User: Alice, Age: 30', r'User: (?P<name>\\w+), Age: (?P<age>\\d+)', '${name} is ${age} years old')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"${name} is ${age} years old\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/escaped_backslash",
+   "expr": "regex.replace('abc def', '(abc)', r'\\\\2')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"\\\\2 def\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/unmatched_optional_capture_group",
+   "expr": "regex.replace('ac', 'a(b)?c', r'[\\1]')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"[]\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/empty_target",
+   "expr": "regex.replace('', 'a', 'b')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/start_anchor",
+   "expr": "regex.replace('abc', '^', 'start_')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"start_abc\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/end_anchor",
+   "expr": "regex.replace('abc', '$', '_end')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"abc_end\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/word_boundary",
+   "expr": "regex.replace('a-b', r'\\b', '|')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"|a|-|b|\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/unicode",
+   "expr": "regex.replace('hello ☃', '☃', '❄')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"hello ❄\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/invalid_regex_error",
+   "expr": "regex.replace('foo bar', '[a-z', 'a')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid regular expression"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/invalid_replacement_group_error",
+   "expr": "regex.replace('test', '(t)', r'\\2')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid replacement string"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/invalid_replacement_escape_error",
+   "expr": "regex.replace('test', '(t)', r'\\a')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid replacement string"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace/invalid_replacement_trailing_backslash_error",
+   "expr": "regex.replace('test', '(t)', '\\\\')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid replacement string"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/count_zero",
+   "expr": "regex.replace('banana', 'a', 'x', 0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"banana\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/count_two",
+   "expr": "regex.replace('banana', 'a', 'x', 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"bxnxna\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/count_negative_one",
+   "expr": "regex.replace('banana', 'a', 'x', -1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"bxnxnx\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/count_max_int64",
+   "expr": "regex.replace('foofoo', 'foo', 'bar', 9223372036854775807)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"barbar\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/capture_groups_count_one",
+   "expr": "regex.replace('cat-dog dog-cat cat-dog', '(cat)-(dog)', r'\\2-\\1', 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"dog-cat dog-cat cat-dog\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/more_than_nine_capture_groups",
+   "expr": "regex.replace('1234567890', '(1)(2)(3)(4)(5)(6)(7)(8)(9)(0)', r'\\1-\\9-X', 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"1-9-X\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/zero_length_count_two",
+   "expr": "regex.replace('abc', 'x*', 'Z', 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"ZaZbc\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/zero_length_count_max_int64",
+   "expr": "regex.replace('abc', 'x*', 'Z', 9223372036854775807)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"ZaZbZcZ\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/zero_length_count_min_int64",
+   "expr": "regex.replace('abc', 'x*', 'Z', -9223372036854775808)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"ZaZbZcZ\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/zero_length_empty_target_max_int64",
+   "expr": "regex.replace('', 'x*', 'Z', 9223372036854775807)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"Z\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/non_empty_then_empty_match_middle",
+   "expr": "regex.replace('abc', 'b*', 'Z', 10)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"ZaZcZ\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/non_empty_then_empty_match_end",
+   "expr": "regex.replace('abc', 'c?$', 'Z', 10)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"abZ\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/start_anchor_non_empty",
+   "expr": "regex.replace('aa', '^a', 'X', 10)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"Xa\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/end_anchor",
+   "expr": "regex.replace('abc', '$', '_end', 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"abc_end\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/word_boundary_limited",
+   "expr": "regex.replace('a-b', r'\\b', '|', 2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"|a|-b\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/word_boundary_non_empty",
+   "expr": "regex.replace('hello', r'\\b\\w', 'X', 10)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"Xello\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/utf8_emoji_zero_length_max_int64",
+   "expr": "regex.replace('a😀b', 'x*', 'Z', 9223372036854775807)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"ZaZ😀ZbZ\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/utf8_accented_zero_length_limited",
+   "expr": "regex.replace('héllo', 'x*', '-', 3)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"-h-é-llo\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/invalid_regex_error",
+   "expr": "regex.replace('foo bar', '[a-z', 'a', 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid regular expression"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "replace_count/invalid_replacement_error",
+   "expr": "regex.replace('test', '(t)', r'\\2', 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "invalid replacement string"
+    ]
+   },
+   "skip": "extension library: phase 4"
+  }
+ ]
+}

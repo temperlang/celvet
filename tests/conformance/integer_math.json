@@ -1,0 +1,685 @@
+{
+ "suite": "integer_math",
+ "description": "Tests for int and uint math.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/integer_math.textproto",
+ "cases": [
+  {
+   "name": "int64_math/add_positive_positive",
+   "expr": "40 + 2",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "42"
+   }
+  },
+  {
+   "name": "int64_math/add_positive_negative",
+   "expr": "42 + (-7)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "35"
+   }
+  },
+  {
+   "name": "int64_math/add_negative_negative",
+   "expr": "-4 + (-2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-6"
+   }
+  },
+  {
+   "name": "int64_math/sub_positive_positive",
+   "expr": "42 - 12",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "30"
+   }
+  },
+  {
+   "name": "int64_math/sub_positive_negative",
+   "expr": "42 - (-22)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "64"
+   }
+  },
+  {
+   "name": "int64_math/sub_negative_negative",
+   "expr": "-42 - (-12)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-30"
+   }
+  },
+  {
+   "name": "int64_math/multiply_positive_positive",
+   "expr": "42 * 2",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "84"
+   }
+  },
+  {
+   "name": "int64_math/multiply_positive_negative",
+   "expr": "40 * (-2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-80"
+   }
+  },
+  {
+   "name": "int64_math/multiply_negative_negative",
+   "expr": "-30 * (-2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "60"
+   }
+  },
+  {
+   "name": "int64_math/divide_positive_positive",
+   "expr": "42 / 2",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "21"
+   }
+  },
+  {
+   "name": "int64_math/divide_positive_negative",
+   "expr": "-20 / 2",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-10"
+   }
+  },
+  {
+   "name": "int64_math/divide_negative_negative",
+   "expr": "-80 / (-2)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "40"
+   }
+  },
+  {
+   "name": "int64_math/mod_positive_positive",
+   "expr": "47 % 5",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "2"
+   }
+  },
+  {
+   "name": "int64_math/mod_positive_negative",
+   "expr": "43 % (-5)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "3"
+   }
+  },
+  {
+   "name": "int64_math/mod_negative_negative",
+   "expr": "-42 % (-5)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-2"
+   }
+  },
+  {
+   "name": "int64_math/mod_negative_positive",
+   "expr": "-3 % 5",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-3"
+   }
+  },
+  {
+   "name": "int64_math/unary_minus_pos",
+   "expr": "-(42)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-42"
+   }
+  },
+  {
+   "name": "int64_math/unary_minus_neg",
+   "expr": "-(-42)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "42"
+   }
+  },
+  {
+   "name": "int64_math/unary_minus_no_overload",
+   "expr": "-(42u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no_such_overload"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/unary_minus_not_bool",
+   "expr": "-false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no_such_overload"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/mod_zero",
+   "expr": "34 % 0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "modulus by zero"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/negative_zero",
+   "expr": "-(0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "name": "int64_math/double_negative",
+   "expr": "-(-42)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "42"
+   }
+  },
+  {
+   "name": "int64_math/divide_zero",
+   "expr": "15 / 0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/multiply_zero",
+   "expr": "15 * 0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   }
+  },
+  {
+   "name": "int64_math/add_left_identity",
+   "expr": "0 + 17",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "17"
+   }
+  },
+  {
+   "name": "int64_math/add_right_identity",
+   "expr": " 29 + 0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "29"
+   }
+  },
+  {
+   "name": "int64_math/add_commutative",
+   "expr": "75 + 15 == 15 + 75",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "int64_math/add_associative",
+   "expr": "5 + (15 + 20) == (5 + 15) + 20",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "int64_math/mul_left_identity",
+   "expr": "1 * 45",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "45"
+   }
+  },
+  {
+   "name": "int64_math/mul_right_identity",
+   "expr": "-25 * 1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "-25"
+   }
+  },
+  {
+   "name": "int64_math/mul_commutative",
+   "expr": "15 * 25 == 25 * 15",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "int64_math/mul_associative",
+   "expr": "15 * (23 * 88) == (15 * 23) * 88",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "int64_math/add_mul_distribute",
+   "expr": "5 * (15 + 25)  == 5 * 15 + 5 * 25",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "int64_math/int64_overflow_positive",
+   "expr": "9223372036854775807 + 1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_overflow_negative",
+   "expr": "-9223372036854775808 - 1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_overflow_add_negative",
+   "expr": "-9223372036854775808 + (-1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_overflow_sub_positive",
+   "expr": "1 - (-9223372036854775807)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_min_negate",
+   "expr": "-(-9223372036854775808)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_min_negate_mul",
+   "expr": "(-9223372036854775808) * -1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_min_negate_div",
+   "expr": "(-9223372036854775808)/-1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_overflow_mul_positive",
+   "expr": "5000000000 * 5000000000",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/int64_overflow_mul_negative",
+   "expr": "(-5000000000) * 5000000000",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/uint64_overflow_positive",
+   "expr": "18446744073709551615u + 1u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/uint64_overflow_negative",
+   "expr": "0u - 1u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "int64_math/uint64_overflow_mul_positive",
+   "expr": "5000000000u * 5000000000u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "return error for overflow"
+    ]
+   }
+  },
+  {
+   "name": "uint64_math/add",
+   "expr": "42u + 2u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "44u"
+   }
+  },
+  {
+   "name": "uint64_math/sub",
+   "expr": "42u - 12u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "30u"
+   }
+  },
+  {
+   "name": "uint64_math/multiply",
+   "expr": "40u * 2u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "80u"
+   }
+  },
+  {
+   "name": "uint64_math/divide",
+   "expr": "60u / 2u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "30u"
+   }
+  },
+  {
+   "name": "uint64_math/mod",
+   "expr": "42u % 5u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "2u"
+   }
+  },
+  {
+   "name": "uint64_math/negative_no_overload",
+   "expr": "-(5u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such overload"
+    ]
+   }
+  },
+  {
+   "name": "uint64_math/mod_zero",
+   "expr": "34u % 0u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "modulus by zero"
+    ]
+   }
+  },
+  {
+   "name": "uint64_math/divide_zero",
+   "expr": "15u / 0u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "divide by zero"
+    ]
+   }
+  },
+  {
+   "name": "uint64_math/multiply_zero",
+   "expr": "15u * 0u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0u"
+   }
+  },
+  {
+   "name": "uint64_math/add_left_identity",
+   "expr": "0u + 17u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "17u"
+   }
+  },
+  {
+   "name": "uint64_math/add_right_identity",
+   "expr": " 29u + 0u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "29u"
+   }
+  },
+  {
+   "name": "uint64_math/add_commutative",
+   "expr": "75u + 15u == 15u + 75u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "uint64_math/add_associative",
+   "expr": "5u + (15u + 20u) == (5u + 15u) + 20u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "uint64_math/mul_left_identity",
+   "expr": "1u * 45u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "45u"
+   }
+  },
+  {
+   "name": "uint64_math/mul_right_identity",
+   "expr": "25u * 1u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "25u"
+   }
+  },
+  {
+   "name": "uint64_math/mul_commutative",
+   "expr": "15u * 25u == 25u * 15u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "uint64_math/mul_associative",
+   "expr": "15u * (23u * 88u) == (15u * 23u) * 88u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "uint64_math/add_mul_distribute",
+   "expr": "5u * (15u + 25u)  == 5u * 15u + 5u * 25u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  }
+ ]
+}

@@ -1,0 +1,665 @@
+{
+ "suite": "fields",
+ "description": "Tests for field access in maps.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/fields.textproto",
+ "cases": [
+  {
+   "name": "map_fields/map_key_int64",
+   "expr": "{0:1,2:2,5:true}[5]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "map_fields/map_key_uint64",
+   "expr": "{0u:1u,2u:'happy',5u:3u}[2u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"happy\""
+   }
+  },
+  {
+   "name": "map_fields/map_key_string",
+   "expr": "{'name':100u}['name']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "100u"
+   }
+  },
+  {
+   "name": "map_fields/map_key_bool",
+   "expr": "{true:5}[true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "5"
+   }
+  },
+  {
+   "name": "map_fields/map_key_mixed_type",
+   "expr": "{true:1,2:2,5u:3}[true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   }
+  },
+  {
+   "name": "map_fields/map_key_mixed_numbers_double_key",
+   "expr": "{1u: 1.0, 2: 2.0, 3u: 3.0}[3.0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "3.0"
+   }
+  },
+  {
+   "name": "map_fields/map_key_mixed_numbers_lossy_double_key",
+   "expr": "{1u: 1.0, 2: 2.0, 3u: 3.0}[3.1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such key"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_key_mixed_numbers_uint_key",
+   "expr": "{1u: 1.0, 2: 2.0, 3u: 3.0}[2u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "2.0"
+   }
+  },
+  {
+   "name": "map_fields/map_key_mixed_numbers_int_key",
+   "expr": "{1u: 1.0, 2: 2.0, 3u: 3.0}[1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1.0"
+   }
+  },
+  {
+   "name": "map_fields/map_field_access",
+   "expr": "x.name",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x": "{\"name\": 1024}"
+   },
+   "expect": {
+    "value": "1024"
+   }
+  },
+  {
+   "name": "map_fields/map_no_such_key",
+   "expr": "{0:1,2:2,5:3}[1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such key"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_no_such_key_or_false",
+   "expr": "dyn({0:1,2:2,5:3}[1]) || false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such key"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_no_such_key_or_true",
+   "expr": "dyn({0:1,2:2,5:3}[1]) || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "map_fields/map_no_such_key_and_false",
+   "expr": "dyn({0:1,2:2,5:3}[1]) && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "map_fields/map_no_such_key_and_true",
+   "expr": "dyn({0:1,2:2,5:3}[1]) && true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such key"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_bad_key_type",
+   "expr": "{0:1,2:2,5:3}[dyn(b'')]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such key"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_bad_key_type_or_false",
+   "expr": "dyn({0:1,2:2,5:3}[dyn(b'')]) || false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such key"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_bad_key_type_or_true",
+   "expr": "dyn({0:1,2:2,5:3}[dyn(b'')]) || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "map_fields/map_bad_key_type_and_false",
+   "expr": "dyn({0:1,2:2,5:3}[dyn(b'')]) && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "map_fields/map_bad_key_type_and_true",
+   "expr": "dyn({0:1,2:2,5:3}[dyn(b'')]) && true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no such key"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_field_select_no_such_key",
+   "expr": "x.name",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x": "{\"holiday\": \"field\"}"
+   },
+   "expect": {
+    "error": [
+     "no such key: 'name'"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_field_select_no_such_key_or_false",
+   "expr": "dyn(x.name) || false",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x": "{\"holiday\": \"field\"}"
+   },
+   "expect": {
+    "error": [
+     "no such key: 'name'"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_field_select_no_such_key_or_true",
+   "expr": "dyn(x.name) || true",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x": "{\"holiday\": \"field\"}"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "map_fields/map_field_select_no_such_key_and_false",
+   "expr": "dyn(x.name) && false",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x": "{\"holiday\": \"field\"}"
+   },
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "map_fields/map_field_select_no_such_key_and_true",
+   "expr": "dyn(x.name) && true",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x": "{\"holiday\": \"field\"}"
+   },
+   "expect": {
+    "error": [
+     "no such key: 'name'"
+    ]
+   }
+  },
+  {
+   "name": "map_fields/map_value_null",
+   "expr": "{true:null}[true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "null"
+   }
+  },
+  {
+   "name": "map_fields/map_value_bool",
+   "expr": "{27:false}[27]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "map_fields/map_value_string",
+   "expr": "{'n':'x'}['n']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"x\""
+   }
+  },
+  {
+   "name": "map_fields/map_value_float",
+   "expr": "{3:15.15}[3]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "15.15"
+   }
+  },
+  {
+   "name": "map_fields/map_value_uint64",
+   "expr": "{0u:1u,2u:2u,5u:3u}[0u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1u"
+   }
+  },
+  {
+   "name": "map_fields/map_value_int64",
+   "expr": "{true:1,false:2}[true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   }
+  },
+  {
+   "name": "map_fields/map_value_bytes",
+   "expr": "{0:b''}[0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"\""
+   }
+  },
+  {
+   "name": "map_fields/map_value_list",
+   "expr": "{0u:[1]}[0u]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[1]"
+   }
+  },
+  {
+   "name": "map_fields/map_value_map",
+   "expr": "{'map': {'k': 'v'}}['map']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"k\": \"v\"}"
+   }
+  },
+  {
+   "name": "map_fields/map_value_mix_type",
+   "expr": "{'map': {'k': 'v'}, 'list': [1]}['map']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"k\": \"v\"}"
+   }
+  },
+  {
+   "name": "map_has/has",
+   "expr": "has({'a': 1, 'b': 2}.a)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "map_has/has_not",
+   "expr": "has({'a': 1, 'b': 2}.c)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "map_has/has_empty",
+   "expr": "has({}.a)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "quoted_map_fields/field_access_slash",
+   "expr": "{'/api/v1': true, '/api/v2': false}.`/api/v1`",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "quoted_map_fields/field_access_dash",
+   "expr": "{'content-type': 'application/json', 'content-length': 145}.`content-type` == 'application/json'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "quoted_map_fields/field_access_dot",
+   "expr": "{'foo.txt': 32, 'bar.csv': 1024}.`foo.txt`",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "32"
+   }
+  },
+  {
+   "name": "quoted_map_fields/has_field_slash",
+   "expr": "has({'/api/v1': true, '/api/v2': false}.`/api/v3`)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "quoted_map_fields/has_field_dash",
+   "expr": "has({'content-type': 'application/json', 'content-length': 145}.`content-type`)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "quoted_map_fields/has_field_dot",
+   "expr": "has({'foo.txt': 32, 'bar.csv': 1024}.`foo.txt`)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/qualified_ident",
+   "expr": "a.b.c",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "a.b.c": "\"yeah\""
+   },
+   "expect": {
+    "value": "\"yeah\""
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/map_field_select",
+   "expr": "a.b.c",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "a.b": "{\"c\": \"yeah\"}"
+   },
+   "expect": {
+    "value": "\"yeah\""
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/qualified_identifier_resolution_unchecked",
+   "expr": "a.b.c",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "a.b.c": "\"yeah\"",
+    "a.b": "{\"c\": \"oops\"}"
+   },
+   "expect": {
+    "value": "\"yeah\""
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/list_field_select_unsupported",
+   "expr": "a.b.pancakes",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "a.b": "[\"pancakes\"]"
+   },
+   "expect": {
+    "error": [
+     "type 'list_type:<elem_type:<primitive:STRING > > ' does not support field selection"
+    ]
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/int64_field_select_unsupported",
+   "expr": "a.pancakes",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "a": "15"
+   },
+   "expect": {
+    "error": [
+     "type 'int64_type' does not support field selection"
+    ]
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/ident_with_longest_prefix_check",
+   "expr": "a.b.c",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "a.b.c": "\"yeah\"",
+    "a.b": "{\"c\": \"oops\"}"
+   },
+   "expect": {
+    "value": "\"yeah\""
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/map_key_float",
+   "expr": "{3.3:15.15, 1.0: 5}[1.0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unsupported key type"
+    ]
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/map_key_null",
+   "expr": "{null:false}[null]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "unsupported key type"
+    ]
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/map_value_repeat_key",
+   "expr": "{true:1,false:2,true:3}[true]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "Failed with repeated key"
+    ]
+   }
+  },
+  {
+   "name": "qualified_identifier_resolution/map_value_repeat_key_heterogeneous",
+   "expr": "{0: 1, 0u: 2}[0.0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "Failed with repeated key"
+    ]
+   }
+  },
+  {
+   "name": "in/empty",
+   "expr": "7 in {}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "in/singleton",
+   "expr": "true in {true: 1}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/present",
+   "expr": "'George' in {'John': 'smart', 'Paul': 'cute', 'George': 'quiet', 'Ringo': 'funny'}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/absent",
+   "expr": "'spider' in {'ant': 6, 'fly': 6, 'centipede': 100}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "in/mixed_numbers_and_keys_present",
+   "expr": "3.0 in {1: 1, 2: 2, 3u: 3} && 2u in {1u: 1, 2: 2} && 1 in {1u: 1, 2: 2}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "in/mixed_numbers_and_keys_absent",
+   "expr": "3.1 in {1: 1, 2: 2, 3u: 3}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  }
+ ]
+}

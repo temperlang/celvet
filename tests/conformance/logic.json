@@ -1,0 +1,325 @@
+{
+ "suite": "logic",
+ "description": "Tests for logical special operators.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/logic.textproto",
+ "cases": [
+  {
+   "name": "conditional/true_case",
+   "expr": "true ? 1 : 2",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   }
+  },
+  {
+   "name": "conditional/false_case",
+   "expr": "false ? 'foo' : 'bar'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"bar\""
+   }
+  },
+  {
+   "name": "conditional/error_case",
+   "expr": "2 / 0 > 4 ? 'baz' : 'quux'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "division by zero"
+    ]
+   }
+  },
+  {
+   "name": "conditional/mixed_type",
+   "expr": "true ? 'cows' : 17",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"cows\""
+   }
+  },
+  {
+   "name": "conditional/bad_type",
+   "expr": "'cows' ? false : 17",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  },
+  {
+   "name": "AND/all_true",
+   "expr": "true && true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "AND/all_false",
+   "expr": "false && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "AND/false_left",
+   "expr": "false && true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "AND/false_right",
+   "expr": "true && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "AND/short_circuit_type_left",
+   "expr": "false && 32",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "AND/short_circuit_type_right",
+   "expr": "'horses' && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "AND/short_circuit_error_left",
+   "expr": "false && (2 / 0 > 3 ? false : true)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "AND/short_circuit_error_right",
+   "expr": "(2 / 0 > 3 ? false : true) && false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "AND/error_right",
+   "expr": "true && 1/0 != 0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  },
+  {
+   "name": "AND/error_left",
+   "expr": "1/0 != 0 && true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  },
+  {
+   "name": "AND/no_overload",
+   "expr": "'less filling' && 'tastes great'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  },
+  {
+   "name": "OR/all_true",
+   "expr": "true || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "OR/all_false",
+   "expr": "false || false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "OR/false_left",
+   "expr": "false || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "OR/false_right",
+   "expr": "true || false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "OR/short_circuit_type_left",
+   "expr": "true || 32",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "OR/short_circuit_type_right",
+   "expr": "'horses' || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "OR/short_circuit_error_left",
+   "expr": "true || (2 / 0 > 3 ? false : true)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "OR/short_circuit_error_right",
+   "expr": "(2 / 0 > 3 ? false : true) || true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "OR/error_right",
+   "expr": "false || 1/0 != 0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  },
+  {
+   "name": "OR/error_left",
+   "expr": "1/0 != 0 || false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  },
+  {
+   "name": "OR/no_overload",
+   "expr": "'less filling' || 'tastes great'",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  },
+  {
+   "name": "NOT/not_true",
+   "expr": "!true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "NOT/not_false",
+   "expr": "!false",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "NOT/no_overload",
+   "expr": "!0",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "error": [
+     "no matching overload"
+    ]
+   }
+  }
+ ]
+}

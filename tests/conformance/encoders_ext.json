@@ -1,0 +1,51 @@
+{
+ "suite": "encoders_ext",
+ "description": "Tests for the encoders extension library.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/encoders_ext.textproto",
+ "cases": [
+  {
+   "name": "encode/hello",
+   "expr": "base64.encode(b'hello')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"aGVsbG8=\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "decode/hello",
+   "expr": "base64.decode('aGVsbG8=')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"hello\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "decode/hello_without_padding",
+   "expr": "base64.decode('aGVsbG8')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"hello\""
+   },
+   "skip": "extension library: phase 4"
+  },
+  {
+   "name": "round_trip/hello",
+   "expr": "base64.decode(base64.encode(b'Hello World!'))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"Hello World!\""
+   },
+   "skip": "extension library: phase 4"
+  }
+ ]
+}

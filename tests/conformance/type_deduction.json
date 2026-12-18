@@ -1,0 +1,1135 @@
+{
+ "suite": "type_deduction",
+ "description": "Tests for type checker deduced types",
+ "source": "vendor/cel-conformance/tests/simple/testdata/type_deduction.textproto",
+ "cases": [
+  {
+   "name": "constant_literals/bool",
+   "expr": "true",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "constant_literals/int",
+   "expr": "42",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "42"
+   }
+  },
+  {
+   "name": "constant_literals/uint",
+   "expr": "42u",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "42u"
+   }
+  },
+  {
+   "name": "constant_literals/double",
+   "expr": "0.1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "0.1"
+   }
+  },
+  {
+   "name": "constant_literals/string",
+   "expr": "\"test\"",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"test\""
+   }
+  },
+  {
+   "name": "constant_literals/bytes",
+   "expr": "b\"test\"",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "b\"test\""
+   }
+  },
+  {
+   "name": "constant_literals/null",
+   "expr": "null",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "null"
+   }
+  },
+  {
+   "name": "complex_initializers/list",
+   "expr": "[1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[1]"
+   }
+  },
+  {
+   "name": "complex_initializers/map",
+   "expr": "{'abc': 123}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"abc\": 123}"
+   }
+  },
+  {
+   "name": "complex_initializers/struct",
+   "expr": "TestAllTypes{single_int64: 1}",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "field_access/int_field",
+   "expr": "TestAllTypes{single_int64: 1}.single_int64",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "1"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "field_access/repeated_int_field",
+   "expr": "TestAllTypes{}.repeated_int64",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "field_access/map_bool_int",
+   "expr": "TestAllTypes{}.map_bool_int64",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "{}"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "field_access/enum_field",
+   "expr": "TestAllTypes{}.standalone_enum",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "0"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "field_access/repeated_enum_field",
+   "expr": "TestAllTypes{}.repeated_nested_enum",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "[]"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "field_access/enum_map_field",
+   "expr": "TestAllTypes{}.map_int32_enum",
+   "macros": true,
+   "container": "cel.expr.conformance.proto3",
+   "bindings": {},
+   "expect": {
+    "value": "{}"
+   },
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "indexing/list",
+   "expr": "['foo'][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "\"foo\""
+   }
+  },
+  {
+   "name": "indexing/map",
+   "expr": "{'abc': 123}['abc']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "123"
+   }
+  },
+  {
+   "name": "functions/nested_calls",
+   "expr": "('foo' + 'bar').startsWith('foo')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "functions/function_result_type",
+   "expr": "fn('abc', 123)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/list_parameter",
+   "expr": "[[], [[]], [[[]]], [[[[]]]]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/list_parameter_order_independent",
+   "expr": "[[[[[]]]], [], [[[]]]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/comprehension_type_var_aliasing",
+   "expr": "msg.repeated_nested_message.map(x, x).map(y, y.bb)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/overload_type_var_aliasing",
+   "expr": "([] + msg.repeated_nested_message + [])[0].bb",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/unconstrained_type_var_as_dyn",
+   "expr": "([].map(x,x))[0].foo",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/list_parameters_do_not_unify",
+   "expr": "[msg.single_int64_wrapper, msg.single_string_wrapper]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/optional_none",
+   "expr": "[optional.none(), optional.of(1)]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/optional_none_2",
+   "expr": "[optional.of(1), optional.none()]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/optional_dyn_promotion",
+   "expr": "[optional.of(1), optional.of(dyn(1))]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/optional_dyn_promotion_2",
+   "expr": "[optional.of(dyn(1)), optional.of(1)]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "flexible_type_parameter_assignment/optional_in_ternary",
+   "expr": "true ? optional.of(dyn(1)) : optional.of(1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_promotion",
+   "expr": "[msg.single_int64_wrapper, msg.single_int64]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_promotion_2",
+   "expr": "[msg.single_int64, msg.single_int64_wrapper]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_dyn_promotion",
+   "expr": "[msg.single_int64_wrapper, msg.single_int64, dyn(1)]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_dyn_promotion_2",
+   "expr": "[dyn(1), msg.single_int64_wrapper, msg.single_int64]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_primitive_assignable",
+   "expr": "msg.single_int64_wrapper + 1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_null_assignable",
+   "expr": "msg.single_int64_wrapper == null",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_ternary_parameter_assignment",
+   "expr": "false ? msg.single_int64_wrapper : null",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_ternary_parameter_assignment_2",
+   "expr": "true ? msg.single_int64_wrapper : 42",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_ternary_parameter_assignment_3",
+   "expr": "false ? null : msg.single_int64_wrapper",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_ternary_parameter_assignment_4",
+   "expr": "true ? 42 : msg.single_int64_wrapper",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_promotion_3_elements",
+   "expr": "[msg.single_int64_wrapper, 1, null]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_promotion_3_elements_2",
+   "expr": "[1, msg.single_int64_wrapper, null]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_3_elements_order_sensitive",
+   "expr": "[1, null, msg.single_int64_wrapper]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_nested_list_promotion_3_elements",
+   "expr": "[[msg.single_int64_wrapper], [1], [null]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "wrappers/wrapper_nested_list_promotion_3_elements_2",
+   "expr": "[[1], [msg.single_int64_wrapper], [null]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters/multiple_parameters_generality",
+   "expr": "[tuple(1, 2u, 3.0), tuple(dyn(1), dyn(2u), dyn(3.0))][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters/multiple_parameters_generality_2",
+   "expr": "sort(tuple(dyn(1), 2u, 3.0))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters/multiple_parameters_parameterized_ovl",
+   "expr": "tuple(1, 2u, 3.0) == tuple(1, dyn(2u), dyn(3.0))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters/multiple_parameters_parameterized_ovl_2",
+   "expr": "tuple(dyn(1), dyn(2u), 3.0) == tuple(1, 2u, 3.0)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "legacy_nullable_types/null_assignable_to_message_parameter_candidate",
+   "expr": "[msg, null][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "legacy_nullable_types/null_assignable_to_duration_parameter_candidate",
+   "expr": "[msg.single_duration, null][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "legacy_nullable_types/null_assignable_to_timestamp_parameter_candidate",
+   "expr": "[msg.single_timestamp, null][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "skip": "protobuf messages: out of scope"
+  },
+  {
+   "name": "legacy_nullable_types/null_assignable_to_abstract_parameter_candidate",
+   "expr": "[optional.of(1), null][0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters_in_type_type/type_param_in_type_type_int",
+   "expr": "cast('hello', int)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters_in_type_type/type_param_in_type_type_string",
+   "expr": "cast(123, string)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters_in_type_type/composite_type_param_in_type_type",
+   "expr": "first_elem_type('data', type([1]))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters_in_type_type/nested_type_param_in_type_type",
+   "expr": "unwrap_type(type(int))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters_in_type_type/type_map_erasure_comparison",
+   "expr": "type({}) == map",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters_in_type_type/type_list_erasure_comparison",
+   "expr": "type([1]) == list",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "type_parameters_in_type_type/type_comparison_different_types_inequality",
+   "expr": "type(1) != type(1u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "type_parameters_in_type_type/type_comparison_different_types_equality",
+   "expr": "type(1) == type(1u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "empty_range_nested_comprehensions/empty_list_range_nested_list_comprehension",
+   "expr": "[].map(x, x.map(y, y))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "empty_range_nested_comprehensions/empty_map_range_nested_comprehension",
+   "expr": "{}.map(k, k.map(y, y))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "empty_range_nested_comprehensions/empty_range_nested_comprehension_before_constraint",
+   "expr": "[].all(x, x.all(y, y == 1) && x == 1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "empty_range_nested_comprehensions/empty_range_nested_comprehension_boolean_map",
+   "expr": "[].map(i, i.map(j, j > 1))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "empty_range_nested_comprehensions/empty_range_nested_comprehension_equality",
+   "expr": "[].map(i, i.map(j, j > 1)) == [[]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "false"
+   }
+  },
+  {
+   "name": "type_decay/type_list_decay",
+   "expr": "[int, bool, double]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[int, bool, double]"
+   }
+  },
+  {
+   "name": "type_decay/type_ternary_decay",
+   "expr": "true ? type(1) : type(1u)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "int"
+   }
+  },
+  {
+   "name": "type_decay/type_free_param_list_decay",
+   "expr": "[type([]), int]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[list, int]"
+   }
+  },
+  {
+   "name": "type_decay/type_free_param_list_decay_order_independent",
+   "expr": "[int, type([])]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[int, list]"
+   }
+  },
+  {
+   "name": "type_decay/type_nested_list_decay",
+   "expr": "[[type(1)], [type(1u)]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[[int], [uint]]"
+   }
+  },
+  {
+   "name": "type_decay/type_free_param_list_concat",
+   "expr": "([] + [[type(1)]]) + [[type([])]]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[[int], [list]]"
+   }
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_or_value",
+   "expr": "dyn(optional.of('foo')).orValue(1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_nested_or_value_index",
+   "expr": "dyn(optional.of(optional.of([2]))).orValue([1])[0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_or_value_map_index",
+   "expr": "dyn(optional.of(['a'])).orValue({0: 1})[0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_or_value_optional_index",
+   "expr": "dyn(optional.of([2])).orValue(optional.of([1]))[0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_or_value_optindex",
+   "expr": "dyn(optional.of(optional.of(['a']))).orValue([1])[?0]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/list_concat_dyn_rhs",
+   "expr": "['a'] + dyn([1])",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[\"a\", 1]"
+   }
+  },
+  {
+   "name": "dyn_type_parameter_unification/list_concat_dyn_lhs",
+   "expr": "dyn([1]) + ['a']",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "[1, \"a\"]"
+   }
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_or_value_size",
+   "expr": "dyn(optional.of('foo')).orValue(1).size()",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/ternary_asymmetric_dyn_maps",
+   "expr": "false ? {dyn(1): 1} : {'b': dyn('c')}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"b\": \"c\"}"
+   }
+  },
+  {
+   "name": "dyn_type_parameter_unification/ternary_asymmetric_dyn_maps_reverse",
+   "expr": "true ? {'b': dyn('c')} : {dyn(1): 1}",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "value": "{\"b\": \"c\"}"
+   }
+  },
+  {
+   "name": "dyn_type_parameter_unification/optional_none_optmap_or_value",
+   "expr": "optional.none().optMap(v, v).orValue('1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_none_optmap_or_value",
+   "expr": "dyn(optional.none()).optMap(v, v).orValue('1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_of_optmap_or_value",
+   "expr": "dyn(optional.of(1)).optMap(v, v).orValue('1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/optional_none_optflatmap_or_value",
+   "expr": "optional.none().optFlatMap(v, optional.of(v)).orValue('1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_of_optflatmap_or_value",
+   "expr": "dyn(optional.of(1)).optFlatMap(v, optional.of(v)).orValue('1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_nested_optflatmap_or_value",
+   "expr": "dyn(optional.of(optional.of(1))).optFlatMap(v, v).orValue('1')",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/list_three_asymmetric_dyn_maps",
+   "expr": "[{dyn(1): 1}, {'b': dyn('c')}, {'a': 1}]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_or",
+   "expr": "dyn(optional.of('foo')).or(optional.of(1))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/optional_or_dyn",
+   "expr": "optional.of(1).or(dyn(optional.of('foo')))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/optional_none_or_dyn",
+   "expr": "optional.none().or(dyn(optional.of('foo')))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_optional_value",
+   "expr": "dyn(optional.of('foo')).value()",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/type_param_in_type_type_dyn_arg",
+   "expr": "first_elem_type('data', dyn(int))",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_upcast_preserves_bound_type_param",
+   "expr": "[[]].map(xs, (xs == [1] && xs == dyn(1)) ? xs : xs)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "dyn_type_parameter_unification/dyn_list_join_preserves_bound_type_param",
+   "expr": "[].map(x, (x == 1 && [dyn(1), x].size() > 0) ? x : x)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_list_homogeneous",
+   "expr": "[msg.single_any, msg.single_any]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_ternary_homogeneous",
+   "expr": "true ? msg.single_any : msg.single_any",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_list_mixed_int",
+   "expr": "[msg.single_any, 1]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_list_mixed_int_reverse",
+   "expr": "[1, msg.single_any]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_list_mixed_dyn",
+   "expr": "[msg.single_any, dyn(1)]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_list_mixed_dyn_reverse",
+   "expr": "[dyn(1), msg.single_any]",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_ternary_mixed_int",
+   "expr": "true ? msg.single_any : 1",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_ternary_mixed_int_reverse",
+   "expr": "false ? 1 : msg.single_any",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  },
+  {
+   "name": "any/any_optional_or_value",
+   "expr": "msg.single_any.orValue(1)",
+   "macros": true,
+   "container": "",
+   "bindings": {},
+   "expect": {
+    "check": true
+   },
+   "skip": "check only: needs the type checker (phase 3)"
+  }
+ ]
+}

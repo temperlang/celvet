@@ -1,0 +1,181 @@
+{
+ "suite": "namespace",
+ "description": "Uses of qualified identifiers and namespaces.",
+ "source": "vendor/cel-conformance/tests/simple/testdata/namespace.textproto",
+ "cases": [
+  {
+   "name": "qualified/self_eval_qualified_lookup",
+   "expr": "x.y",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "x.y": "true"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace/self_eval_container_lookup",
+   "expr": "y",
+   "macros": true,
+   "container": "x",
+   "bindings": {
+    "x.y": "true",
+    "y": "\"false\""
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace/self_eval_container_lookup_unchecked",
+   "expr": "y",
+   "macros": true,
+   "container": "x",
+   "bindings": {
+    "x.y": "true",
+    "y": "false"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/basic",
+   "expr": "y",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y": "true",
+    "y": "\"string\""
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/disambiguation",
+   "expr": ".y",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y": "\"com.example.y\"",
+    "y": "\"y\""
+   },
+   "expect": {
+    "value": "\"y\""
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing",
+   "expr": "[0].exists(y, y == 0)",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y": "42"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_disambiguation",
+   "expr": "['compre'].exists(y, .y == 'y')",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "y": "\"y\""
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_parse_only",
+   "expr": "[0].exists(y, y == 0)",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y": "42"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_selector",
+   "expr": "[{'z': 0}].exists(y, y.z == 0)",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "y.z": "42"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_selector_parse_only",
+   "expr": "[{'z': 0}].exists(y, y.z == 0)",
+   "macros": true,
+   "container": "",
+   "bindings": {
+    "y.z": "42"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_namespaced_selector",
+   "expr": "[{'z': 0}].exists(y, y.z == 0)",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y.z": "42"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_namespaced_selector_parse_only",
+   "expr": "[{'z': 0}].exists(y, y.z == 0)",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y.z": "42"
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_namespaced_selector_disambiguation",
+   "expr": "[{'z': 'compre'}].exists(y, .y.z == 'y.z')",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y.z": "\"com.example.y.z\"",
+    "y.z": "\"y.z\""
+   },
+   "expect": {
+    "value": "true"
+   }
+  },
+  {
+   "name": "namespace_shadowing/comprehension_shadowing_nesting",
+   "expr": "[1].exists(y, [0].exists(y, y == 0))",
+   "macros": true,
+   "container": "com.example",
+   "bindings": {
+    "com.example.y": "42",
+    "y": "42"
+   },
+   "expect": {
+    "value": "true"
+   }
+  }
+ ]
+}

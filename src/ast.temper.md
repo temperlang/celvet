@@ -1,0 +1,76 @@
+# Expressions
+
+A parsed CEL expression is a tree of `CelExpr` nodes, the same shapes as
+CEL's own `cel.expr.Expr`: literals, identifiers, field selection,
+calls, list and map literals, message literals, and comprehensions.
+Operators are calls with CEL's names for them (`_+_`, `_[_]`, `!_`,
+`@in`, and so on), and the [macros](parser.temper.md#macros) expand to
+comprehensions as they're parsed.
+
+Each node keeps `offset`, where it starts in the source, in code points
+from the start.
+
+    export sealed interface CelExpr {
+      public get offset(): Int;
+    }
+
+    export class CelLiteral(public offset: Int, public value: CelValue) extends CelExpr {}
+
+An identifier, possibly qualified by dots in the source; `name` starts
+with `.` for a name written with a leading dot, which resolves only at
+the root, not in the container or among comprehension variables.
+
+    export class CelIdent(public offset: Int, public name: String) extends CelExpr {}
+
+`operand.field`, or with `testOnly`, `has(operand.field)`.
+
+    export class CelSelect(
+      public offset: Int,
+      public operand: CelExpr,
+      public field: String,
+      public testOnly: Boolean,
+    ) extends CelExpr {}
+
+A call of a function, as `f(args)`, or on a receiver, as
+`target.f(args)`.
+
+    export class CelCall(
+      public offset: Int,
+      public target: CelExpr?,
+      public function: String,
+      public args: List<CelExpr>,
+    ) extends CelExpr {}
+
+    export class CelListExpr(public offset: Int, public elements: List<CelExpr>) extends CelExpr {}
+
+    export class CelMapExpr(
+      public offset: Int,
+      public keys: List<CelExpr>,
+      public values: List<CelExpr>,
+    ) extends CelExpr {}
+
+`Type{field: value, ...}`. Celvet parses message literals but has no
+message types to build yet.
+
+    export class CelStructExpr(
+      public offset: Int,
+      public typeName: String,
+      public fields: List<String>,
+      public values: List<CelExpr>,
+    ) extends CelExpr {}
+
+A comprehension, which the macros expand to: for each element of
+`iterRange` (each key, for a map), bound to `iterVar`, while
+`loopCondition` holds, set `accuVar` to `loopStep`, starting from
+`accuInit`; then evaluate `result`.
+
+    export class CelComprehension(
+      public offset: Int,
+      public iterVar: String,
+      public iterRange: CelExpr,
+      public accuVar: String,
+      public accuInit: CelExpr,
+      public loopCondition: CelExpr,
+      public loopStep: CelExpr,
+      public result: CelExpr,
+    ) extends CelExpr {}

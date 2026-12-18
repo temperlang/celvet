@@ -1,0 +1,802 @@
+# Parser
+
+Text to a [`CelExpr`](ast.temper.md), following the grammar in CEL's
+[language definition](../vendor/cel-spec/doc/langdef.md#syntax): a
+lexer makes tokens, and a recursive-descent parser builds the tree, one
+function per precedence level. The first syntax error stops it, with
+its offset.
+
+    export class CelParseResult(
+      public expr: CelExpr?,
+      public error: String,
+      public errorOffset: Int,
+    ) {}
+
+`macros` says whether `has`, `all`, `exists`, `exists_one`, `map`, and
+`filter` expand as macros, or are left as plain calls.
+
+    export let parseCel(source: String, macros: Boolean = true): CelParseResult {
+      let parser = new Parser(source, macros);
+      let expr = parser.parseAll() orelse null;
+      new CelParseResult(expr, parser.error, parser.errorOffset)
+    }
+
+## Tokens
+
+    let tokEnd = 0;
+    let tokIdent = 1;
+    let tokNumber = 2;
+    let tokString = 3;
+    let tokBytes = 4;
+    let tokPunct = 5;
+    // A `quoted` field name, in backticks.
+    let tokQuoted = 6;
+
+`text` is the identifier, the punctuation, or the number as written;
+strings carry their value, and bytes their octets.
+
+    class Token(
+      public kind: Int,
+      public text: String,
+      public offset: Int,
+      public bytes: List<Int>,
+    ) {}
+
+    let noBytes: List<Int> = [];
+
+The words that can't be identifiers: CEL's keywords, which can't be
+field names either, and words kept for languages that embed CEL.
+
+    let keywords = ["false", "in", "null", "true"];
+    let reservedWords = [
+      "as", "break", "const", "continue", "else", "for", "function", "if", "import",
+      "let", "loop", "namespace", "package", "return", "var", "void", "while",
+    ];
+
+    let isOneOf(word: String, words: List<String>): Boolean {
+      for (let w of words) {
+        if (w == word) { return true; }
+      }
+      false
+    }
+
+## Lexer
+
+    let isDigit(c: Int): Boolean { c >= char'0' && c <= char'9' }
+    let isHexDigit(c: Int): Boolean {
+      isDigit(c) || c >= char'a' && c <= char'f' || c >= char'A' && c <= char'F'
+    }
+    let hexValue(c: Int): Int {
+      if (isDigit(c)) { c - char'0' } else if (c >= char'a') { c - char'a' + 10 } else { c - char'A' + 10 }
+    }
+    let isIdentStart(c: Int): Boolean {
+      c >= char'a' && c <= char'z' || c >= char'A' && c <= char'Z' || c == char'_'
+    }
+    let isIdentPart(c: Int): Boolean { isIdentStart(c) || isDigit(c) }
+
+    class Lexer(private source: String) {
+      public var error: String = "";
+      public var errorOffset: Int = 0;
+      private var pos: StringIndex = String.begin;
+      private var offset: Int = 0;
+
+      private peekAt(n: Int): Int {
+        var i = pos;
+        for (var k = 0; k < n; k += 1) {
+          if (!source.hasIndex(i)) { return -1; }
+          i = source.next(i);
+        }
+        if (source.hasIndex(i)) { source[i] } else { -1 }
+      }
+
+      private peek(): Int { peekAt(0) }
+
+      private advance(): Int {
+        let c = source[pos];
+        pos = source.next(pos);
+        offset += 1;
+        c
+      }
+
+      private fail(message: String, at: Int): Void throws Bubble {
+        error = message;
+        errorOffset = at;
+        bubble()
+      }
+
+      public tokens(): List<Token> throws Bubble {
+        let out = new ListBuilder<Token>();
+        while (true) {
+          skipSpace();
+          let start = offset;
+          let startPos = pos;
+          let c = peek();
+          if (c < 0) {
+            out.add(new Token(tokEnd, "", start, noBytes));
+            break;
+          }
+          if (c == char'"' || c == char'\'') {
+            out.add(stringToken(start, false, false));
+          } else if ((c == char'r' || c == char'R') && isQuote(peekAt(1))) {
+            advance();
+            out.add(stringToken(start, true, false));
+          } else if ((c == char'b' || c == char'B') && isQuote(peekAt(1))) {
+            advance();
+            out.add(stringToken(start, false, true));
+          } else if ((c == char'b' || c == char'B') && (peekAt(1) == char'r' || peekAt(1) == char'R') && isQuote(peekAt(2))) {
+            advance();
+            advance();
+            out.add(stringToken(start, true, true));
+          } else if (isIdentStart(c)) {
+            while (isIdentPart(peek())) { advance(); }
+            out.add(new Token(tokIdent, source.slice(startPos, pos), start, noBytes));
+          } else if (isDigit(c) || c == char'.' && isDigit(peekAt(1))) {
+            out.add(numberToken(start, startPos));
+          } else if (c == char'`') {
+            advance();
+            let nameStart = pos;
+            while (peek() >= 0 && peek() != char'`') {
+              let q = peek();
+              if (!(isIdentPart(q) || q == char'.' || q == char'-' || q == char'/' || q == char' ')) {
+                fail("invalid character in quoted identifier", offset);
+              }
+              advance();
+            }
+            if (peek() < 0 || pos == nameStart) { fail("bad quoted identifier", start); }
+            let name = source.slice(nameStart, pos);
+            advance();
+            out.add(new Token(tokQuoted, name, start, noBytes));
+          } else {
+            out.add(new Token(tokPunct, punct(start), start, noBytes));
+          }
+        }
+        out.toList()
+      }
+
+      private isQuote(c: Int): Boolean { c == char'"' || c == char'\'' }
+
+      private skipSpace(): Void {
+        while (true) {
+          let c = peek();
+          if (c == char' ' || c == char'\t' || c == char'\n' || c == char'\r' || c == 12) {
+            advance();
+          } else if (c == char'/' && peekAt(1) == char'/') {
+            while (peek() >= 0 && peek() != char'\n') { advance(); }
+          } else {
+            break;
+          }
+        }
+      }
+
+      private punct(start: Int): String throws Bubble {
+        let c = advance();
+        let n = peek();
+        let two = if (c == char'=' && n == char'=') {
+          "=="
+        } else if (c == char'!' && n == char'=') {
+          "!="
+        } else if (c == char'<' && n == char'=') {
+          "<="
+        } else if (c == char'>' && n == char'=') {
+          ">="
+        } else if (c == char'&' && n == char'&') {
+          "&&"
+        } else if (c == char'|' && n == char'|') {
+          "||"
+        } else {
+          ""
+        };
+        if (two != "") {
+          advance();
+          return two;
+        }
+        let one = String.fromCodePoint(c) orelse "?";
+        if ("+-*/%<>!?:.,()[]{}".indexOf(one) is StringIndex) {
+          return one;
+        }
+        fail("unexpected character '${one}'", start);
+        ""
+      }
+
+Numbers are kept as written, and read by the parser, which knows whether
+a `-` comes before.
+
+      private numberToken(start: Int, startPos: StringIndex): Token throws Bubble {
+        if (peek() == char'0' && (peekAt(1) == char'x' || peekAt(1) == char'X')) {
+          advance();
+          advance();
+          if (!isHexDigit(peek())) { fail("invalid hex literal", start); }
+          while (isHexDigit(peek())) { advance(); }
+        } else {
+          while (isDigit(peek())) { advance(); }
+          if (peek() == char'.' && isDigit(peekAt(1))) {
+            advance();
+            while (isDigit(peek())) { advance(); }
+          }
+          if (peek() == char'e' || peek() == char'E') {
+            let sign = peekAt(1);
+            if (isDigit(sign) || (sign == char'+' || sign == char'-') && isDigit(peekAt(2))) {
+              advance();
+              if (!isDigit(peek())) { advance(); }
+              while (isDigit(peek())) { advance(); }
+            } else {
+              fail("invalid exponent", start);
+            }
+          }
+        }
+        if (peek() == char'u' || peek() == char'U') { advance(); }
+        if (isIdentPart(peek())) { fail("invalid number", start); }
+        new Token(tokNumber, source.slice(startPos, pos), start, noBytes)
+      }
+
+### Strings and bytes
+
+A string's value, or with `isBytes`, its octets: the UTF-8 of its text,
+except that `\x` and octal escapes give single octets.
+
+      private stringToken(start: Int, raw: Boolean, isBytes: Boolean): Token throws Bubble {
+        let quote = advance();
+        let triple = peek() == quote && peekAt(1) == quote;
+        if (triple) {
+          advance();
+          advance();
+        }
+        let text = new StringBuilder();
+        let bytes = new ListBuilder<Int>();
+        while (true) {
+          let c = peek();
+          if (c < 0) { fail("unterminated string", start); }
+          if (c == quote) {
+            if (!triple) {
+              advance();
+              break;
+            }
+            if (peekAt(1) == quote && peekAt(2) == quote) {
+              advance();
+              advance();
+              advance();
+              break;
+            }
+          }
+          if (!triple && (c == char'\n' || c == char'\r')) { fail("newline in string", start); }
+          advance();
+          if (c != char'\\' || raw) {
+            addCodePoint(text, bytes, c, isBytes);
+            if (c == char'\\' && raw && peek() == quote && !triple) {
+              // A raw string still can't end at a quote after a backslash.
+              addCodePoint(text, bytes, advance(), isBytes);
+            }
+            continue;
+          }
+          let escapeAt = offset - 1;
+          let e = advance();
+          if (e == char'x' || e == char'X') {
+            let v = hexDigits(2, escapeAt);
+            if (isBytes) { bytes.add(v); } else { addCodePoint(text, bytes, v, false); }
+          } else if (e == char'u') {
+            addCodePoint(text, bytes, codePointEscape(4, escapeAt), isBytes);
+          } else if (e == char'U') {
+            if (isBytes) { fail("\\U is not allowed in bytes", escapeAt); }
+            addCodePoint(text, bytes, codePointEscape(8, escapeAt), false);
+          } else if (e >= char'0' && e <= char'3') {
+            let d1 = advance();
+            let d2 = advance();
+            if (!(d1 >= char'0' && d1 <= char'7' && d2 >= char'0' && d2 <= char'7')) {
+              fail("invalid octal escape", escapeAt);
+            }
+            let v = (e - char'0') * 64 + (d1 - char'0') * 8 + (d2 - char'0');
+            if (isBytes) { bytes.add(v); } else { addCodePoint(text, bytes, v, false); }
+          } else {
+            let v = when (e) {
+              char'a' -> 7;
+              char'b' -> 8;
+              char'f' -> 12;
+              char'n' -> 10;
+              char'r' -> 13;
+              char't' -> 9;
+              char'v' -> 11;
+              char'\\', char'?', char'"', char'\'', char'`' -> e;
+              else -> -1;
+            };
+            if (v < 0) { fail("invalid escape sequence", escapeAt); }
+            addCodePoint(text, bytes, v, isBytes);
+          }
+        }
+        if (isBytes) {
+          new Token(tokBytes, "", start, bytes.toList())
+        } else {
+          new Token(tokString, text.toString(), start, noBytes)
+        }
+      }
+
+      private hexDigits(n: Int, at: Int): Int throws Bubble {
+        var v = 0;
+        for (var k = 0; k < n; k += 1) {
+          let d = advance();
+          if (!isHexDigit(d)) { fail("invalid hex escape", at); }
+          v = v * 16 + hexValue(d);
+        }
+        v
+      }
+
+      private codePointEscape(n: Int, at: Int): Int throws Bubble {
+        if (n == 8) {
+          let high = hexDigits(4, at);
+          let low = hexDigits(4, at);
+          if (high > 0x10) { fail("invalid code point", at); }
+          let v = high * 65536 + low;
+          if (v >= 0xD800 && v <= 0xDFFF) { fail("invalid code point", at); }
+          return v;
+        }
+        let v = hexDigits(n, at);
+        if (v >= 0xD800 && v <= 0xDFFF) { fail("invalid code point", at); }
+        v
+      }
+    }
+
+    let addCodePoint(text: StringBuilder, bytes: ListBuilder<Int>, c: Int, isBytes: Boolean): Void {
+      if (isBytes) {
+        utf8Encode(c, bytes);
+      } else {
+        text.appendCodePoint(c) orelse panic();
+      }
+    }
+
+    let utf8Encode(c: Int, out: ListBuilder<Int>): Void {
+      if (c < 0x80) {
+        out.add(c);
+      } else if (c < 0x800) {
+        out.add(0xC0 | (c >> 6));
+        out.add(0x80 | (c & 0x3F));
+      } else if (c < 0x10000) {
+        out.add(0xE0 | (c >> 12));
+        out.add(0x80 | ((c >> 6) & 0x3F));
+        out.add(0x80 | (c & 0x3F));
+      } else {
+        out.add(0xF0 | (c >> 18));
+        out.add(0x80 | ((c >> 12) & 0x3F));
+        out.add(0x80 | ((c >> 6) & 0x3F));
+        out.add(0x80 | (c & 0x3F));
+      }
+    }
+
+## Parser
+
+One function per precedence level, lowest first, as the grammar's
+productions go. Nesting is limited, so that a deep expression is an
+error rather than a stack overflow; CEL requires at least 12 levels of
+nesting and 32 repetitions, and cel-go allows 250 levels.
+
+    let maxDepth = 250;
+
+    class Parser(private source: String, private macros: Boolean) {
+      public var error: String = "";
+      public var errorOffset: Int = 0;
+      private var toks: List<Token> = [];
+      private var at: Int = 0;
+      private var depth: Int = 0;
+
+      public parseAll(): CelExpr throws Bubble {
+        let lexer = new Lexer(source);
+        toks = lexer.tokens() orelse do {
+          error = lexer.error;
+          errorOffset = lexer.errorOffset;
+          bubble()
+        };
+        let e = expr();
+        if (peek().kind != tokEnd) { fail("unexpected '${peek().text}'"); }
+        e
+      }
+
+      private peek(): Token { toks[at] }
+      private next(): Token {
+        let t = toks[at];
+        if (t.kind != tokEnd) { at += 1; }
+        t
+      }
+
+      private isPunct(text: String): Boolean {
+        let t = toks[at];
+        t.kind == tokPunct && t.text == text
+      }
+
+      private accept(text: String): Boolean {
+        if (isPunct(text)) {
+          at += 1;
+          return true;
+        }
+        false
+      }
+
+      private expect(text: String): Void throws Bubble {
+        if (!accept(text)) {
+          let t = peek();
+          fail(if (t.kind == tokEnd) { "expected '${text}' at end of input" } else { "expected '${text}', found '${t.text}'" });
+        }
+      }
+
+      private fail(message: String): Void throws Bubble {
+        failAt(message, peek().offset);
+      }
+
+      private failAt(message: String, offset: Int): Void throws Bubble {
+        error = message;
+        errorOffset = offset;
+        bubble()
+      }
+
+      private call(offset: Int, name: String, args: List<CelExpr>): CelExpr {
+        new CelCall(offset, null, name, args)
+      }
+
+`Expr = ConditionalOr ["?" ConditionalOr ":" Expr]`
+
+      private expr(): CelExpr throws Bubble {
+        depth += 1;
+        if (depth > maxDepth) { fail("expression nested too deeply"); }
+        let condition = or();
+        var result = condition;
+        if (isPunct("?")) {
+          let offset = next().offset;
+          let whenTrue = or();
+          expect(":");
+          let whenFalse = expr();
+          result = call(offset, "_?_:_", [condition, whenTrue, whenFalse]);
+        }
+        depth -= 1;
+        result
+      }
+
+      private or(): CelExpr throws Bubble {
+        var left = and();
+        while (isPunct("||")) {
+          let offset = next().offset;
+          left = call(offset, "_||_", [left, and()]);
+        }
+        left
+      }
+
+      private and(): CelExpr throws Bubble {
+        var left = relation();
+        while (isPunct("&&")) {
+          let offset = next().offset;
+          left = call(offset, "_&&_", [left, relation()]);
+        }
+        left
+      }
+
+      private relation(): CelExpr throws Bubble {
+        var left = addition();
+        while (true) {
+          let t = peek();
+          let name = if (t.kind == tokPunct) {
+            when (t.text) {
+              "<" -> "_<_";
+              "<=" -> "_<=_";
+              ">" -> "_>_";
+              ">=" -> "_>=_";
+              "==" -> "_==_";
+              "!=" -> "_!=_";
+              else -> "";
+            }
+          } else if (t.kind == tokIdent && t.text == "in") {
+            "@in"
+          } else {
+            ""
+          };
+          if (name == "") { break; }
+          next();
+          left = call(t.offset, name, [left, addition()]);
+        }
+        left
+      }
+
+      private addition(): CelExpr throws Bubble {
+        var left = multiplication();
+        while (isPunct("+") || isPunct("-")) {
+          let t = next();
+          left = call(t.offset, "_${t.text}_", [left, multiplication()]);
+        }
+        left
+      }
+
+      private multiplication(): CelExpr throws Bubble {
+        var left = unary();
+        while (isPunct("*") || isPunct("/") || isPunct("%")) {
+          let t = next();
+          left = call(t.offset, "_${t.text}_", [left, unary()]);
+        }
+        left
+      }
+
+A `-` straight before a number makes a negative literal, so that
+`-9223372036854775808`, the least `int`, can be written.
+
+      private unary(): CelExpr throws Bubble {
+        if (isPunct("!")) {
+          let offset = next().offset;
+          return call(offset, "!_", [unary()]);
+        }
+        if (isPunct("-")) {
+          let offset = next().offset;
+          if (peek().kind == tokNumber) {
+            let digits = next();
+            return member(number(offset, digits, true));
+          }
+          return call(offset, "-_", [unary()]);
+        }
+        member(primary())
+      }
+
+`Member = Primary | Member "." SELECTOR ["(" [ExprList] ")"] | Member "[" Expr "]"`
+
+      private member(start: CelExpr): CelExpr throws Bubble {
+        var e = start;
+        while (true) {
+          if (isPunct(".")) {
+            let offset = next().offset;
+            let t = next();
+            if (t.kind == tokQuoted) {
+              e = new CelSelect(offset, e, t.text, false);
+            } else if (t.kind == tokIdent && !isOneOf(t.text, keywords)) {
+              if (isPunct("(")) {
+                next();
+                let args = exprList(")");
+                e = receiverCall(offset, e, t.text, args);
+              } else {
+                e = new CelSelect(offset, e, t.text, false);
+              }
+            } else {
+              failAt("expected a field name after '.'", t.offset);
+            }
+          } else if (isPunct("[")) {
+            let offset = next().offset;
+            let index = expr();
+            expect("]");
+            e = call(offset, "_[_]", [e, index]);
+          } else if (isPunct("{") && qualifiedName(e) != null) {
+            e = structLiteral(e);
+          } else {
+            break;
+          }
+        }
+        e
+      }
+
+      private primary(): CelExpr throws Bubble {
+        let t = next();
+        if (t.kind == tokNumber) { return number(t.offset, t, false); }
+        if (t.kind == tokString) { return new CelLiteral(t.offset, new CelString(t.text)); }
+        if (t.kind == tokBytes) { return new CelLiteral(t.offset, new CelBytes(t.bytes)); }
+        if (t.kind == tokIdent) { return identOrCall(t.offset, t.text, ""); }
+        if (t.kind == tokPunct) {
+          when (t.text) {
+            "." -> do {
+              let name = next();
+              if (name.kind != tokIdent || isOneOf(name.text, keywords)) {
+                failAt("expected a name after '.'", name.offset);
+              }
+              return identOrCall(t.offset, name.text, ".");
+            }
+            "(" -> do {
+              let e = expr();
+              expect(")");
+              return e;
+            }
+            "[" -> return new CelListExpr(t.offset, exprList("]"));
+            "{" -> return mapLiteral(t.offset);
+            else -> do {}
+          }
+        }
+        failAt(if (t.kind == tokEnd) { "unexpected end of input" } else { "unexpected '${t.text}'" }, t.offset);
+        panic()
+      }
+
+      private identOrCall(offset: Int, name: String, prefix: String): CelExpr throws Bubble {
+        when (name) {
+          "true" -> return new CelLiteral(offset, celTrue);
+          "false" -> return new CelLiteral(offset, celFalse);
+          "null" -> return new CelLiteral(offset, celNull);
+          else -> do {}
+        }
+        if (isOneOf(name, keywords) || isOneOf(name, reservedWords)) {
+          failAt("reserved identifier '${name}'", offset);
+        }
+        if (isPunct("(")) {
+          next();
+          let args = exprList(")");
+          return globalCall(offset, "${prefix}${name}", args);
+        }
+        new CelIdent(offset, "${prefix}${name}")
+      }
+
+`ExprList`, up to `close`, allowing a trailing comma (as list literals do).
+
+      private exprList(close: String): List<CelExpr> throws Bubble {
+        let out = new ListBuilder<CelExpr>();
+        depth += 1;
+        while (!accept(close)) {
+          out.add(expr());
+          if (!accept(",")) {
+            expect(close);
+            break;
+          }
+        }
+        depth -= 1;
+        out.toList()
+      }
+
+      private mapLiteral(offset: Int): CelExpr throws Bubble {
+        let keys = new ListBuilder<CelExpr>();
+        let values = new ListBuilder<CelExpr>();
+        while (!accept("}")) {
+          keys.add(expr());
+          expect(":");
+          values.add(expr());
+          if (!accept(",")) {
+            expect("}");
+            break;
+          }
+        }
+        new CelMapExpr(offset, keys.toList(), values.toList())
+      }
+
+      private structLiteral(typeExpr: CelExpr): CelExpr throws Bubble {
+        let offset = next().offset;
+        let fields = new ListBuilder<String>();
+        let values = new ListBuilder<CelExpr>();
+        while (!accept("}")) {
+          let t = next();
+          if (!(t.kind == tokIdent || t.kind == tokQuoted)) {
+            failAt("expected a field name", t.offset);
+          }
+          fields.add(t.text);
+          expect(":");
+          values.add(expr());
+          if (!accept(",")) {
+            expect("}");
+            break;
+          }
+        }
+        new CelStructExpr(offset, qualifiedName(typeExpr) ?? "", fields.toList(), values.toList())
+      }
+
+Numbers, as written, possibly after a `-`: `int`, `uint` with a `u`,
+or `double` with a point or exponent. An integer out of range is a
+syntax error, as in cel-go.
+
+      private number(offset: Int, t: Token, negative: Boolean): CelExpr throws Bubble {
+        let text = t.text;
+        let last = text[text.prev(text.end)];
+        let isUint = last == char'u' || last == char'U';
+        let isHex = startsWithText(text, "0x") || startsWithText(text, "0X");
+        let isDouble = !isHex && (text.indexOf(".") is StringIndex || text.indexOf("e") is StringIndex || text.indexOf("E") is StringIndex);
+        if (isDouble) {
+          let v = parseDouble(text) orelse do {
+            failAt("invalid double literal", offset);
+            0.0
+          };
+          return new CelLiteral(offset, new CelDouble(if (negative) { -v } else { v }));
+        }
+        let digits = if (isUint) { text.slice(String.begin, text.prev(text.end)) } else { text };
+        if (isUint) {
+          if (negative) { failAt("negative uint literal", offset); }
+          let v = parseUnsigned(digits) orelse do {
+            failAt("uint literal out of range", offset);
+            0i64
+          };
+          return new CelLiteral(offset, new CelUint(v));
+        }
+        let v = parseSigned(digits, negative) orelse do {
+          failAt("int literal out of range", offset);
+          0i64
+        };
+        new CelLiteral(offset, new CelInt(v))
+      }
+
+## Macros
+
+Calls that are macros become comprehensions here, as CEL's parsers do,
+unless macros are off. `has(e.f)` becomes a test-only select.
+
+      private globalCall(offset: Int, name: String, args: List<CelExpr>): CelExpr throws Bubble {
+        if (macros && name == "has" && args.length == 1) {
+          let arg = args[0];
+          when (arg) {
+            is CelSelect -> if (!arg.testOnly) {
+              return new CelSelect(offset, arg.operand, arg.field, true);
+            };
+            else -> do {}
+          }
+          failAt("invalid argument to has() macro", offset);
+        }
+        new CelCall(offset, null, name, args)
+      }
+
+The comprehension macros, after a receiver: `e.all(x, p)`,
+`e.exists(x, p)`, `e.exists_one(x, p)`, `e.map(x, t)`,
+`e.map(x, p, t)`, and `e.filter(x, p)`. The accumulator is
+`@result`, a name no expression can write.
+
+      private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>): CelExpr throws Bubble {
+        let n = args.length;
+        let isMacro = macros && (
+          (name == "all" || name == "exists" || name == "exists_one" || name == "filter") && n == 2 ||
+          name == "map" && (n == 2 || n == 3)
+        );
+        if (!isMacro) { return new CelCall(offset, target, name, args); }
+        let v = args[0];
+        let x = when (v) {
+          is CelIdent -> v.name;
+          else -> "";
+        };
+        if (x == "" || startsWithText(x, ".")) {
+          failAt("argument must be a simple name", offset);
+        }
+        let accu = "@result";
+        let result = new CelIdent(offset, accu);
+        when (name) {
+          "all" -> new CelComprehension(
+            offset, x, target, accu, new CelLiteral(offset, celTrue),
+            call(offset, "@not_strictly_false", [result]),
+            call(offset, "_&&_", [result, args[1]]),
+            result,
+          );
+          "exists" -> new CelComprehension(
+            offset, x, target, accu, new CelLiteral(offset, celFalse),
+            call(offset, "@not_strictly_false", [call(offset, "!_", [result])]),
+            call(offset, "_||_", [result, args[1]]),
+            result,
+          );
+          "exists_one" -> new CelComprehension(
+            offset, x, target, accu, new CelLiteral(offset, new CelInt(0i64)),
+            new CelLiteral(offset, celTrue),
+            call(offset, "_?_:_", [args[1], call(offset, "_+_", [result, new CelLiteral(offset, new CelInt(1i64))]), result]),
+            call(offset, "_==_", [result, new CelLiteral(offset, new CelInt(1i64))]),
+          );
+          "map" -> do {
+            let transform = args[n - 1];
+            let append = call(offset, "_+_", [result, new CelListExpr(offset, [transform])]);
+            let step = if (n == 3) { call(offset, "_?_:_", [args[1], append, result]) } else { append };
+            new CelComprehension(
+              offset, x, target, accu, new CelListExpr(offset, []),
+              new CelLiteral(offset, celTrue), step, result,
+            )
+          }
+          else -> new CelComprehension(
+            offset, x, target, accu, new CelListExpr(offset, []),
+            new CelLiteral(offset, celTrue),
+            call(offset, "_?_:_", [args[1], call(offset, "_+_", [result, new CelListExpr(offset, [new CelIdent(offset, x)])]), result]),
+            result,
+          );
+        }
+      }
+    }
+
+A dotted name for an identifier and the fields selected from it, as in
+`a.b.c`, or null for any other expression.
+
+    let qualifiedName(e: CelExpr): String? {
+      when (e) {
+        is CelIdent -> e.name;
+        is CelSelect -> do {
+          if (e.testOnly) { return null; }
+          let prefix = qualifiedName(e.operand);
+          if (prefix == null) { null } else { "${prefix}.${e.field}" }
+        }
+        else -> null;
+      }
+    }
+
+Whether `text` starts with `prefix`.
+
+    let startsWithText(text: String, prefix: String): Boolean {
+      var i = String.begin;
+      var j = String.begin;
+      while (prefix.hasIndex(j)) {
+        if (!text.hasIndex(i) || text[i] != prefix[j]) { return false; }
+        i = text.next(i);
+        j = prefix.next(j);
+      }
+      true
+    }
