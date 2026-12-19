@@ -1,28 +1,62 @@
 # Evaluation
 
 A compiled expression is a `CelProgram`, evaluated against variables as
-many times as needed. Evaluation walks the tree, and the result is a
-`CelValue`, which is a `CelError` when evaluation fails: an overflow, a
-missing key, a function with no overload for its arguments.
+many times as needed. `CelProgram.compile` parses the source in an
+environment, and throws a `CelvetError` when it isn't valid: for now
+always a `CelSyntaxError`, the first one, with its offset. (No type
+checker yet: errors of type show when the program runs.)
 
-A program compiles its literal `matches` patterns once, when it's made,
-so that running it doesn't.
+An environment, `CelEnv`, says how to compile: the `container` that
+names resolve in (a dotted namespace, such as `com.example`), and
+whether `has`, `all`, `exists`, `exists_one`, `map`, and `filter`
+expand as `macros` or stay plain calls. It's a property bag, written
+`{ container: "com.example" }`; the type checker will add declarations
+to it.
+
+    export class CelEnv(
+      public container: String = "",
+      public macros: Boolean = true,
+    ) {}
+
+    let defaultEnv = new CelEnv();
+
+Evaluation walks the tree, and the result is a `CelValue`, which is a
+`CelError` when evaluation fails: an overflow, a missing key, a
+function with no overload for its arguments.
+
+The parsed tree is a private field, so the tree's types stay out of the
+public API, and a program compiles its literal `matches` patterns once,
+when it's made, so that running it doesn't. The constructor is private,
+and takes only public types (the source and environment), since C#
+makes Temper's private constructors public; once Temper's C# backend
+keeps them private, it could take the parsed tree.
 
     export class CelProgram {
-      public expr: CelExpr;
-      public container: String;
+      /** The source text, as compiled. */
+      public source: String;
+      /** The environment it was compiled in. */
+      public env: CelEnv;
+      private expr: CelExpr;
       private patterns: Map<String, Pattern>;
 
-      public constructor(expr: CelExpr, container: String) {
+      private constructor(source: String, env: CelEnv): Void throws CelvetError {
+        let expr = try new Parser(source, env.macros).parseAll();
         let patterns = new MapBuilder<String, Pattern>();
         literalPatterns(expr, patterns);
+        this.source = source;
+        this.env = env;
         this.expr = expr;
-        this.container = container;
         this.patterns = patterns.toMap();
       }
 
+      /** Compiles `source` in `env`, or throws why it isn't valid CEL. */
+      public static compile(source: String, env: CelEnv = defaultEnv): CelProgram throws CelvetError {
+        try new CelProgram(source, env)
+      }
+
+      /** The value of the expression with `vars`, or a `CelError`. */
       public evaluate(vars: Mapped<String, CelValue>): CelValue {
-        new Evaluator(vars, container, patterns).eval(expr, null)
+        new Evaluator(vars, env.container, patterns).eval(expr, null)
       }
     }
 
@@ -57,27 +91,6 @@ its text.
           literalPatterns(part, out);
         };
         else -> do {}
-      }
-    }
-
-`compileCel` parses `source`, with names resolved in `container` (a
-dotted namespace, such as `com.example`), and gives a program or the
-first syntax error. (No type checker yet: errors of type show when the
-program runs.)
-
-    export class CelCompileResult(
-      public program: CelProgram?,
-      public error: String,
-      public errorOffset: Int,
-    ) {}
-
-    export let compileCel(source: String, container: String = "", macros: Boolean = true): CelCompileResult {
-      let parsed = parseCel(source, macros);
-      let expr = parsed.expr;
-      if (expr == null) {
-        new CelCompileResult(null, parsed.error, parsed.errorOffset)
-      } else {
-        new CelCompileResult(new CelProgram(expr, container), "", 0)
       }
     }
 

@@ -46,11 +46,11 @@ string when all pass.
         if (value is CelError) { return "bad binding ${c.bindings[i]}: ${c.bindings[i + 1]}"; }
         vars.set(c.bindings[i], value);
       }
-      let compiled = compileCel(c.expr, c.container, c.macros);
-      let program = compiled.program;
-      if (program == null) {
-        return if (c.expectError) { "" } else { "syntax error: ${compiled.error} at ${compiled.errorOffset.toString()} in ${c.expr}" };
-      }
+      let program = do {
+        CelProgram.compile(c.expr, { container: c.container, macros: c.macros })
+      } catch (e) {
+        return if (c.expectError) { "" } else { "${describe(e)} in ${c.expr}" };
+      };
       let result = program.evaluate(vars);
       if (c.expectError) {
         return if (result is CelError) { "" } else { "${c.expr} gave ${show(result)}, not an error" };
@@ -61,9 +61,20 @@ string when all pass.
     }
 
     let literal(text: String): CelValue {
-      let program = compileCel(text).program;
-      if (program == null) { return new CelError("syntax error"); }
-      program.evaluate(new Map<String, CelValue>([]))
+      do {
+        CelProgram.compile(text).evaluate(new Map<String, CelValue>([]))
+      } catch (e) {
+        new CelError(describe(e))
+      }
+    }
+
+A compile error as text, for reports.
+
+    let describe(e: CelvetError): String {
+      when (e) {
+        is CelSyntaxError -> "syntax error: ${e.toString()}";
+        else -> "compile error";
+      }
     }
 
 Values are the same when they have the same type and value: unlike

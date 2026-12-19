@@ -25,7 +25,7 @@ until Temper's translations reach 1.0, and the API will change.
 In Temper:
 
 ```temper
-let program = compileCel("user.age >= 18 && 'admin' in user.roles").program ?? panic();
+let program = CelProgram.compile("user.age >= 18 && 'admin' in user.roles") orelse panic();
 
 let vars = new MapBuilder<String, CelValue>();
 vars.set("user", celMapOf(
@@ -34,18 +34,32 @@ vars.set("user", celMapOf(
 ));
 program.evaluate(vars);   // CelBool(true)
 
+let noVars = new Map<String, CelValue>([]);
+
 // Errors are values: overflow never wraps.
-(compileCel("9223372036854775807 + 1").program ?? panic())
-  .evaluate(new Map<String, CelValue>([]));  // CelError("integer overflow")
+(CelProgram.compile("9223372036854775807 + 1") orelse panic())
+  .evaluate(noVars);  // CelError("integer overflow")
 
 // RE2 patterns, searched for anywhere in the string.
-(compileCel("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')").program ?? panic())
-  .evaluate(new Map<String, CelValue>([]));  // CelBool(true)
+(CelProgram.compile("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')") orelse panic())
+  .evaluate(noVars);  // CelBool(true)
+
+// Names resolve in a container, given in an environment.
+CelProgram.compile("x + 1", { container: "com.example" }) orelse panic();
+
+// Syntax errors throw: "1 +" gives CelSyntaxError("unexpected end of input", 3).
 ```
 
-`compileCel` gives the program, or the first syntax error with its
-offset; `evaluate` gives a `CelValue`, which is a `CelError` when
-evaluation fails.
+`CelProgram.compile(source, env)` gives the program, or throws a
+`CelvetError`: for now a `CelSyntaxError`, the first syntax error with
+its offset in code points. The environment, a `CelEnv`, is optional:
+its `container` is the namespace names resolve in, and `macros: false`
+leaves `has`, `all`, and the other macros as plain calls. `evaluate`
+gives a `CelValue`, which is a `CelError` when evaluation fails.
+
+Every language calls it the same way: `CelProgram.compile` in C++,
+Java, JavaScript, Lua, and Python, `CelProgram.Compile` in C#, and
+`CelProgram::compile` in Rust, with `None` for the default environment.
 
 ## Tests
 
@@ -84,7 +98,8 @@ Source files in `src/` are literate Markdown: `values.temper.md` has
 the values, equality, and ordering, `numbers.temper.md` checked
 integer arithmetic, `uint`, and number formatting, `ast.temper.md` the
 expression tree, `parser.temper.md` the lexer, parser, and macros,
-`eval.temper.md` evaluation and name resolution, and
+`eval.temper.md` the `CelProgram` entry point, evaluation, and name
+resolution, and
 `functions.temper.md` the standard functions.
 `conformance.temper.md` runs the generated `conformance-*.temper.md`
 tests. `regex/` holds the Temper regex parser's RE2 dialect, copied,

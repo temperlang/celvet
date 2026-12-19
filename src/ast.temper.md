@@ -8,23 +8,23 @@ Operators are calls with CEL's names for them (`_+_`, `_[_]`, `!_`,
 comprehensions as they're parsed.
 
 Each node keeps `offset`, where it starts in the source, in code points
-from the start.
+from the start. The tree is internal: a `CelProgram` keeps it private.
 
-    export sealed interface CelExpr {
+    sealed interface CelExpr {
       public get offset(): Int;
     }
 
-    export class CelLiteral(public offset: Int, public value: CelValue) extends CelExpr {}
+    class CelLiteral(public offset: Int, public value: CelValue) extends CelExpr {}
 
 An identifier, possibly qualified by dots in the source; `name` starts
 with `.` for a name written with a leading dot, which resolves only at
 the root, not in the container or among comprehension variables.
 
-    export class CelIdent(public offset: Int, public name: String) extends CelExpr {}
+    class CelIdent(public offset: Int, public name: String) extends CelExpr {}
 
 `operand.field`, or with `testOnly`, `has(operand.field)`.
 
-    export class CelSelect(
+    class CelSelect(
       public offset: Int,
       public operand: CelExpr,
       public field: String,
@@ -34,16 +34,16 @@ the root, not in the container or among comprehension variables.
 A call of a function, as `f(args)`, or on a receiver, as
 `target.f(args)`.
 
-    export class CelCall(
+    class CelCall(
       public offset: Int,
       public target: CelExpr?,
       public function: String,
       public args: List<CelExpr>,
     ) extends CelExpr {}
 
-    export class CelListExpr(public offset: Int, public elements: List<CelExpr>) extends CelExpr {}
+    class CelListExpr(public offset: Int, public elements: List<CelExpr>) extends CelExpr {}
 
-    export class CelMapExpr(
+    class CelMapExpr(
       public offset: Int,
       public keys: List<CelExpr>,
       public values: List<CelExpr>,
@@ -52,7 +52,7 @@ A call of a function, as `f(args)`, or on a receiver, as
 `Type{field: value, ...}`. Celvet parses message literals but has no
 message types to build yet.
 
-    export class CelStructExpr(
+    class CelStructExpr(
       public offset: Int,
       public typeName: String,
       public fields: List<String>,
@@ -64,7 +64,7 @@ A comprehension, which the macros expand to: for each element of
 `loopCondition` holds, set `accuVar` to `loopStep`, starting from
 `accuInit`; then evaluate `result`.
 
-    export class CelComprehension(
+    class CelComprehension(
       public offset: Int,
       public iterVar: String,
       public iterRange: CelExpr,

@@ -19,25 +19,6 @@ from the start, so it's the same in every language.
       public toString(): String { "${message} at ${offset.toString()}" }
     }
 
-`parseCel` gives the tree, or the syntax error's message and offset.
-
-    export class CelParseResult(
-      public expr: CelExpr?,
-      public error: String,
-      public errorOffset: Int,
-    ) {}
-
-`macros` says whether `has`, `all`, `exists`, `exists_one`, `map`, and
-`filter` expand as macros, or are left as plain calls.
-
-    export let parseCel(source: String, macros: Boolean = true): CelParseResult {
-      do {
-        new CelParseResult(new Parser(source, macros).parseAll(), "", 0)
-      } catch (e) {
-        new CelParseResult(null, e.message, e.offset)
-      }
-    }
-
 ## Tokens
 
     let tokEnd = 0;

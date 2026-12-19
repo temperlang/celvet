@@ -54,9 +54,12 @@ vendored at a pinned commit:
   `CelUint`, `CelDouble`, `CelString`, `CelBytes`, `CelList`, `CelMap`,
   `CelType`, and `CelError`. Errors are values inside the evaluator,
   which is what CEL's absorption rules want.
+- **Entry points** are class statics, with no top-level functions:
+  `CelProgram.compile(source, env)` gives a program or throws, and
+  `program.evaluate(vars)` gives a value (see question 1).
 - **Declared errors:** Celvet's are under one root, `CelvetError`. The
   parser throws a `CelSyntaxError` (message and offset), which
-  `compileCel` turns into its result for now (see question 1).
+  `CelProgram.compile` passes on; the checker's errors will join it.
   Internal helpers that may not have an answer, like reading a number,
   return null.
 - **Integers:** Temper's `Int64` wraps, so every operation checks its
@@ -171,10 +174,22 @@ be an evaluation error, a documented departure from cel-go.
 
 ## Open questions
 
-1. **API shape:** `compileCel(source, container, macros)` and
-   `CelProgram.evaluate(vars)` are placeholders until the checker
-   brings an environment (`CelEnv` with declarations and options).
-   Should `evaluate` keep returning a `CelError` value, or throw once
+1. **API shape:** decided (2026-12-19): class entry points, as
+   Rootling has. `CelProgram.compile(source, env)` is a static that
+   gives the program or throws a `CelvetError`, and `evaluate(vars)`
+   runs it; no top-level functions (`compileCel` and `parseCel` are
+   gone), and host-facing globals may improve anyway with RFC 676.
+   `CelEnv` is a property bag (`container`, `macros`) that the checker
+   will extend with declarations, so its phases stay compile (parse
+   and check, in an environment) and evaluate (with variables). The
+   parsed tree is a private field and its types aren't exported. The
+   constructor is private and takes only public types, the source and
+   environment, since C# makes Temper's private constructors public;
+   once Temper's C# fix lands, it could take the parsed tree. There's
+   no non-throwing `validate`: with the first syntax error only, it
+   would just be `compile` in a `catch`. It earns a place with the
+   checker, if editors want every error at once. Still open: should
+   `evaluate` keep returning a `CelError` value, or throw once
    Temper's custom error kinds land?
 2. **Host helpers:** pure generated API only, or thin per-language
    helpers converting native data (Python dicts, Java maps, serde

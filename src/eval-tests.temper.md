@@ -4,11 +4,17 @@ Hand-written checks beside the [conformance suite](conformance.temper.md),
 for what it doesn't cover or covers only through Celvet's own
 literals.
 
+    let noVars = new Map<String, CelValue>([]);
+
     let run(source: String): String {
-      let compiled = compileCel(source);
-      let program = compiled.program;
-      if (program == null) { return "syntax error at ${compiled.errorOffset.toString()}: ${compiled.error}"; }
-      show(program.evaluate(new Map<String, CelValue>([])))
+      do {
+        show(CelProgram.compile(source).evaluate(noVars))
+      } catch (e) {
+        when (e) {
+          is CelSyntaxError -> "syntax error at ${e.offset.toString()}: ${e.message}";
+          else -> "compile error";
+        }
+      }
     }
 
     let isError(source: String): Boolean { startsWithText(run(source), "error(") }
@@ -148,8 +154,8 @@ A literal pattern compiles with the program, and a pattern from a
 variable when the program runs, each time.
 
     test("matches with variables") {
-      let literal = compileCel("s.matches('^[a-z]+$')").program ?? panic();
-      let dynamic = compileCel("s.matches(p)").program ?? panic();
+      let literal = CelProgram.compile("s.matches('^[a-z]+$')") orelse panic();
+      let dynamic = CelProgram.compile("s.matches(p)") orelse panic();
       let vars = new MapBuilder<String, CelValue>();
       vars.set("s", new CelString("abc"));
       vars.set("p", new CelString("b+"));
@@ -176,28 +182,55 @@ variable when the program runs, each time.
     }
 
     test("variables and containers") {
-      let program = compileCel("x + y.z", "a.b").program ?? panic();
+      let program = CelProgram.compile("x + y.z", { container: "a.b" }) orelse panic();
       let vars = new MapBuilder<String, CelValue>();
       vars.set("a.x", new CelInt(1i64));
       vars.set("x", new CelInt(100i64));
       vars.set("y.z", new CelInt(2i64));
       assert(show(program.evaluate(vars)) == "3");
-      let missing = compileCel("nope").program ?? panic();
+      let missing = CelProgram.compile("nope") orelse panic();
       assert(show(missing.evaluate(vars)) == "error(undeclared reference to 'nope' (in container ''))");
+    }
+
+`CelProgram.compile` throws a `CelSyntaxError`, a `CelvetError`, with
+the message and offset of the first syntax error. A program keeps its
+source text and environment.
+
+    test("compile throws syntax errors") {
+      let offset = do { CelProgram.compile("[1, 2"); -1 } catch (e) {
+        when (e) { is CelSyntaxError -> e.offset; else -> -2 }
+      };
+      assert(offset == 5);
+      let text = do { CelProgram.compile("1 +"); "" } catch (e) {
+        when (e) { is CelSyntaxError -> e.toString(); else -> "" }
+      };
+      assert(text == "unexpected end of input at 3");
+      let program = CelProgram.compile("x", { container: "a" }) orelse panic();
+      assert(program.source == "x");
+      assert(program.env.container == "a" && program.env.macros);
+    }
+
+An environment can turn macros off, leaving `has` and the
+comprehension macros as plain calls, which then have no overload.
+
+    test("environment without macros") {
+      assert(run("[1, 2].exists(x, x > 1)") == "true");
+      let plain = CelProgram.compile("[1, 2].exists(x, x > 1)", { macros: false }) orelse panic();
+      assert(startsWithText(show(plain.evaluate(noVars)), "error("));
     }
 
 The README's example.
 
     test("readme example") {
-      let program = compileCel("user.age >= 18 && 'admin' in user.roles").program ?? panic();
+      let program = CelProgram.compile("user.age >= 18 && 'admin' in user.roles") orelse panic();
       let vars = new MapBuilder<String, CelValue>();
       vars.set("user", celMapOf(
         [new CelString("age"), new CelString("roles")],
         [new CelInt(42i64), new CelList([new CelString("admin")])],
       ));
       assert(show(program.evaluate(vars)) == "true");
-      let overflow = compileCel("9223372036854775807 + 1").program ?? panic();
-      assert(show(overflow.evaluate(new Map<String, CelValue>([]))) == "error(integer overflow)");
-      let release = compileCel("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')").program ?? panic();
-      assert(show(release.evaluate(new Map<String, CelValue>([]))) == "true");
+      let overflow = CelProgram.compile("9223372036854775807 + 1") orelse panic();
+      assert(show(overflow.evaluate(noVars)) == "error(integer overflow)");
+      let release = CelProgram.compile("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')") orelse panic();
+      assert(show(release.evaluate(noVars)) == "true");
     }
