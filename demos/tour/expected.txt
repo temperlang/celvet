@@ -1,0 +1,84 @@
+== Variables of every kind
+> name + ' Lovelace'
+"Ada Lovelace"
+> age * 2 + 1
+73
+> score / 2.0
+2.25
+> admin && manager == null
+true
+> tags[1] + ' and ' + tags[0]
+"engines and math"
+> langs['fr']
+"fluent"
+> size(tags) + size(langs)
+4
+> age == 36.0 && 36u == age
+true
+> [type(age), type(score), type(manager)]
+[int, double, null_type]
+> {'who': name, 'adult': age >= 18, 'next': [age + 1, score + 0.25]}
+{"who": "Ada", "adult": true, "next": [37, 4.75]}
+
+== Errors
+> age +
+syntax error at 5: unexpected end of input
+> 'unclosed
+syntax error at 0: unterminated string
+> 9223372036854775807 + 1
+error: integer overflow
+> langs['de']
+error: no such key
+> age / 0
+error: division by zero
+> langs['de'] == 'gut' || age > 30
+true
+> age / 0 > 1 && !admin
+false
+
+== has() and macros
+> has(langs.fr) && !has(langs.de)
+true
+> tags.all(t, size(t) >= 4)
+true
+> tags.exists(t, t.startsWith('eng'))
+true
+> tags.exists_one(t, t.contains('a'))
+true
+> tags.map(t, size(t))
+[4, 7]
+> [1, 2, 3, 4, 5, 6].filter(n, n % 2 == 0).map(n, n * n)
+[4, 16, 36]
+> langs.all(code, code.size() == 2)
+true
+
+== Strings and RE2 patterns
+> name.startsWith('A') && name.endsWith('a') && name.contains('d')
+true
+> string(score) + '/' + string(age) + '/' + string(int('42') + 1)
+"4.5/36/43"
+> 'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')
+true
+> name.matches('(?i)^ADA$')
+true
+> name.matches('[')
+error: invalid regular expression: at position 1: missing ']'
+
+== Names in a container
+> limit * 2
+20
+
+== An access policy, compiled once
+has(request.user) && (
+  'admin' in request.user.roles
+  || request.method == 'GET' && request.path.startsWith('/docs/')
+  || request.method == 'PUT'
+    && request.path.matches('^/docs/[a-z0-9-]+$')
+    && request.user.name == request.owner
+)
+GET /docs/intro by alice: allow
+DELETE /docs/intro by alice: deny
+DELETE /docs/intro by carol: allow
+PUT /docs/alice-notes by alice: allow
+PUT /docs/plan by alice: deny (no such key: 'owner')
+GET /docs/intro by nobody: deny

@@ -1,9 +1,10 @@
 name: test
 
-# Celvet's Temper tests, CEL's conformance suite among them, on every
-# backend, with Temper's compiler built from source at the pinned
-# TEMPEST_COMMIT, and a check that the conformance data and the tests
-# generated from it are up to date with the vendored suite.
+# Celvet's Temper tests, CEL's conformance suite among them, and the
+# tour in each language (demos/), on every backend, with Temper's
+# compiler built from source at the pinned TEMPEST_COMMIT, and a check
+# that the conformance data and the tests generated from it are up to
+# date with the vendored suite.
 
 on:
   push:
@@ -142,6 +143,13 @@ jobs:
 
       - name: Test
         run: temper test -b ${{ matrix.backend }}
+
+      # The tour in demos/ must print the same text in every language.
+      # Each language's own tools build it against the output `temper
+      # test` left in temper.out/.
+      - if: matrix.backend != 'interp'
+        name: Tour
+        run: python3 demos/run.py ${{ matrix.backend }}
 
   # The JSON in tests/conformance and the src/conformance-*.temper.md
   # tests are generated from vendor/cel-conformance; regenerating them

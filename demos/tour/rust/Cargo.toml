@@ -1,0 +1,10 @@
+[package]
+name = "tour"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# Built by `temper build` at the repo's top.
+celvet = { path = "../../../temper.out/rust/celvet" }
+temper-core = { path = "../../../temper.out/rust/temper-core" }

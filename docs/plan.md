@@ -141,8 +141,12 @@ durations, and 70 checker-only.
    comprehensions, regex; see [below](#the-regex-extension)), then
    Kubernetes' libraries and structural schemas, for checking CRD rules
    offline.
-5. **Site:** a playground running one expression in all seven
-   languages, with the conformance table.
+5. **Showcase:** a tour in seven languages, and a site with a
+   playground running one expression in all seven languages, with the
+   conformance table.
+   *Tour done* (2026-12-21): variables of every kind, errors at
+   compile and evaluation, macros, RE2 patterns, and an access policy,
+   with identical output in all seven ([demos](../demos/README.md)).
 
 ## The regex extension
 

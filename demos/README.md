@@ -1,0 +1,60 @@
+# Demos
+
+## Tour
+
+`tour/` has the same small program in each supported language. It
+compiles CEL expressions with `CelProgram.compile` and evaluates them
+against variables of every kind (strings, ints, doubles, bools, null,
+lists, and maps), printing each result as CEL text, or the error:
+
+- a syntax error from `compile`, with its offset in code points;
+- an evaluation error from `evaluate` (overflow, a missing key,
+  division by zero, a bad RE2 pattern), while `||` and `&&` absorb
+  errors inside the expression;
+- `has()`, the macros (`all`, `exists`, `exists_one`, `map`, and
+  `filter`), string functions, conversions, and `matches` with RE2
+  patterns;
+- names resolved in a container, given in a `CelEnv`;
+- an access policy, compiled once and checked against several
+  requests, failing closed when the rule can't decide.
+
+Each builds its variables the way its language holds data: Python,
+JavaScript, and Lua convert plain data (JavaScript's ints are bigints),
+and C++, C#, Java, and Rust convert typed requests. `run.py` runs each
+one and compares what it prints with `tour/expected.txt`, so the tours
+double as a cross-language test.
+
+First build the libraries from the repo's top, with
+[Temper](https://temperlang.dev/):
+
+    temper build -b cpp -b csharp -b java -b js -b lua -b py -b rust
+
+Each tour uses the generated library in `temper.out/` by relative path.
+Build and run one from its directory:
+
+| Language | In `tour/…` | Commands |
+|---|---|---|
+| C++ | `cpp` | `cmake -B build && cmake --build build --target tour && ./build/tour` |
+| C# | `csharp` | `dotnet run` |
+| Java | `java` | `./gradlew installDist && build/install/tour/bin/tour` |
+| JavaScript | `js` | `npm ci && node --preserve-symlinks tour.js` |
+| Lua | `lua` | `lua -l paths tour.lua` |
+| Python | `py` | `uv run tour.py` |
+| Rust | `rust` | `cargo run` |
+
+Or run them all and compare each with `expected.txt`:
+
+    uv run demos/run.py [LANGUAGE ...]
+
+CI does the same for each backend, after its tests.
+
+C++ builds Celvet, and the std it uses, with the CMake project Temper
+generates; std's net needs libcurl's headers. Java's Gradle build
+compiles the generated sources along with the tour, so the generated
+Maven projects needn't be installed first; the tour needs Java 21 or
+later, for its switch on value types. JavaScript's
+`--preserve-symlinks` lets the generated packages, which `npm ci` links
+into the tour's `node_modules`, find each other there. Lua's tour needs
+Lua 5.3 or later, whose integers are CEL's ints. Python's tour names
+Temper's runtime and std as dependencies too, so they come from
+`temper.out/`, not from older releases on PyPI.

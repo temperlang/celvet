@@ -69,6 +69,9 @@ Every language calls it the same way: `CelProgram.compile` in C++,
 Java, JavaScript, Lua, and Python, `CelProgram.Compile` in C#, and
 `CelProgram::compile` in Rust, with `None` for the default environment.
 
+A [tour](demos/README.md) uses Celvet from each language, from
+variables of every kind to an access policy, with identical output.
+
 ## Tests
 
 The tests are CEL's own conformance suite (cel-expr/cel-conformance),
@@ -97,6 +100,11 @@ Or on every backend:
 
     temper test -b cpp -b csharp -b java -b js -b lua -b py -b rust
 
+Run the tours, after `temper build` for their languages, and compare
+their output (see [demos](demos/README.md)):
+
+    uv run demos/run.py [LANGUAGE ...]
+
 After changing the conversion scripts or `tests/conformance/skips.toml`,
 regenerate the JSON and the tests:
 
@@ -119,8 +127,8 @@ the copy against its source with:
 CEL's [language definition](vendor/cel-spec/doc/langdef.md) is vendored
 beside the suite, at a pinned commit, as the reference the code cites.
 
-CI ([test.yml](.github/workflows/test.yml)) runs the tests on every
-backend, with Temper's compiler built from a pinned commit.
+CI ([test.yml](.github/workflows/test.yml)) runs the tests and the
+tours on every backend, with Temper's compiler built from a pinned commit.
 
 ## License
 
