@@ -94,7 +94,7 @@ static std::string show(Value const & value) {
 static void run(std::string const & source, Vars const & vars, std::shared_ptr<celvet::CelEnv> const & env = nullptr) {
   std::cout << "> " << source << "\n";
   auto program = celvet::CelProgram::compile(source, env);
-  if (!program) {
+  if (!program.has_value()) {
     // For now every compile error is a syntax error.
     if (auto error = std::dynamic_pointer_cast<celvet::CelSyntaxError>(program.error())) {
       std::cout << "syntax error at " << error->offset << ": " << error->message.str() << "\n";
@@ -104,7 +104,7 @@ static void run(std::string const & source, Vars const & vars, std::shared_ptr<c
     return;
   }
   auto value = program.value()->evaluate(vars);
-  if (value) {
+  if (value.has_value()) {
     std::cout << show(value.value()) << "\n";
   } else {
     std::cout << "error: " << value.error()->message.str() << "\n";
@@ -210,7 +210,7 @@ int main() {
     std::string label = request.method + " " + request.path + " by " + (request.user ? request.user->name : "nobody");
     // Fail closed: a rule that can't decide denies.
     auto allowed = policy->evaluate(variables({{"request", request.toCel()}}));
-    if (allowed) {
+    if (allowed.has_value()) {
       auto b = std::dynamic_pointer_cast<celvet::CelBool>(allowed.value());
       std::cout << label << ": " << (b && b->value ? "allow" : "deny") << "\n";
     } else {
