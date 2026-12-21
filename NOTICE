@@ -4,11 +4,11 @@ This library includes material from the following sources.
 Temper Regex Parser
 ==============================================================================
 
-This software includes source code copied from the Temper Regex Parser
-(https://github.com/temperlang/temper-regex-parser), at commit
-390698e7744e2a180f5229ddb2642aaeb0fc6f57: its RE2 dialect, in
-src/regex/re2/ and src/regex/shared/ (see src/regex/README.md). It is
-licensed under Apache-2.0 OR MIT, as Temper and Celvet are.
+Celvet depends on the Temper Regex Parser
+(https://github.com/temperlang/temper-regex-parser), a separate
+library, for its RE2 dialect. Its source is a git submodule in
+deps/temper-regex-parser, not part of Celvet, and is licensed under
+Apache-2.0 OR MIT, as Temper and Celvet are.
 
 ==============================================================================
 cel-conformance

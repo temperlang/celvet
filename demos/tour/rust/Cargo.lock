@@ -16,6 +16,7 @@ name = "celvet"
 version = "0.1.0"
 dependencies = [
  "temper-core",
+ "temper-regex-parser",
  "temper-std",
 ]
 
@@ -81,6 +82,14 @@ name = "temper-core"
 version = "0.7.0-alpha.0.0"
 dependencies = [
  "indexmap",
+]
+
+[[package]]
+name = "temper-regex-parser"
+version = "0.4.0"
+dependencies = [
+ "temper-core",
+ "temper-std",
 ]
 
 [[package]]

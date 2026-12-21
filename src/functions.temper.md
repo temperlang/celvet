@@ -87,7 +87,7 @@ error, what `std/regex` can't yet express the same way everywhere:
 captures.
 
     let { Regex } = import("std/regex");
-    let { parseRe2 } = import("./regex/re2");
+    let { parseRe2 } = import("../deps/temper-regex-parser/re2");
 
 A compiled pattern, or, with a null `regex`, why it isn't one. As its
 groups don't capture, `new Regex` takes any node the dialect gives.

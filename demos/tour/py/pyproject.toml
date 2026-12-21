@@ -4,7 +4,7 @@ version = "0.0.0"
 requires-python = ">=3.11"
 # Temper's runtime and std too, so their sources below apply, not PyPI's
 # older releases.
-dependencies = ["celvet", "temper-core", "temper-std"]
+dependencies = ["celvet", "temper-core", "temper-regex-parser", "temper-std"]
 
 [tool.uv]
 package = false
@@ -13,4 +13,5 @@ package = false
 [tool.uv.sources]
 celvet = { path = "../../../temper.out/py/celvet", editable = true }
 temper-core = { path = "../../../temper.out/py/temper-core", editable = true }
+temper-regex-parser = { path = "../../../temper.out/py/temper-regex-parser", editable = true }
 temper-std = { path = "../../../temper.out/py/std", editable = true }

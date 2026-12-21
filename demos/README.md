@@ -29,7 +29,9 @@ First build the libraries from the repo's top, with
 
     temper build -b cpp -b csharp -b java -b js -b lua -b py -b rust
 
-Each tour uses the generated library in `temper.out/` by relative path.
+Each tour uses the generated libraries in `temper.out/` by relative
+path: Celvet and the regex parser it depends on, beside Temper's
+runtime and std.
 Build and run one from its directory:
 
 | Language | In `tour/…` | Commands |
@@ -55,6 +57,6 @@ Maven projects needn't be installed first; the tour needs Java 21 or
 later, for its switch on value types. JavaScript's
 `--preserve-symlinks` lets the generated packages, which `npm ci` links
 into the tour's `node_modules`, find each other there. Lua's tour needs
-Lua 5.3 or later, whose integers are CEL's ints. Python's tour names
-Temper's runtime and std as dependencies too, so they come from
-`temper.out/`, not from older releases on PyPI.
+Lua 5.3 or later, whose integers are CEL's ints. Python's and JavaScript's
+tours name Temper's runtime, std, and the regex parser as dependencies
+too, so they come from `temper.out/`, not from releases elsewhere.

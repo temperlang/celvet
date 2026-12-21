@@ -1,0 +1,4 @@
+[submodule "deps/temper-regex-parser"]
+	path = deps/temper-regex-parser
+	url = https://github.com/temperlang/temper-regex-parser
+	branch = dialects

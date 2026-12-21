@@ -87,9 +87,10 @@ vendored at a pinned commit:
   for the root only, and the longest qualified variable name in a
   selection chain (`a.b.c`).
 - **Regex:** no regex engine of Celvet's own. The Temper regex
-  parser's RE2 dialect, copied into `src/regex/` (see its README),
-  parses a pattern into a `std/regex` node that matches anywhere in a
-  text, which `std/regex` matches, so a pattern means the same in every
+  parser's RE2 dialect, a library Celvet depends on (a git submodule
+  in `deps/`, so Celvet is published only once the parser is), parses
+  a pattern into a `std/regex` node that matches anywhere in a text,
+  which `std/regex` matches, so a pattern means the same in every
   language. A literal pattern compiles once, with the program; any
   other each time it's used. A pattern that isn't valid RE2 is an
   evaluation error, as CEL says, so `&&` and `||` absorb it. The

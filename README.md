@@ -91,14 +91,21 @@ arithmetic, syntax errors, and conversions.
 
 Written with Claude Code and Opus 5.5.
 
+Clone with the regex parser, a submodule (`git submodule update
+--init` adds it to a clone made without):
+
+    git clone --recurse-submodules https://github.com/temperlang/celvet
+
 Run tests with [Temper](https://temperlang.dev/), on the interpreter
 while working:
 
-    temper test -b interp
+    temper test -b interp --library celvet
 
 Or on every backend:
 
-    temper test -b cpp -b csharp -b java -b js -b lua -b py -b rust
+    temper test -b cpp -b csharp -b java -b js -b lua -b py -b rust --library celvet
+
+`--library celvet` leaves out the regex parser's own tests.
 
 Run the tours, after `temper build` for their languages, and compare
 their output (see [demos](demos/README.md)):
@@ -118,11 +125,20 @@ expression tree, `parser.temper.md` the lexer, parser, and macros,
 resolution, and
 `functions.temper.md` the standard functions.
 `conformance.temper.md` runs the generated `conformance-*.temper.md`
-tests. `regex/` holds the Temper regex parser's RE2 dialect, copied,
-which `matches` uses; see [its README](src/regex/README.md), and check
-the copy against its source with:
+tests.
 
-    uv run scripts/check_regex_copy.py
+`matches` parses its patterns with the RE2 dialect of the
+[Temper regex parser](https://github.com/temperlang/temper-regex-parser),
+a git submodule in `deps/temper-regex-parser`, pinned to a commit of
+its `dialects` branch. It's a library of its own in the same build, so
+`temper build` generates it beside Celvet, and every generated Celvet
+package depends on its `temper-regex-parser` package. Celvet won't be
+published until the parser is, at a release with the RE2 dialect. To
+move the pin, fix or change the parser upstream first, then check out
+the new commit and commit `deps/temper-regex-parser`:
+
+    git -C deps/temper-regex-parser fetch
+    git -C deps/temper-regex-parser checkout <commit>
 
 CEL's [language definition](vendor/cel-spec/doc/langdef.md) is vendored
 beside the suite, at a pinned commit, as the reference the code cites.

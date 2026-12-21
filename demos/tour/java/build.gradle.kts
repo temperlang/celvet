@@ -12,7 +12,7 @@ val temperOut = file("../../../temper.out/java")
 sourceSets {
     main {
         java {
-            for (library in listOf("temper-core", "std", "celvet")) {
+            for (library in listOf("temper-core", "std", "temper-regex-parser", "celvet")) {
                 srcDir(temperOut.resolve("$library/src/main/java"))
             }
         }
