@@ -6,9 +6,16 @@ literals.
 
     let noVars = new Map<String, CelValue>([]);
 
+The value of `program` with `vars`, shown, or `error(message)` when
+evaluation throws.
+
+    let outcome(program: CelProgram, vars: Mapped<String, CelValue>): String {
+      do { show(program.evaluate(vars)) } catch (e) { "error(${e.message})" }
+    }
+
     let run(source: String): String {
       do {
-        show(CelProgram.compile(source).evaluate(noVars))
+        outcome(CelProgram.compile(source), noVars)
       } catch (e) {
         when (e) {
           is CelSyntaxError -> "syntax error at ${e.offset.toString()}: ${e.message}";
@@ -159,12 +166,12 @@ variable when the program runs, each time.
       let vars = new MapBuilder<String, CelValue>();
       vars.set("s", new CelString("abc"));
       vars.set("p", new CelString("b+"));
-      assert(show(literal.evaluate(vars)) == "true");
-      assert(show(dynamic.evaluate(vars)) == "true");
+      assert(outcome(literal, vars) == "true");
+      assert(outcome(dynamic, vars) == "true");
       vars.set("s", new CelString("ABC"));
       vars.set("p", new CelString("["));
-      assert(show(literal.evaluate(vars)) == "false");
-      assert(startsWithText(show(dynamic.evaluate(vars)), "error(invalid regular expression"));
+      assert(outcome(literal, vars) == "false");
+      assert(startsWithText(outcome(dynamic, vars), "error(invalid regular expression"));
     }
 
     test("conversions") {
@@ -187,9 +194,9 @@ variable when the program runs, each time.
       vars.set("a.x", new CelInt(1i64));
       vars.set("x", new CelInt(100i64));
       vars.set("y.z", new CelInt(2i64));
-      assert(show(program.evaluate(vars)) == "3");
+      assert(outcome(program, vars) == "3");
       let missing = CelProgram.compile("nope") orelse panic();
-      assert(show(missing.evaluate(vars)) == "error(undeclared reference to 'nope' (in container ''))");
+      assert(outcome(missing, vars) == "error(undeclared reference to 'nope' (in container ''))");
     }
 
 `CelProgram.compile` throws a `CelSyntaxError`, a `CelvetError`, with
@@ -210,13 +217,36 @@ source text and environment.
       assert(program.env.container == "a" && program.env.macros);
     }
 
+`evaluate` gives a value, or throws a `CelEvaluationError`, also a
+`CelvetError`, with the message of the error the expression ended in.
+Inside the expression, errors stay values, so `&&`, `||`, and `has`
+still absorb or test them as CEL says, and only one left at the end
+throws.
+
+    test("evaluate throws evaluation errors") {
+      let division = CelProgram.compile("1 / 0") orelse panic();
+      let message = do { division.evaluate(noVars); "" } catch (e) { e.message };
+      assert(message == "division by zero");
+      let root = do { division.evaluate(noVars); false } catch (e) {
+        let error: CelvetError = e;
+        error is CelEvaluationError
+      };
+      assert(root);
+      let absorbed = CelProgram.compile("1 / 0 == 1 || true") orelse panic();
+      assert(outcome(absorbed, noVars) == "true");
+      let tested = CelProgram.compile("has({'a': 1}.b) || 1 / 0 == 1") orelse panic();
+      assert(outcome(tested, noVars) == "error(division by zero)");
+      let missing = CelProgram.compile("x") orelse panic();
+      assert(outcome(missing, noVars) == "error(undeclared reference to 'x' (in container ''))");
+    }
+
 An environment can turn macros off, leaving `has` and the
 comprehension macros as plain calls, which then have no overload.
 
     test("environment without macros") {
       assert(run("[1, 2].exists(x, x > 1)") == "true");
       let plain = CelProgram.compile("[1, 2].exists(x, x > 1)", { macros: false }) orelse panic();
-      assert(startsWithText(show(plain.evaluate(noVars)), "error("));
+      assert(startsWithText(outcome(plain, noVars), "error("));
     }
 
 The README's example.
@@ -228,9 +258,12 @@ The README's example.
         [new CelString("age"), new CelString("roles")],
         [new CelInt(42i64), new CelList([new CelString("admin")])],
       ));
-      assert(show(program.evaluate(vars)) == "true");
+      assert(outcome(program, vars) == "true");
       let overflow = CelProgram.compile("9223372036854775807 + 1") orelse panic();
-      assert(show(overflow.evaluate(noVars)) == "error(integer overflow)");
+      let thrown = do { overflow.evaluate(noVars); "" } catch (e) { e.message };
+      assert(thrown == "integer overflow");
+      let absorbed = CelProgram.compile("1 / 0 == 1 || true") orelse panic();
+      assert(outcome(absorbed, noVars) == "true");
       let release = CelProgram.compile("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')") orelse panic();
-      assert(show(release.evaluate(noVars)) == "true");
+      assert(outcome(release, noVars) == "true");
     }

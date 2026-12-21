@@ -87,15 +87,16 @@ error, what `std/regex` can't yet express the same way everywhere:
 captures.
 
     let { Regex } = import("std/regex");
-    let { compileRe2 } = import("./regex/re2");
+    let { parseRe2 } = import("./regex/re2");
 
-A compiled pattern, or, with a null `regex`, why it isn't one.
+A compiled pattern, or, with a null `regex`, why it isn't one. As its
+groups don't capture, `new Regex` takes any node the dialect gives.
 
     class Pattern(public regex: Regex?, public error: String) {}
 
     let compilePattern(source: String): Pattern {
       do {
-        new Pattern(compileRe2(source), "")
+        new Pattern(new Regex(parseRe2(source)), "")
       } catch (e) {
         new Pattern(null, "invalid regular expression: ${e.message}")
       }

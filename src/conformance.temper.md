@@ -51,9 +51,13 @@ string when all pass.
       } catch (e) {
         return if (c.expectError) { "" } else { "${describe(e)} in ${c.expr}" };
       };
-      let result = program.evaluate(vars);
+      let result = do {
+        program.evaluate(vars)
+      } catch (e) {
+        return if (c.expectError) { "" } else { "${c.expr} gave error(${e.message})" };
+      };
       if (c.expectError) {
-        return if (result is CelError) { "" } else { "${c.expr} gave ${show(result)}, not an error" };
+        return "${c.expr} gave ${show(result)}, not an error";
       }
       let expected = literal(c.expected);
       if (expected is CelError) { return "bad expected value ${c.expected}"; }
@@ -68,12 +72,12 @@ string when all pass.
       }
     }
 
-A compile error as text, for reports.
+An error as text, for reports.
 
     let describe(e: CelvetError): String {
       when (e) {
         is CelSyntaxError -> "syntax error: ${e.toString()}";
-        else -> "compile error";
+        is CelEvaluationError -> e.message;
       }
     }
 

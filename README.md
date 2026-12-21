@@ -36,9 +36,14 @@ program.evaluate(vars);   // CelBool(true)
 
 let noVars = new Map<String, CelValue>([]);
 
-// Errors are values: overflow never wraps.
+// Overflow never wraps: evaluate throws
+// CelEvaluationError("integer overflow").
 (CelProgram.compile("9223372036854775807 + 1") orelse panic())
-  .evaluate(noVars);  // CelError("integer overflow")
+  .evaluate(noVars);
+
+// Inside an expression, errors are values, which || and && absorb.
+(CelProgram.compile("1 / 0 == 1 || true") orelse panic())
+  .evaluate(noVars);  // CelBool(true)
 
 // RE2 patterns, searched for anywhere in the string.
 (CelProgram.compile("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')") orelse panic())
@@ -55,7 +60,10 @@ CelProgram.compile("x + 1", { container: "com.example" }) orelse panic();
 its offset in code points. The environment, a `CelEnv`, is optional:
 its `container` is the namespace names resolve in, and `macros: false`
 leaves `has`, `all`, and the other macros as plain calls. `evaluate`
-gives a `CelValue`, which is a `CelError` when evaluation fails.
+gives a `CelValue`, or throws a `CelEvaluationError`, also a
+`CelvetError`, with the message of the error the expression ended in,
+as cel-go and cel-java do. Within the expression, errors stay values,
+as CEL says, so `&&` and `||` absorb them.
 
 Every language calls it the same way: `CelProgram.compile` in C++,
 Java, JavaScript, Lua, and Python, `CelProgram.Compile` in C#, and

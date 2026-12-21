@@ -6,9 +6,11 @@ lexer makes tokens, and a recursive-descent parser builds the tree, one
 function per precedence level. The first syntax error stops it, with
 its offset.
 
-Celvet's errors share one root, `CelvetError`. A `CelSyntaxError` says
-why source text isn't CEL, and where: its offset counts code points
-from the start, so it's the same in every language.
+Celvet's errors share one root, `CelvetError`: a `CelSyntaxError`
+here, and a [`CelEvaluationError`](eval.temper.md) when a program runs.
+A `CelSyntaxError` says why source text isn't CEL, and where: its
+offset counts code points from the start, so it's the same in every
+language.
 
     export sealed interface CelvetError extends Error {}
 

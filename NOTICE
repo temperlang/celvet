@@ -6,7 +6,7 @@ Temper Regex Parser
 
 This software includes source code copied from the Temper Regex Parser
 (https://github.com/temperlang/temper-regex-parser), at commit
-0bbd6a558f9512c190febdcbfd8805f3f8dc82e1: its RE2 dialect, in
+390698e7744e2a180f5229ddb2642aaeb0fc6f57: its RE2 dialect, in
 src/regex/re2/ and src/regex/shared/ (see src/regex/README.md). It is
 licensed under Apache-2.0 OR MIT, as Temper and Celvet are.
 

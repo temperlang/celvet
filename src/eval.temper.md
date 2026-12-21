@@ -20,9 +20,18 @@ to it.
 
     let defaultEnv = new CelEnv();
 
-Evaluation walks the tree, and the result is a `CelValue`, which is a
-`CelError` when evaluation fails: an overflow, a missing key, a
-function with no overload for its arguments.
+Evaluation walks the tree. Inside it, errors are values, `CelError`s,
+as CEL wants: an overflow, a missing key, or a function with no
+overload for its arguments gives one, which `&&` and `||` may absorb
+and everything else passes on. `evaluate` gives the result, or, when
+it's an error, throws a `CelEvaluationError` with its message, as
+cel-go and cel-java do, so hosts never mistake an error for a value.
+
+    export class CelEvaluationError(
+      public message: String,
+    ) extends CelvetError {
+      public toString(): String { message }
+    }
 
 The parsed tree is a private field, so the tree's types stay out of the
 public API, and a program compiles its literal `matches` patterns once,
@@ -54,9 +63,11 @@ keeps them private, it could take the parsed tree.
         try new CelProgram(source, env)
       }
 
-      /** The value of the expression with `vars`, or a `CelError`. */
-      public evaluate(vars: Mapped<String, CelValue>): CelValue {
-        new Evaluator(vars, env.container, patterns).eval(expr, null)
+      /** The value of the expression with `vars`, or throws why it has none. */
+      public evaluate(vars: Mapped<String, CelValue>): CelValue throws CelEvaluationError {
+        let value = new Evaluator(vars, env.container, patterns).eval(expr, null);
+        if (value is CelError) { throw new CelEvaluationError(value.message); }
+        value
       }
     }
 

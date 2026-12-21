@@ -53,13 +53,18 @@ vendored at a pinned commit:
 - **Values** are a sealed `CelValue`: `CelNull`, `CelBool`, `CelInt`,
   `CelUint`, `CelDouble`, `CelString`, `CelBytes`, `CelList`, `CelMap`,
   `CelType`, and `CelError`. Errors are values inside the evaluator,
-  which is what CEL's absorption rules want.
+  which is what CEL's absorption rules want; one left at the end is
+  thrown (see declared errors).
 - **Entry points** are class statics, with no top-level functions:
   `CelProgram.compile(source, env)` gives a program or throws, and
-  `program.evaluate(vars)` gives a value (see question 1).
+  `program.evaluate(vars)` gives a value or throws (see question 1).
 - **Declared errors:** Celvet's are under one root, `CelvetError`. The
   parser throws a `CelSyntaxError` (message and offset), which
   `CelProgram.compile` passes on; the checker's errors will join it.
+  `evaluate` throws a `CelEvaluationError` (message) when the result
+  is an error, as cel-go and cel-java do. It has no offset or kind yet:
+  messages are Celvet's own, and an offset would mean each error value
+  carrying where it arose.
   Internal helpers that may not have an answer, like reading a number,
   return null.
 - **Integers:** Temper's `Int64` wraps, so every operation checks its
@@ -188,9 +193,9 @@ be an evaluation error, a documented departure from cel-go.
    once Temper's C# fix lands, it could take the parsed tree. There's
    no non-throwing `validate`: with the first syntax error only, it
    would just be `compile` in a `catch`. It earns a place with the
-   checker, if editors want every error at once. Still open: should
-   `evaluate` keep returning a `CelError` value, or throw once
-   Temper's custom error kinds land?
+   checker, if editors want every error at once. `evaluate` throws a
+   `CelEvaluationError` rather than returning a `CelError` (decided
+   2026-12-21, matching cel-go and cel-java).
 2. **Host helpers:** pure generated API only, or thin per-language
    helpers converting native data (Python dicts, Java maps, serde
    values) to `CelValue`?
