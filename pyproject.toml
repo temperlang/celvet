@@ -1,0 +1,31 @@
+# Celvet's scripts in Python, run with `uv run`. Scripts that need nothing
+# else declare that inline; the benchmarks' group (see bench/README.md)
+# needs the generated Python libraries, so build them first:
+# `temper build -b py`.
+[project]
+name = "celvet-scripts"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+bench = [
+    # cel-python, imported as `celpy`. Not PyPI's `celpy`, another
+    # project.
+    "cel-python==0.5.0",
+    "celvet",
+    "temper-core",
+    "temper-regex-parser",
+    "temper-std",
+]
+
+[tool.uv]
+package = false
+
+# The libraries `temper build` generates at the repo's top, with Temper's
+# runtime, so its sources apply, not PyPI's older releases.
+[tool.uv.sources]
+celvet = { path = "temper.out/py/celvet", editable = true }
+temper-core = { path = "temper.out/py/temper-core", editable = true }
+temper-regex-parser = { path = "temper.out/py/temper-regex-parser", editable = true }
+temper-std = { path = "temper.out/py/std", editable = true }

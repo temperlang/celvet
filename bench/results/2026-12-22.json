@@ -1,0 +1,783 @@
+{
+ "date": "2026-12-22",
+ "languages": {
+  "java": {
+   "runtime": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+   "packages": {
+    "cel-java": "0.16.0",
+    "cel-java-checked": "0.16.0",
+    "cel-js": "0.8.2",
+    "cel-python": "0.5.0"
+   },
+   "checks": {
+    "celvet": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    },
+    "cel-java": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    },
+    "cel-java-checked": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    }
+   },
+   "rounds": [
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 4185, "check": "compiled", "seconds": [1.472e-05, 1.167e-05, 1.008e-05, 1.269e-05, 1.143e-05, 9.833e-06, 1.221e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "policy", "inner": 366, "check": "compiled", "seconds": [0.0001761, 0.000181, 0.0002097, 0.0001637, 0.0002133, 0.000167, 0.0002037]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "policy", "inner": 209, "check": "compiled", "seconds": [0.0002419, 0.0003487, 0.0003874, 0.0002296, 0.0003263, 0.0003017, 0.0002865]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 33818, "check": "true", "seconds": [1.654e-06, 1.697e-06, 1.804e-06, 1.776e-06, 1.656e-06, 1.603e-06, 1.563e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "policy", "inner": 29914, "check": "true", "seconds": [2.287e-06, 2.845e-06, 3.005e-06, 3.052e-06, 2.622e-06, 3.048e-06, 2.646e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "policy", "inner": 58857, "check": "true", "seconds": [1.462e-06, 1.496e-06, 1.475e-06, 1.555e-06, 1.598e-06, 1.662e-06, 2.135e-06]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 14146, "check": "compiled", "seconds": [7.342e-06, 6.178e-06, 7.536e-06, 7.146e-06, 6.814e-06, 7.547e-06, 6.151e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "rbac", "inner": 1000, "check": "compiled", "seconds": [0.0001014, 0.000108, 7.061e-05, 9.942e-05, 8.201e-05, 0.0001125, 9.387e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "rbac", "inner": 452, "check": "compiled", "seconds": [0.0001285, 0.000125, 0.0001549, 0.0001374, 0.0001442, 0.0001449, 9.834e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 42190, "check": "true", "seconds": [2.11e-06, 2.751e-06, 2.551e-06, 2.128e-06, 2.335e-06, 2.077e-06, 3.069e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "rbac", "inner": 49593, "check": "true", "seconds": [1.732e-06, 2.061e-06, 1.659e-06, 2.168e-06, 2.103e-06, 2.527e-06, 1.686e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "rbac", "inner": 91450, "check": "true", "seconds": [8.715e-07, 9.088e-07, 9.081e-07, 8.865e-07, 9.176e-07, 9.229e-07, 8.942e-07]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 8132, "check": "compiled", "seconds": [9.329e-06, 1.082e-05, 8.658e-06, 1.012e-05, 8.554e-06, 1.056e-05, 8.804e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "k8s", "inner": 1166, "check": "compiled", "seconds": [6.7e-05, 8.287e-05, 5.677e-05, 8.345e-05, 6.799e-05, 8.618e-05, 6.337e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "k8s", "inner": 664, "check": "compiled", "seconds": [0.000139, 0.0001258, 0.0001217, 0.0001211, 0.0001195, 0.0001188, 0.0001228]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 8708, "check": "true", "seconds": [1.105e-05, 1.06e-05, 1.005e-05, 1.205e-05, 1.136e-05, 1.153e-05, 1.007e-05]},
+     {"library": "cel-java", "task": "eval", "workload": "k8s", "inner": 7431, "check": "true", "seconds": [1.212e-05, 1.232e-05, 1.188e-05, 1.305e-05, 1.285e-05, 1.282e-05, 1.234e-05]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "k8s", "inner": 8502, "check": "true", "seconds": [1.226e-05, 1.13e-05, 1.213e-05, 1.121e-05, 1.161e-05, 1.097e-05, 1.176e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 30680, "check": "compiled", "seconds": [2.935e-06, 3.432e-06, 2.815e-06, 3.353e-06, 2.63e-06, 3.155e-06, 2.785e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "arith", "inner": 4792, "check": "compiled", "seconds": [1.835e-05, 1.932e-05, 1.71e-05, 2.177e-05, 1.854e-05, 2.065e-05, 1.68e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "arith", "inner": 1919, "check": "compiled", "seconds": [4.793e-05, 4.978e-05, 5.256e-05, 5.292e-05, 4.948e-05, 6.109e-05, 5.212e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 137231, "check": "60171", "seconds": [6.664e-07, 7.178e-07, 7.188e-07, 7.74e-07, 6.782e-07, 7.563e-07, 6.59e-07]},
+     {"library": "cel-java", "task": "eval", "workload": "arith", "inner": 161199, "check": "60171", "seconds": [5.283e-07, 6.401e-07, 5.377e-07, 6.16e-07, 6.012e-07, 6.798e-07, 6.72e-07]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "arith", "inner": 189177, "check": "60171", "seconds": [4.992e-07, 5.639e-07, 4.867e-07, 5.183e-07, 4.825e-07, 5.603e-07, 5.541e-07]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 6707, "check": "compiled", "seconds": [1.177e-05, 1.458e-05, 1.211e-05, 1.428e-05, 1.197e-05, 1.351e-05, 1.041e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "items", "inner": 1112, "check": "compiled", "seconds": [6.419e-05, 6.472e-05, 6.35e-05, 6.41e-05, 6.141e-05, 6.361e-05, 6.432e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "items", "inner": 400, "check": "compiled", "seconds": [0.0002347, 0.0002688, 0.0002352, 0.0002496, 0.0002255, 0.0002664, 0.0002308]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 1190, "check": "11040", "seconds": [7.449e-05, 9.445e-05, 7.453e-05, 9.14e-05, 7.794e-05, 8.886e-05, 7.775e-05]},
+     {"library": "cel-java", "task": "eval", "workload": "items", "inner": 1431, "check": "11040", "seconds": [6.591e-05, 7.414e-05, 6.404e-05, 7.104e-05, 6.264e-05, 6.996e-05, 6.309e-05]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "items", "inner": 1542, "check": "11040", "seconds": [6.172e-05, 6.415e-05, 5.862e-05, 6.859e-05, 5.855e-05, 6.47e-05, 5.862e-05]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 12786, "check": "compiled", "seconds": [7.283e-06, 7.423e-06, 8.679e-06, 7.15e-06, 8.203e-06, 8.021e-06, 7.59e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "strings", "inner": 2868, "check": "compiled", "seconds": [3.081e-05, 3.164e-05, 3.088e-05, 3.531e-05, 3.041e-05, 3.617e-05, 3.21e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "strings", "inner": 1392, "check": "compiled", "seconds": [7.956e-05, 8.468e-05, 7.491e-05, 7.36e-05, 7.416e-05, 7.141e-05, 8.343e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 101208, "check": "\"Ada Lovelace\"", "seconds": [9.43e-07, 1.072e-06, 1.145e-06, 1.478e-06, 1.205e-06, 1.139e-06, 1.049e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "strings", "inner": 41788, "check": "\"Ada Lovelace\"", "seconds": [2.195e-06, 2.281e-06, 2.058e-06, 2.272e-06, 2.204e-06, 2.637e-06, 2.223e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "strings", "inner": 52233, "check": "\"Ada Lovelace\"", "seconds": [1.657e-06, 1.973e-06, 1.688e-06, 1.784e-06, 1.873e-06, 1.716e-06, 1.669e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 1792, "check": "compiled", "seconds": [5.629e-05, 5.447e-05, 5.702e-05, 5.462e-05, 5.722e-05, 6.706e-05, 0.0001259]},
+     {"library": "cel-java", "task": "compile", "workload": "allowlist", "inner": 155, "check": "compiled", "seconds": [0.0005032, 0.0006871, 0.0004999, 0.0006459, 0.0005236, 0.0006031, 0.0004639]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "allowlist", "inner": 181, "check": "compiled", "seconds": [0.0007594, 0.002318, 0.001018, 0.0008594, 0.0008737, 0.0008567, 0.0007838]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 5797, "check": "true", "seconds": [1.242e-05, 1.357e-05, 1.006e-05, 9.803e-06, 8.797e-06, 9.291e-06, 8.741e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "allowlist", "inner": 101669, "check": "true", "seconds": [9.052e-07, 1.171e-06, 8.876e-07, 1.034e-06, 8.434e-07, 1.282e-06, 1.007e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "allowlist", "inner": 193587, "check": "true", "seconds": [5.717e-07, 6.61e-07, 6.542e-07, 6.908e-07, 5.813e-07, 5.693e-07, 5.108e-07]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 2534, "check": "compiled", "seconds": [2.066e-05, 1.458e-05, 1.723e-05, 1.49e-05, 1.38e-05, 1.695e-05, 1.741e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "policy", "inner": 272, "check": "compiled", "seconds": [0.0002324, 0.0002483, 0.0002742, 0.0002056, 0.00024, 0.0004661, 0.0003338]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "policy", "inner": 148, "check": "compiled", "seconds": [0.0003918, 0.0003941, 0.0003434, 0.0005131, 0.0005401, 0.0004494, 0.0003897]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 22980, "check": "true", "seconds": [2.313e-06, 2.945e-06, 2.82e-06, 2.876e-06, 2.13e-06, 2.123e-06, 2.022e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "policy", "inner": 24087, "check": "true", "seconds": [4.641e-06, 3.304e-06, 3.257e-06, 3.031e-06, 2.94e-06, 2.841e-06, 2.824e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "policy", "inner": 51690, "check": "true", "seconds": [1.888e-06, 1.792e-06, 1.878e-06, 2.35e-06, 2.874e-06, 2.354e-06, 2.451e-06]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 9152, "check": "compiled", "seconds": [8.917e-06, 1.098e-05, 8.454e-06, 9.36e-06, 6.661e-06, 7.446e-06, 6.524e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "rbac", "inner": 636, "check": "compiled", "seconds": [0.0001273, 0.0001547, 0.000153, 0.0001323, 0.0001079, 0.0001616, 0.0001342]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "rbac", "inner": 188, "check": "compiled", "seconds": [0.000284, 0.0003839, 0.0002225, 0.0002513, 0.0003168, 0.0003094, 0.0003665]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 24706, "check": "true", "seconds": [3.38e-06, 3.659e-06, 2.876e-06, 3.206e-06, 2.322e-06, 2.275e-06, 2.293e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "rbac", "inner": 44797, "check": "true", "seconds": [1.965e-06, 2.569e-06, 2.029e-06, 2.706e-06, 2.369e-06, 2.208e-06, 2.136e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "rbac", "inner": 69706, "check": "true", "seconds": [1.717e-06, 1.778e-06, 1.555e-06, 1.442e-06, 1.277e-06, 1.251e-06, 1.641e-06]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 4811, "check": "compiled", "seconds": [1.482e-05, 1.493e-05, 1.331e-05, 1.487e-05, 1.282e-05, 1.392e-05, 1.456e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "k8s", "inner": 473, "check": "compiled", "seconds": [0.0001055, 0.000129, 0.0001706, 9.091e-05, 0.0001227, 0.0001229, 0.0001779]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "k8s", "inner": 205, "check": "compiled", "seconds": [0.000738, 0.0003595, 0.0004862, 0.0005006, 0.0004633, 0.0004261, 0.0003104]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 5156, "check": "true", "seconds": [1.856e-05, 3.869e-05, 1.935e-05, 1.659e-05, 1.977e-05, 1.52e-05, 1.802e-05]},
+     {"library": "cel-java", "task": "eval", "workload": "k8s", "inner": 5947, "check": "true", "seconds": [1.574e-05, 1.764e-05, 1.618e-05, 1.475e-05, 1.466e-05, 1.542e-05, 1.626e-05]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "k8s", "inner": 7516, "check": "true", "seconds": [1.318e-05, 1.375e-05, 1.434e-05, 1.682e-05, 1.643e-05, 1.518e-05, 1.421e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 25476, "check": "compiled", "seconds": [3.969e-06, 3.731e-06, 4.52e-06, 3.794e-06, 4.268e-06, 3.492e-06, 3.786e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "arith", "inner": 3002, "check": "compiled", "seconds": [2.379e-05, 2.973e-05, 2.252e-05, 2.759e-05, 2.16e-05, 2.885e-05, 2.244e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "arith", "inner": 1177, "check": "compiled", "seconds": [7.615e-05, 0.0001945, 6.941e-05, 8.271e-05, 6.517e-05, 7.793e-05, 6.195e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 112366, "check": "60171", "seconds": [8.248e-07, 1.055e-06, 8.268e-07, 9.54e-07, 8.583e-07, 1.025e-06, 8.679e-07]},
+     {"library": "cel-java", "task": "eval", "workload": "arith", "inner": 120966, "check": "60171", "seconds": [6.872e-07, 8.159e-07, 6.806e-07, 8.129e-07, 6.549e-07, 8.217e-07, 6.912e-07]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "arith", "inner": 176436, "check": "60171", "seconds": [5.302e-07, 5.905e-07, 5.264e-07, 5.73e-07, 5.397e-07, 5.943e-07, 5.475e-07]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 6757, "check": "compiled", "seconds": [1.403e-05, 1.744e-05, 1.549e-05, 1.477e-05, 1.538e-05, 1.372e-05, 1.564e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "items", "inner": 588, "check": "compiled", "seconds": [0.0002224, 0.000162, 0.0001507, 0.0001208, 0.0001256, 0.0001037, 0.0001129]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "items", "inner": 211, "check": "compiled", "seconds": [0.0003848, 0.0004752, 0.000363, 0.0007873, 0.0004772, 0.0004435, 0.0004779]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 784, "check": "11040", "seconds": [0.0001477, 0.0001262, 0.0001136, 0.0001354, 0.0001178, 0.0001595, 0.0001244]},
+     {"library": "cel-java", "task": "eval", "workload": "items", "inner": 850, "check": "11040", "seconds": [9.703e-05, 9.311e-05, 0.0001116, 8.976e-05, 0.0001179, 0.0001104, 0.0001205]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "items", "inner": 349, "check": "11040", "seconds": [0.0004169, 0.0004569, 0.0003028, 0.000258, 0.0003123, 0.0005503, 0.0006463]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 1584, "check": "compiled", "seconds": [8.486e-05, 5.585e-05, 4.29e-05, 4.128e-05, 3.378e-05, 5.133e-05, 5.157e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "strings", "inner": 425, "check": "compiled", "seconds": [0.0001191, 0.0001483, 9.728e-05, 8.207e-05, 9.221e-05, 7.691e-05, 7.14e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "strings", "inner": 953, "check": "compiled", "seconds": [9.725e-05, 0.0001148, 0.0001052, 0.0001123, 9.554e-05, 0.0001093, 8.782e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 81176, "check": "\"Ada Lovelace\"", "seconds": [1.11e-06, 1.261e-06, 1.153e-06, 1.288e-06, 1.223e-06, 1.18e-06, 1.574e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "strings", "inner": 32259, "check": "\"Ada Lovelace\"", "seconds": [2.875e-06, 2.826e-06, 2.547e-06, 3e-06, 3.19e-06, 3.212e-06, 3.213e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "strings", "inner": 35128, "check": "\"Ada Lovelace\"", "seconds": [2.653e-06, 2.901e-06, 2.542e-06, 2.226e-06, 2.577e-06, 2.829e-06, 2.522e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 1434, "check": "compiled", "seconds": [6.965e-05, 8.4e-05, 8.613e-05, 7.384e-05, 7.134e-05, 6.838e-05, 7.869e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "allowlist", "inner": 149, "check": "compiled", "seconds": [0.0007207, 0.000686, 0.0006382, 0.0009134, 0.0007648, 0.0006245, 0.0007766]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "allowlist", "inner": 112, "check": "compiled", "seconds": [0.001141, 0.000951, 0.0008811, 0.0008888, 0.001769, 0.001029, 0.0009093]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 12438, "check": "true", "seconds": [1.046e-05, 8.964e-06, 8.483e-06, 8.591e-06, 8.918e-06, 8.079e-06, 7.516e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "allowlist", "inner": 99954, "check": "true", "seconds": [9.565e-07, 1.048e-06, 9.277e-07, 1.106e-06, 1.195e-06, 1.196e-06, 1.208e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "allowlist", "inner": 165868, "check": "true", "seconds": [6.322e-07, 5.973e-07, 7.043e-07, 6.851e-07, 6.675e-07, 7.077e-07, 6.882e-07]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 2362, "check": "compiled", "seconds": [2.385e-05, 1.692e-05, 2.162e-05, 1.784e-05, 1.586e-05, 1.965e-05, 2.588e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "policy", "inner": 144, "check": "compiled", "seconds": [0.0003553, 0.000346, 0.0004101, 0.000293, 0.0002673, 0.0003367, 0.0003889]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "policy", "inner": 100, "check": "compiled", "seconds": [0.0006701, 0.0005154, 0.0005998, 0.000539, 0.0005218, 0.0006786, 0.0006191]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 12179, "check": "true", "seconds": [3.79e-06, 4.38e-06, 4.624e-06, 3.551e-06, 3.775e-06, 3.297e-06, 2.926e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "policy", "inner": 9319, "check": "true", "seconds": [1.807e-05, 9.69e-06, 9.848e-06, 9.091e-06, 8.597e-06, 9.775e-06, 1.558e-05]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "policy", "inner": 11671, "check": "true", "seconds": [5.748e-06, 5.733e-06, 7.649e-06, 8.845e-06, 7.205e-06, 5.719e-06, 6.243e-06]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 2834, "check": "compiled", "seconds": [2.758e-05, 2.501e-05, 2.571e-05, 2.462e-05, 5.971e-05, 4.988e-05, 4.584e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "rbac", "inner": 44, "check": "compiled", "seconds": [0.001502, 0.001254, 0.001248, 0.0006115, 0.001328, 0.00171, 0.00101]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "rbac", "inner": 40, "check": "compiled", "seconds": [0.002026, 0.002087, 0.001972, 0.001344, 0.0009163, 0.0014, 0.001874]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 3685, "check": "true", "seconds": [7.916e-06, 1.474e-05, 1.475e-05, 1.304e-05, 1.365e-05, 1.125e-05, 2.026e-05]},
+     {"library": "cel-java", "task": "eval", "workload": "rbac", "inner": 14295, "check": "true", "seconds": [4.659e-06, 5.618e-06, 5.569e-06, 4.872e-06, 4.627e-06, 4.783e-06, 3.487e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "rbac", "inner": 44856, "check": "true", "seconds": [1.629e-06, 1.856e-06, 1.729e-06, 1.539e-06, 1.423e-06, 1.473e-06, 1.306e-06]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 4714, "check": "compiled", "seconds": [1.598e-05, 1.97e-05, 1.363e-05, 1.488e-05, 1.394e-05, 1.439e-05, 1.289e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "k8s", "inner": 490, "check": "compiled", "seconds": [0.0001705, 0.0001655, 0.0002682, 0.0002135, 0.0001781, 0.0002035, 0.000173]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "k8s", "inner": 132, "check": "compiled", "seconds": [0.0003896, 0.0005074, 0.0005603, 0.0003136, 0.0003759, 0.0003034, 0.0003902]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 4582, "check": "true", "seconds": [1.699e-05, 2.093e-05, 1.486e-05, 1.802e-05, 1.405e-05, 1.722e-05, 1.314e-05]},
+     {"library": "cel-java", "task": "eval", "workload": "k8s", "inner": 5520, "check": "true", "seconds": [1.713e-05, 1.937e-05, 1.907e-05, 1.87e-05, 1.946e-05, 1.74e-05, 1.83e-05]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "k8s", "inner": 4911, "check": "true", "seconds": [2.655e-05, 2.123e-05, 1.831e-05, 1.773e-05, 1.635e-05, 1.745e-05, 1.768e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 20497, "check": "compiled", "seconds": [3.749e-06, 4.716e-06, 4.379e-06, 5.305e-06, 3.929e-06, 4.364e-06, 3.577e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "arith", "inner": 3446, "check": "compiled", "seconds": [3.017e-05, 2.702e-05, 3.163e-05, 2.546e-05, 3.036e-05, 2.398e-05, 3.134e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "arith", "inner": 1070, "check": "compiled", "seconds": [7.967e-05, 9.619e-05, 7.126e-05, 8.983e-05, 6.845e-05, 8.516e-05, 6.699e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 106453, "check": "60171", "seconds": [8.296e-07, 9.33e-07, 8.164e-07, 9.131e-07, 1.819e-06, 1.152e-06, 9.774e-07]},
+     {"library": "cel-java", "task": "eval", "workload": "arith", "inner": 119590, "check": "60171", "seconds": [7.924e-07, 1.089e-06, 8.157e-07, 8.734e-07, 6.901e-07, 7.862e-07, 6.842e-07]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "arith", "inner": 178256, "check": "60171", "seconds": [6.229e-07, 5.884e-07, 5.603e-07, 7.114e-07, 6.568e-07, 5.435e-07, 5.823e-07]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 4900, "check": "compiled", "seconds": [1.389e-05, 1.649e-05, 1.495e-05, 2.095e-05, 1.6e-05, 1.782e-05, 1.356e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "items", "inner": 798, "check": "compiled", "seconds": [0.000149, 0.0001598, 0.0001344, 0.0001302, 0.000141, 0.0001589, 0.0001363]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "items", "inner": 154, "check": "compiled", "seconds": [0.0003722, 0.0004752, 0.0003311, 0.0003162, 0.0002974, 0.0003007, 0.0003072]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 978, "check": "11040", "seconds": [8.696e-05, 0.0001051, 8.084e-05, 9.474e-05, 8.168e-05, 0.0001024, 0.0001102]},
+     {"library": "cel-java", "task": "eval", "workload": "items", "inner": 1480, "check": "11040", "seconds": [8.288e-05, 7.955e-05, 7.33e-05, 7.187e-05, 6.776e-05, 6.528e-05, 7.166e-05]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "items", "inner": 1635, "check": "11040", "seconds": [6.245e-05, 6.504e-05, 6.122e-05, 6.183e-05, 7.313e-05, 8.458e-05, 6.862e-05]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 11133, "check": "compiled", "seconds": [8.361e-06, 8.197e-06, 1.037e-05, 1.079e-05, 9.306e-06, 9.275e-06, 8.41e-06]},
+     {"library": "cel-java", "task": "compile", "workload": "strings", "inner": 2357, "check": "compiled", "seconds": [3.777e-05, 4.18e-05, 3.173e-05, 3.978e-05, 3.69e-05, 4.01e-05, 3.667e-05]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "strings", "inner": 856, "check": "compiled", "seconds": [0.0001287, 0.0001167, 0.0001413, 0.0001164, 0.0001371, 0.0001357, 0.0001949]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 63659, "check": "\"Ada Lovelace\"", "seconds": [1.008e-06, 1.312e-06, 9.415e-07, 9.883e-07, 9.714e-07, 9.3e-07, 9.398e-07]},
+     {"library": "cel-java", "task": "eval", "workload": "strings", "inner": 46499, "check": "\"Ada Lovelace\"", "seconds": [1.944e-06, 1.945e-06, 2.005e-06, 1.778e-06, 2.039e-06, 1.911e-06, 2.086e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "strings", "inner": 53515, "check": "\"Ada Lovelace\"", "seconds": [1.862e-06, 2.187e-06, 1.75e-06, 1.891e-06, 1.719e-06, 2.002e-06, 1.882e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 1645, "check": "compiled", "seconds": [5.877e-05, 6.454e-05, 5.65e-05, 6.842e-05, 5.683e-05, 6.218e-05, 5.524e-05]},
+     {"library": "cel-java", "task": "compile", "workload": "allowlist", "inner": 222, "check": "compiled", "seconds": [0.0004702, 0.0004128, 0.0005461, 0.0005183, 0.0005878, 0.0005654, 0.0005653]},
+     {"library": "cel-java-checked", "task": "compile", "workload": "allowlist", "inner": 166, "check": "compiled", "seconds": [0.0005093, 0.0006703, 0.0005641, 0.0006203, 0.0005264, 0.0006006, 0.0005074]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 15517, "check": "true", "seconds": [6.391e-06, 6.303e-06, 7.38e-06, 7.538e-06, 6.68e-06, 7.827e-06, 7.973e-06]},
+     {"library": "cel-java", "task": "eval", "workload": "allowlist", "inner": 48632, "check": "true", "seconds": [1.859e-06, 1.803e-06, 2.36e-06, 2.118e-06, 2.053e-06, 2.019e-06, 2.048e-06]},
+     {"library": "cel-java-checked", "task": "eval", "workload": "allowlist", "inner": 64610, "check": "true", "seconds": [1.546e-06, 1.545e-06, 1.577e-06, 1.633e-06, 1.539e-06, 1.564e-06, 1.621e-06]}
+    ]
+   ],
+   "memory": {
+    "baseline_kib": 80624,
+    "libraries": {
+     "celvet": 114660,
+     "cel-java": 179852,
+     "cel-java-checked": 192664
+    }
+   }
+  },
+  "js": {
+   "runtime": "v24.23.0",
+   "packages": {
+    "cel-java": "0.16.0",
+    "cel-java-checked": "0.16.0",
+    "cel-js": "0.8.2",
+    "cel-python": "0.5.0"
+   },
+   "checks": {
+    "celvet": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    },
+    "cel-js": {
+     "policy": "error: CelEvaluationError: Unknown method: matches",
+     "rbac": "true",
+     "k8s": "error: CelEvaluationError: Unknown method: startsWith",
+     "arith": "60170.13483146067",
+     "items": "11040",
+     "strings": "error: CelEvaluationError: Unknown method: endsWith",
+     "allowlist": "true"
+    }
+   },
+   "rounds": [
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 2377, "check": "compiled", "seconds": [6.576e-05, 6.555e-05, 6.682e-05, 5.163e-05, 6.289e-05, 6.033e-05, 6.257e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 7274, "check": "true", "seconds": [1.448e-05, 1.351e-05, 1.314e-05, 1.446e-05, 1.331e-05, 1.455e-05, 1.614e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 4684, "check": "compiled", "seconds": [2.699e-05, 2.792e-05, 2.818e-05, 2.807e-05, 2.837e-05, 2.871e-05, 3.485e-05]},
+     {"library": "cel-js", "task": "compile", "workload": "rbac", "inner": 2018, "check": "compiled", "seconds": [5.22e-05, 4.616e-05, 4.829e-05, 4.605e-05, 5.054e-05, 4.803e-05, 5.543e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 4543, "check": "true", "seconds": [2.619e-05, 3.031e-05, 2.852e-05, 2.885e-05, 2.754e-05, 2.551e-05, 2.432e-05]},
+     {"library": "cel-js", "task": "eval", "workload": "rbac", "inner": 5351, "check": "true", "seconds": [2.122e-05, 1.987e-05, 2.139e-05, 2.263e-05, 2.463e-05, 2.505e-05, 2.161e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 2397, "check": "compiled", "seconds": [4.913e-05, 5.169e-05, 5.078e-05, 5.444e-05, 5.417e-05, 5.926e-05, 7.339e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 1030, "check": "true", "seconds": [0.000112, 0.0001095, 0.0001134, 0.0001187, 0.0001165, 0.0001167, 0.0001179]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 7609, "check": "compiled", "seconds": [1.636e-05, 1.603e-05, 1.709e-05, 1.651e-05, 1.753e-05, 1.704e-05, 1.739e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 17970, "check": "60171", "seconds": [6.217e-06, 6.471e-06, 6.414e-06, 6.345e-06, 6.62e-06, 6.369e-06, 5.943e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 2148, "check": "compiled", "seconds": [6.296e-05, 5.874e-05, 6.597e-05, 7.294e-05, 7.228e-05, 6.868e-05, 6.881e-05]},
+     {"library": "cel-js", "task": "compile", "workload": "items", "inner": 1482, "check": "compiled", "seconds": [6.639e-05, 7.624e-05, 6.532e-05, 6.503e-05, 6.695e-05, 6.684e-05, 6.952e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 156, "check": "11040", "seconds": [0.0009783, 0.0009927, 0.0009428, 0.0009178, 0.0008779, 0.0008603, 0.0008295]},
+     {"library": "cel-js", "task": "eval", "workload": "items", "inner": 265, "check": "11040", "seconds": [0.0003747, 0.0003783, 0.0004114, 0.000379, 0.0003999, 0.0003843, 0.0003943]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 3328, "check": "compiled", "seconds": [4.487e-05, 4.632e-05, 4.463e-05, 4.659e-05, 5.019e-05, 4.854e-05, 5.079e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 19075, "check": "\"Ada Lovelace\"", "seconds": [5.64e-06, 5.889e-06, 5.87e-06, 5.797e-06, 6.919e-06, 6.198e-06, 6.418e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 685, "check": "compiled", "seconds": [0.0001838, 0.0001802, 0.0001892, 0.0001961, 0.0001962, 0.0002405, 0.0002086]},
+     {"library": "cel-js", "task": "compile", "workload": "allowlist", "inner": 301, "check": "compiled", "seconds": [0.0003174, 0.0003061, 0.000304, 0.0003033, 0.000312, 0.0003379, 0.0003229]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 2763, "check": "true", "seconds": [3.759e-05, 3.954e-05, 3.897e-05, 3.965e-05, 3.911e-05, 3.858e-05, 3.983e-05]},
+     {"library": "cel-js", "task": "eval", "workload": "allowlist", "inner": 1118, "check": "true", "seconds": [9.789e-05, 9.679e-05, 9.583e-05, 9.455e-05, 9.515e-05, 9.741e-05, 9.315e-05]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 3583, "check": "compiled", "seconds": [4.059e-05, 3.627e-05, 3.14e-05, 4.03e-05, 3.555e-05, 3.701e-05, 3.75e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 10991, "check": "true", "seconds": [9.994e-06, 9.68e-06, 9.864e-06, 1.02e-05, 1.013e-05, 1.012e-05, 1.048e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 6225, "check": "compiled", "seconds": [1.938e-05, 1.881e-05, 1.98e-05, 1.973e-05, 1.969e-05, 1.881e-05, 1.987e-05]},
+     {"library": "cel-js", "task": "compile", "workload": "rbac", "inner": 3571, "check": "compiled", "seconds": [2.598e-05, 2.643e-05, 2.648e-05, 2.561e-05, 2.631e-05, 2.594e-05, 2.588e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 8642, "check": "true", "seconds": [1.297e-05, 1.384e-05, 1.344e-05, 1.387e-05, 1.274e-05, 1.28e-05, 1.336e-05]},
+     {"library": "cel-js", "task": "eval", "workload": "rbac", "inner": 7814, "check": "true", "seconds": [1.326e-05, 1.294e-05, 1.376e-05, 1.38e-05, 1.382e-05, 1.358e-05, 1.316e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 3360, "check": "compiled", "seconds": [3.324e-05, 3.578e-05, 3.453e-05, 3.444e-05, 3.469e-05, 3.526e-05, 3.714e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 1390, "check": "true", "seconds": [8.071e-05, 7.886e-05, 8.192e-05, 8.056e-05, 8.144e-05, 8.165e-05, 7.929e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 10388, "check": "compiled", "seconds": [1.281e-05, 1.066e-05, 1.144e-05, 1.138e-05, 1.19e-05, 9.045e-06, 1.169e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 24199, "check": "60171", "seconds": [4.356e-06, 4.459e-06, 4.419e-06, 4.262e-06, 4.488e-06, 4.516e-06, 4.729e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 2615, "check": "compiled", "seconds": [4.823e-05, 4.772e-05, 4.979e-05, 4.833e-05, 4.582e-05, 4.639e-05, 4.768e-05]},
+     {"library": "cel-js", "task": "compile", "workload": "items", "inner": 1854, "check": "compiled", "seconds": [5.206e-05, 5.166e-05, 5.032e-05, 5.375e-05, 5.703e-05, 4.988e-05, 5.167e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 185, "check": "11040", "seconds": [0.0006241, 0.0007013, 0.0006409, 0.0006166, 0.000629, 0.0006253, 0.0006547]},
+     {"library": "cel-js", "task": "eval", "workload": "items", "inner": 310, "check": "11040", "seconds": [0.0003203, 0.0003556, 0.0003252, 0.0003482, 0.0003242, 0.0003151, 0.0003158]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 3808, "check": "compiled", "seconds": [3.454e-05, 3.786e-05, 3.519e-05, 3.672e-05, 4.201e-05, 3.697e-05, 3.735e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 21349, "check": "\"Ada Lovelace\"", "seconds": [4.822e-06, 4.979e-06, 4.9e-06, 4.94e-06, 4.87e-06, 4.885e-06, 5.153e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 743, "check": "compiled", "seconds": [0.0001631, 0.0001648, 0.0002368, 0.0001698, 0.0001642, 0.0001661, 0.0001744]},
+     {"library": "cel-js", "task": "compile", "workload": "allowlist", "inner": 346, "check": "compiled", "seconds": [0.0002752, 0.0002698, 0.0002749, 0.0002714, 0.0002654, 0.0002666, 0.0002694]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 2874, "check": "true", "seconds": [3.697e-05, 3.982e-05, 3.708e-05, 3.792e-05, 3.932e-05, 3.674e-05, 3.831e-05]},
+     {"library": "cel-js", "task": "eval", "workload": "allowlist", "inner": 1131, "check": "true", "seconds": [8.954e-05, 8.934e-05, 9.248e-05, 9.342e-05, 8.41e-05, 9.889e-05, 9.197e-05]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 3507, "check": "compiled", "seconds": [3.634e-05, 3.615e-05, 3.597e-05, 3.432e-05, 3.76e-05, 3.602e-05, 3.61e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 10803, "check": "true", "seconds": [1.047e-05, 1.033e-05, 9.947e-06, 1.019e-05, 9.619e-06, 9.991e-06, 9.655e-06]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 6034, "check": "compiled", "seconds": [2.137e-05, 2.155e-05, 2.543e-05, 2.297e-05, 2.28e-05, 2.131e-05, 1.954e-05]},
+     {"library": "cel-js", "task": "compile", "workload": "rbac", "inner": 3538, "check": "compiled", "seconds": [2.803e-05, 3.406e-05, 2.802e-05, 2.831e-05, 3.014e-05, 2.757e-05, 2.901e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 8299, "check": "true", "seconds": [1.342e-05, 1.344e-05, 1.395e-05, 1.322e-05, 1.461e-05, 1.714e-05, 1.436e-05]},
+     {"library": "cel-js", "task": "eval", "workload": "rbac", "inner": 7758, "check": "true", "seconds": [1.378e-05, 1.295e-05, 1.382e-05, 1.358e-05, 1.35e-05, 1.345e-05, 1.494e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 3314, "check": "compiled", "seconds": [3.708e-05, 3.726e-05, 3.802e-05, 3.665e-05, 3.601e-05, 3.76e-05, 3.535e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 1335, "check": "true", "seconds": [7.977e-05, 8.499e-05, 8.56e-05, 8.165e-05, 8.343e-05, 7.949e-05, 9.156e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 10410, "check": "compiled", "seconds": [1.227e-05, 1.223e-05, 1.283e-05, 1.211e-05, 1.161e-05, 1.145e-05, 1.23e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 23745, "check": "60171", "seconds": [4.534e-06, 4.42e-06, 4.631e-06, 4.516e-06, 4.696e-06, 4.572e-06, 4.57e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 2497, "check": "compiled", "seconds": [4.959e-05, 4.732e-05, 4.697e-05, 4.804e-05, 4.95e-05, 4.984e-05, 5.044e-05]},
+     {"library": "cel-js", "task": "compile", "workload": "items", "inner": 1774, "check": "compiled", "seconds": [5.447e-05, 5.173e-05, 5.516e-05, 5.428e-05, 5.666e-05, 5.351e-05, 5.479e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 179, "check": "11040", "seconds": [0.0006583, 0.0006359, 0.0006673, 0.0006429, 0.0006376, 0.0006465, 0.0006377]},
+     {"library": "cel-js", "task": "eval", "workload": "items", "inner": 310, "check": "11040", "seconds": [0.000339, 0.0003484, 0.0003389, 0.0003241, 0.0003403, 0.0003572, 0.0003459]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 3694, "check": "compiled", "seconds": [3.66e-05, 3.791e-05, 3.902e-05, 4.143e-05, 4.175e-05, 5.023e-05, 4.974e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 18357, "check": "\"Ada Lovelace\"", "seconds": [5.515e-06, 5.734e-06, 5.93e-06, 6.717e-06, 7.124e-06, 6.93e-06, 6.97e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 659, "check": "compiled", "seconds": [0.0001911, 0.000211, 0.0002031, 0.0002041, 0.0002161, 0.0002104, 0.0002103]},
+     {"library": "cel-js", "task": "compile", "workload": "allowlist", "inner": 288, "check": "compiled", "seconds": [0.0003284, 0.0003556, 0.0003503, 0.0003434, 0.0003462, 0.000356, 0.0003399]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 2321, "check": "true", "seconds": [4.632e-05, 4.439e-05, 4.664e-05, 4.302e-05, 4.95e-05, 4.367e-05, 4.443e-05]},
+     {"library": "cel-js", "task": "eval", "workload": "allowlist", "inner": 997, "check": "true", "seconds": [0.0001217, 0.0001124, 0.0001096, 0.000116, 0.0001118, 0.0001093, 0.0001151]}
+    ]
+   ],
+   "memory": {
+    "baseline_kib": 92368,
+    "libraries": {
+     "celvet": 114964,
+     "cel-js": 205960
+    }
+   }
+  },
+  "py": {
+   "runtime": "Python 3.12.3",
+   "packages": {
+    "cel-java": "0.16.0",
+    "cel-java-checked": "0.16.0",
+    "cel-js": "0.8.2",
+    "cel-python": "0.5.0"
+   },
+   "checks": {
+    "celvet": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    },
+    "cel-python": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    }
+   },
+   "rounds": [
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 227, "check": "compiled", "seconds": [0.0005019, 0.0004977, 0.0004981, 0.0005079, 0.0005144, 0.0005226, 0.0004872]},
+     {"library": "cel-python", "task": "compile", "workload": "policy", "inner": 103, "check": "compiled", "seconds": [0.0009241, 0.0008489, 0.0007065, 0.000705, 0.0007009, 0.0007587, 0.0008789]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 1350, "check": "true", "seconds": [7.319e-05, 7.336e-05, 8.11e-05, 9.22e-05, 8.296e-05, 8.178e-05, 7.567e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "policy", "inner": 99, "check": "true", "seconds": [0.001026, 0.001047, 0.0009242, 0.0009971, 0.00104, 0.00104, 0.001028]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 264, "check": "compiled", "seconds": [0.000671, 0.0006455, 0.000383, 0.0004001, 0.0004004, 0.0003797, 0.0003952]},
+     {"library": "cel-python", "task": "compile", "workload": "rbac", "inner": 102, "check": "compiled", "seconds": [0.0008569, 0.0008634, 0.0008921, 0.0008828, 0.0008633, 0.0008435, 0.0008214]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 1266, "check": "true", "seconds": [7.791e-05, 7.735e-05, 7.934e-05, 0.0001011, 9.907e-05, 9.966e-05, 0.0001049]},
+     {"library": "cel-python", "task": "eval", "workload": "rbac", "inner": 85, "check": "true", "seconds": [0.001166, 0.00117, 0.001151, 0.001186, 0.001217, 0.001229, 0.001223]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 190, "check": "compiled", "seconds": [0.0005219, 0.0005177, 0.0004783, 0.000431, 0.000426, 0.0004578, 0.0004384]},
+     {"library": "cel-python", "task": "compile", "workload": "k8s", "inner": 95, "check": "compiled", "seconds": [0.001158, 0.001174, 0.001147, 0.001143, 0.001157, 0.001187, 0.001307]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 131, "check": "true", "seconds": [0.0007408, 0.0008249, 0.0007727, 0.0007682, 0.0007762, 0.0008078, 0.0008921]},
+     {"library": "cel-python", "task": "eval", "workload": "k8s", "inner": 10, "check": "true", "seconds": [0.009709, 0.009362, 0.009347, 0.009367, 0.009365, 0.009083, 0.008418]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 677, "check": "compiled", "seconds": [0.0001274, 0.0001282, 0.0001302, 0.0001646, 0.0001526, 0.0001509, 0.0001519]},
+     {"library": "cel-python", "task": "compile", "workload": "arith", "inner": 223, "check": "compiled", "seconds": [0.000449, 0.0004359, 0.0004205, 0.0004227, 0.0004328, 0.0004295, 0.0004308]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 3047, "check": "60171", "seconds": [3.356e-05, 3.012e-05, 2.89e-05, 2.841e-05, 2.689e-05, 3.123e-05, 3.256e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "arith", "inner": 96, "check": "60171", "seconds": [0.001045, 0.001043, 0.00105, 0.001005, 0.001048, 0.001048, 0.001042]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 179, "check": "compiled", "seconds": [0.0005255, 0.0006087, 0.0006162, 0.0006286, 0.0006518, 0.000629, 0.0006328]},
+     {"library": "cel-python", "task": "compile", "workload": "items", "inner": 74, "check": "compiled", "seconds": [0.001484, 0.001614, 0.001594, 0.001612, 0.001616, 0.001612, 0.001615]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 28, "check": "11040", "seconds": [0.003273, 0.003672, 0.003534, 0.003027, 0.002719, 0.002994, 0.00271]},
+     {"library": "cel-python", "task": "eval", "workload": "items", "inner": 3, "check": "11040", "seconds": [0.03326, 0.03469, 0.03499, 0.03456, 0.03508, 0.03517, 0.03499]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 250, "check": "compiled", "seconds": [0.0003949, 0.0003982, 0.000395, 0.0003747, 0.0003883, 0.0004023, 0.0003975]},
+     {"library": "cel-python", "task": "compile", "workload": "strings", "inner": 153, "check": "compiled", "seconds": [0.0006607, 0.000655, 0.0006539, 0.0006517, 0.0006538, 0.0006543, 0.0006665]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 2653, "check": "\"Ada Lovelace\"", "seconds": [3.775e-05, 3.824e-05, 3.728e-05, 3.928e-05, 3.742e-05, 3.722e-05, 3.588e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "strings", "inner": 147, "check": "\"Ada Lovelace\"", "seconds": [0.0006273, 0.0006423, 0.0006697, 0.0006568, 0.000624, 0.0006433, 0.0006446]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 24, "check": "compiled", "seconds": [0.004016, 0.004097, 0.004111, 0.003381, 0.003081, 0.00314, 0.003374]},
+     {"library": "cel-python", "task": "compile", "workload": "allowlist", "inner": 9, "check": "compiled", "seconds": [0.01118, 0.0111, 0.01108, 0.01099, 0.01089, 0.01128, 0.01155]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 293, "check": "true", "seconds": [0.0003293, 0.0003302, 0.0003394, 0.0003333, 0.0003339, 0.0003194, 0.0003232]},
+     {"library": "cel-python", "task": "eval", "workload": "allowlist", "inner": 21, "check": "true", "seconds": [0.0046, 0.004611, 0.004617, 0.004677, 0.004635, 0.004507, 0.004087]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 193, "check": "compiled", "seconds": [0.0005362, 0.0005492, 0.0004218, 0.0004246, 0.0004475, 0.0005061, 0.0005261]},
+     {"library": "cel-python", "task": "compile", "workload": "policy", "inner": 111, "check": "compiled", "seconds": [0.0008013, 0.0008432, 0.0009417, 0.0008831, 0.000882, 0.0008779, 0.0007493]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 1559, "check": "true", "seconds": [6.32e-05, 6.891e-05, 7.795e-05, 7.847e-05, 7.547e-05, 7.897e-05, 8.057e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "policy", "inner": 90, "check": "true", "seconds": [0.001101, 0.0008866, 0.0009475, 0.0009591, 0.0009766, 0.0009892, 0.001027]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 279, "check": "compiled", "seconds": [0.0003525, 0.0003042, 0.0002959, 0.000293, 0.0002908, 0.0003291, 0.0003691]},
+     {"library": "cel-python", "task": "compile", "workload": "rbac", "inner": 109, "check": "compiled", "seconds": [0.000777, 0.000713, 0.0007153, 0.0007182, 0.0007239, 0.0007252, 0.0007282]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 1168, "check": "true", "seconds": [8.434e-05, 8.431e-05, 8.43e-05, 8.739e-05, 0.0001071, 0.0001013, 8.461e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "rbac", "inner": 82, "check": "true", "seconds": [0.001218, 0.001234, 0.001223, 0.001217, 0.001217, 0.001248, 0.001227]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 173, "check": "compiled", "seconds": [0.0005651, 0.0004935, 0.0005538, 0.0005939, 0.0005613, 0.0005837, 0.0004985]},
+     {"library": "cel-python", "task": "compile", "workload": "k8s", "inner": 81, "check": "compiled", "seconds": [0.001196, 0.001269, 0.001176, 0.00124, 0.001247, 0.001215, 0.001167]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 128, "check": "true", "seconds": [0.0007702, 0.0007748, 0.0007791, 0.0006671, 0.0006261, 0.0006257, 0.0006858]},
+     {"library": "cel-python", "task": "eval", "workload": "k8s", "inner": 11, "check": "true", "seconds": [0.009048, 0.008751, 0.009011, 0.008059, 0.00863, 0.008295, 0.008141]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 604, "check": "compiled", "seconds": [0.0001308, 0.0001356, 0.0001382, 0.0001339, 0.0001402, 0.0001416, 0.0001411]},
+     {"library": "cel-python", "task": "compile", "workload": "arith", "inner": 231, "check": "compiled", "seconds": [0.0004687, 0.0004577, 0.0004489, 0.0004523, 0.0004644, 0.0004618, 0.0004694]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 2783, "check": "60171", "seconds": [3.494e-05, 3.533e-05, 3.579e-05, 3.561e-05, 3.56e-05, 3.513e-05, 3.609e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "arith", "inner": 89, "check": "60171", "seconds": [0.001108, 0.00116, 0.0009604, 0.0009644, 0.0009877, 0.000985, 0.001004]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 176, "check": "compiled", "seconds": [0.0006245, 0.0006659, 0.000668, 0.0006647, 0.0006689, 0.000678, 0.0005658]},
+     {"library": "cel-python", "task": "compile", "workload": "items", "inner": 64, "check": "compiled", "seconds": [0.001587, 0.001625, 0.001668, 0.001696, 0.001676, 0.001618, 0.001596]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 27, "check": "11040", "seconds": [0.003439, 0.004032, 0.003683, 0.003698, 0.003683, 0.003749, 0.00386]},
+     {"library": "cel-python", "task": "eval", "workload": "items", "inner": 3, "check": "11040", "seconds": [0.03741, 0.03641, 0.03014, 0.03427, 0.03721, 0.0376, 0.0312]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 252, "check": "compiled", "seconds": [0.0004099, 0.0004233, 0.0004247, 0.0003677, 0.0004231, 0.0004156, 0.0004223]},
+     {"library": "cel-python", "task": "compile", "workload": "strings", "inner": 146, "check": "compiled", "seconds": [0.0006738, 0.0006415, 0.0006795, 0.0006839, 0.0006873, 0.0005741, 0.0005466]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 2601, "check": "\"Ada Lovelace\"", "seconds": [3.243e-05, 3.243e-05, 3.37e-05, 3.891e-05, 3.909e-05, 3.977e-05, 3.825e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "strings", "inner": 166, "check": "\"Ada Lovelace\"", "seconds": [0.000582, 0.0005806, 0.0006129, 0.000671, 0.0006861, 0.0006743, 0.0006203]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 26, "check": "compiled", "seconds": [0.004292, 0.003977, 0.003315, 0.003341, 0.003338, 0.003317, 0.003667]},
+     {"library": "cel-python", "task": "compile", "workload": "allowlist", "inner": 8, "check": "compiled", "seconds": [0.01161, 0.01215, 0.0115, 0.01223, 0.01273, 0.0124, 0.01277]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 301, "check": "true", "seconds": [0.0003496, 0.0003677, 0.000364, 0.0003419, 0.0002982, 0.0003488, 0.0004169]},
+     {"library": "cel-python", "task": "eval", "workload": "allowlist", "inner": 20, "check": "true", "seconds": [0.004833, 0.004952, 0.00486, 0.004854, 0.004862, 0.004662, 0.004557]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 172, "check": "compiled", "seconds": [0.0005816, 0.0004904, 0.000461, 0.0004629, 0.0005347, 0.0005636, 0.0005938]},
+     {"library": "cel-python", "task": "compile", "workload": "policy", "inner": 95, "check": "compiled", "seconds": [0.001016, 0.0009932, 0.001032, 0.0009708, 0.0009734, 0.0009699, 0.0009514]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 1228, "check": "true", "seconds": [8.116e-05, 7.949e-05, 7.961e-05, 7.933e-05, 7.969e-05, 7.919e-05, 8.652e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "policy", "inner": 86, "check": "true", "seconds": [0.001207, 0.001196, 0.001202, 0.001169, 0.001235, 0.001248, 0.00118]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 267, "check": "compiled", "seconds": [0.0003791, 0.0003855, 0.0003725, 0.0003756, 0.0003697, 0.0003791, 0.0003627]},
+     {"library": "cel-python", "task": "compile", "workload": "rbac", "inner": 128, "check": "compiled", "seconds": [0.0008178, 0.0009966, 0.001037, 0.001004, 0.0009756, 0.0009593, 0.0008562]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 1097, "check": "true", "seconds": [0.0001109, 0.000114, 0.0001118, 0.0001119, 0.0001191, 0.0001144, 0.0001133]},
+     {"library": "cel-python", "task": "eval", "workload": "rbac", "inner": 73, "check": "true", "seconds": [0.001422, 0.001431, 0.001386, 0.001367, 0.001368, 0.001364, 0.001367]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 180, "check": "compiled", "seconds": [0.0005118, 0.0004922, 0.0004917, 0.0005837, 0.0006125, 0.0006389, 0.0006244]},
+     {"library": "cel-python", "task": "compile", "workload": "k8s", "inner": 72, "check": "compiled", "seconds": [0.001348, 0.001386, 0.001394, 0.001368, 0.001333, 0.001208, 0.001071]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 152, "check": "true", "seconds": [0.0007811, 0.0008329, 0.0008295, 0.0008759, 0.0008602, 0.000853, 0.0008419]},
+     {"library": "cel-python", "task": "eval", "workload": "k8s", "inner": 10, "check": "true", "seconds": [0.009986, 0.01047, 0.01117, 0.0105, 0.01061, 0.01028, 0.0102]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 573, "check": "compiled", "seconds": [0.0001813, 0.0001931, 0.0002143, 0.000162, 0.0001619, 0.00019, 0.0001966]},
+     {"library": "cel-python", "task": "compile", "workload": "arith", "inner": 192, "check": "compiled", "seconds": [0.0005046, 0.0005063, 0.0005399, 0.0005244, 0.0005185, 0.0005104, 0.0005083]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 2540, "check": "60171", "seconds": [3.951e-05, 3.95e-05, 4.427e-05, 6.698e-05, 4.302e-05, 5.286e-05, 4.869e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "arith", "inner": 66, "check": "60171", "seconds": [0.001453, 0.001353, 0.001317, 0.001353, 0.001356, 0.001327, 0.001323]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 127, "check": "compiled", "seconds": [0.0007667, 0.0007767, 0.0006835, 0.0007301, 0.0007429, 0.0007281, 0.0007393]},
+     {"library": "cel-python", "task": "compile", "workload": "items", "inner": 55, "check": "compiled", "seconds": [0.001832, 0.001873, 0.001762, 0.001788, 0.001822, 0.001891, 0.001949]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 23, "check": "11040", "seconds": [0.004183, 0.004173, 0.004297, 0.004411, 0.004351, 0.004292, 0.004182]},
+     {"library": "cel-python", "task": "eval", "workload": "items", "inner": 2, "check": "11040", "seconds": [0.04364, 0.04339, 0.04685, 0.04598, 0.04741, 0.05024, 0.05085]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 180, "check": "compiled", "seconds": [0.0005565, 0.0005541, 0.0005638, 0.0006092, 0.0006027, 0.0006024, 0.0006687]},
+     {"library": "cel-python", "task": "compile", "workload": "strings", "inner": 97, "check": "compiled", "seconds": [0.0008445, 0.0009384, 0.0009477, 0.001013, 0.0009478, 0.0009541, 0.0009789]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 1648, "check": "\"Ada Lovelace\"", "seconds": [5.178e-05, 6.461e-05, 6.305e-05, 6.342e-05, 5.338e-05, 5.238e-05, 5.021e-05]},
+     {"library": "cel-python", "task": "eval", "workload": "strings", "inner": 121, "check": "\"Ada Lovelace\"", "seconds": [0.0007886, 0.0008042, 0.0008091, 0.0008492, 0.0009046, 0.0008851, 0.0008948]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 22, "check": "compiled", "seconds": [0.003845, 0.003961, 0.003867, 0.004041, 0.005138, 0.004803, 0.004458]},
+     {"library": "cel-python", "task": "compile", "workload": "allowlist", "inner": 8, "check": "compiled", "seconds": [0.01167, 0.01171, 0.01143, 0.01145, 0.01477, 0.01404, 0.0138]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 270, "check": "true", "seconds": [0.0004034, 0.0004352, 0.000435, 0.0004448, 0.0004556, 0.0004091, 0.0003965]},
+     {"library": "cel-python", "task": "eval", "workload": "allowlist", "inner": 18, "check": "true", "seconds": [0.005257, 0.005025, 0.004451, 0.004484, 0.004586, 0.004444, 0.004336]}
+    ]
+   ],
+   "memory": {
+    "baseline_kib": 36528,
+    "libraries": {
+     "celvet": 41516,
+     "cel-python": 255248
+    }
+   }
+  },
+  "cpp": {
+   "runtime": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "packages": {
+    "cel-java": "0.16.0",
+    "cel-java-checked": "0.16.0",
+    "cel-js": "0.8.2",
+    "cel-python": "0.5.0"
+   },
+   "checks": {
+    "celvet": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    }
+   },
+   "rounds": [
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 936, "check": "compiled", "seconds": [9.372e-05, 9.078e-05, 8.538e-05, 0.0001905, 0.0001038, 8.375e-05, 7.956e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 5393, "check": "true", "seconds": [1.722e-05, 1.948e-05, 1.764e-05, 1.709e-05, 1.711e-05, 1.69e-05, 1.636e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 3586, "check": "compiled", "seconds": [3.09e-05, 3.232e-05, 3.391e-05, 3.264e-05, 3.157e-05, 3.196e-05, 2.925e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 4735, "check": "true", "seconds": [2.037e-05, 2e-05, 2.085e-05, 2.126e-05, 2.122e-05, 2.116e-05, 2.051e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 2043, "check": "compiled", "seconds": [5.108e-05, 5.211e-05, 5.459e-05, 5.525e-05, 5.491e-05, 5.302e-05, 5.444e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 702, "check": "true", "seconds": [0.0001405, 0.000141, 0.0001413, 0.0001396, 0.0001407, 0.0001399, 0.0001401]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 7115, "check": "compiled", "seconds": [1.414e-05, 1.379e-05, 1.519e-05, 1.491e-05, 1.504e-05, 1.589e-05, 1.552e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 14975, "check": "60171", "seconds": [6.634e-06, 6.643e-06, 6.6e-06, 6.606e-06, 6.758e-06, 6.495e-06, 6.447e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 1466, "check": "compiled", "seconds": [6.512e-05, 6.468e-05, 6.318e-05, 7.541e-05, 7.285e-05, 7.078e-05, 7.23e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 123, "check": "11040", "seconds": [0.0008616, 0.0008324, 0.0008577, 0.0008869, 0.0008469, 0.000828, 0.0008288]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 1460, "check": "compiled", "seconds": [6.595e-05, 6.615e-05, 6.478e-05, 6.707e-05, 6.802e-05, 6.817e-05, 6.478e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 11849, "check": "\"Ada Lovelace\"", "seconds": [8.608e-06, 8.477e-06, 8.227e-06, 8.56e-06, 8.731e-06, 9.176e-06, 8.589e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 292, "check": "compiled", "seconds": [0.0003312, 0.0003314, 0.0003291, 0.0003308, 0.0003328, 0.0003327, 0.0003545]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 1482, "check": "true", "seconds": [7.41e-05, 7.611e-05, 7.403e-05, 7.136e-05, 6.894e-05, 7.735e-05, 8.022e-05]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 1715, "check": "compiled", "seconds": [5.81e-05, 5.406e-05, 5.125e-05, 5.273e-05, 5.3e-05, 5.274e-05, 5.357e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 6972, "check": "true", "seconds": [1.374e-05, 1.404e-05, 1.42e-05, 1.436e-05, 1.408e-05, 1.403e-05, 1.421e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 4291, "check": "compiled", "seconds": [2.493e-05, 2.448e-05, 2.387e-05, 2.395e-05, 2.394e-05, 2.396e-05, 2.374e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 5712, "check": "true", "seconds": [1.785e-05, 1.826e-05, 1.836e-05, 1.834e-05, 1.841e-05, 1.839e-05, 1.829e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 2255, "check": "compiled", "seconds": [4.402e-05, 4.428e-05, 4.536e-05, 4.47e-05, 4.447e-05, 4.439e-05, 3.953e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 845, "check": "true", "seconds": [0.0001133, 0.0001156, 0.0001174, 0.0001182, 0.0001253, 0.0001229, 0.0001223]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 8017, "check": "compiled", "seconds": [1.148e-05, 1.133e-05, 1.144e-05, 1.197e-05, 1.158e-05, 1.179e-05, 1.193e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 17442, "check": "60171", "seconds": [5.601e-06, 5.474e-06, 5.516e-06, 5.556e-06, 5.531e-06, 5.66e-06, 5.54e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 1756, "check": "compiled", "seconds": [5.751e-05, 5.68e-05, 5.692e-05, 5.257e-05, 5.382e-05, 5.477e-05, 5.637e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 152, "check": "11040", "seconds": [0.0007164, 0.0006935, 0.0007051, 0.0007008, 0.0006977, 0.0007082, 0.0007039]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 1724, "check": "compiled", "seconds": [6.331e-05, 5.397e-05, 5.527e-05, 5.579e-05, 5.597e-05, 5.656e-05, 5.804e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 13629, "check": "\"Ada Lovelace\"", "seconds": [7.141e-06, 7.132e-06, 7.226e-06, 6.656e-06, 6.767e-06, 7.141e-06, 7.15e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 357, "check": "compiled", "seconds": [0.0002858, 0.0002756, 0.0002707, 0.0002762, 0.000259, 0.0002806, 0.0002956]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 1824, "check": "true", "seconds": [5.362e-05, 5.463e-05, 5.513e-05, 5.749e-05, 5.882e-05, 5.789e-05, 5.838e-05]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 1693, "check": "compiled", "seconds": [6.096e-05, 6.177e-05, 6.043e-05, 6.063e-05, 6.136e-05, 6.078e-05, 5.49e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 6880, "check": "true", "seconds": [1.518e-05, 1.505e-05, 1.4e-05, 1.471e-05, 1.41e-05, 1.428e-05, 1.476e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 3910, "check": "compiled", "seconds": [2.45e-05, 2.443e-05, 2.523e-05, 2.594e-05, 2.606e-05, 2.597e-05, 2.611e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 5549, "check": "true", "seconds": [1.896e-05, 1.874e-05, 1.839e-05, 1.887e-05, 1.673e-05, 1.8e-05, 1.839e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 2375, "check": "compiled", "seconds": [4.124e-05, 4.131e-05, 4.189e-05, 4.161e-05, 4.249e-05, 4.473e-05, 4.287e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 831, "check": "true", "seconds": [0.000124, 0.000116, 0.0001199, 0.0001188, 0.0001195, 0.0001184, 0.0001202]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 8599, "check": "compiled", "seconds": [1.158e-05, 1.162e-05, 1.162e-05, 1.165e-05, 1.234e-05, 1.244e-05, 1.232e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 18018, "check": "60171", "seconds": [5.655e-06, 5.661e-06, 5.727e-06, 5.535e-06, 5.347e-06, 5.584e-06, 5.666e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 1802, "check": "compiled", "seconds": [5.541e-05, 5.452e-05, 5.444e-05, 5.591e-05, 5.596e-05, 5.505e-05, 5.501e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 146, "check": "11040", "seconds": [0.0006294, 0.0006753, 0.0007069, 0.0007768, 0.0007082, 0.0007719, 0.0007388]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 1653, "check": "compiled", "seconds": [5.374e-05, 5.579e-05, 5.889e-05, 5.987e-05, 6.116e-05, 6.406e-05, 6.031e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 13692, "check": "\"Ada Lovelace\"", "seconds": [7.488e-06, 7.399e-06, 7.431e-06, 7.435e-06, 7.156e-06, 7.235e-06, 7.104e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 379, "check": "compiled", "seconds": [0.0002791, 0.0002875, 0.0002867, 0.0002918, 0.000286, 0.0002952, 0.0002905]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 1621, "check": "true", "seconds": [6.135e-05, 6.138e-05, 6.111e-05, 6.149e-05, 6.16e-05, 6.775e-05, 5.836e-05]}
+    ]
+   ],
+   "memory": {
+    "baseline_kib": 3680,
+    "libraries": {
+     "celvet": 15072
+    }
+   }
+  },
+  "csharp": {
+   "runtime": "6.0.402",
+   "packages": {
+    "cel-java": "0.16.0",
+    "cel-java-checked": "0.16.0",
+    "cel-js": "0.8.2",
+    "cel-python": "0.5.0"
+   },
+   "checks": {
+    "celvet": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    }
+   },
+   "rounds": [
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 1556, "check": "compiled", "seconds": [3.472e-05, 3.487e-05, 3.544e-05, 3.44e-05, 3.801e-05, 3.715e-05, 4.056e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 17216, "check": "true", "seconds": [4.699e-06, 4.7e-06, 4.662e-06, 4.541e-06, 4.793e-06, 5.349e-06, 5.076e-06]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 5102, "check": "compiled", "seconds": [1.872e-05, 1.828e-05, 1.851e-05, 1.832e-05, 1.849e-05, 1.888e-05, 1.868e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 13755, "check": "true", "seconds": [7.473e-06, 7.498e-06, 7.535e-06, 7.269e-06, 7.443e-06, 7.771e-06, 7.197e-06]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 2937, "check": "compiled", "seconds": [3.646e-05, 3.415e-05, 3.396e-05, 3.256e-05, 3.177e-05, 3.189e-05, 3.1e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 2356, "check": "true", "seconds": [4.315e-05, 4.343e-05, 4.322e-05, 4.518e-05, 4.493e-05, 4.351e-05, 4.232e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 10671, "check": "compiled", "seconds": [9.279e-06, 9.22e-06, 9.834e-06, 9.48e-06, 9.176e-06, 9.082e-06, 8.956e-06]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 32229, "check": "60171", "seconds": [2.956e-06, 2.831e-06, 2.86e-06, 2.842e-06, 3.076e-06, 3.643e-06, 3.446e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 2511, "check": "compiled", "seconds": [3.614e-05, 3.642e-05, 3.693e-05, 3.854e-05, 3.883e-05, 3.853e-05, 3.87e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 236, "check": "11040", "seconds": [0.0004264, 0.0003996, 0.0004002, 0.0003998, 0.000409, 0.0004086, 0.0004093]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 3244, "check": "compiled", "seconds": [3.02e-05, 3.143e-05, 3.13e-05, 3.09e-05, 2.989e-05, 2.971e-05, 3.006e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 30797, "check": "\"Ada Lovelace\"", "seconds": [3.311e-06, 3.379e-06, 3.149e-06, 3.168e-06, 3.174e-06, 3.48e-06, 3.39e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 420, "check": "compiled", "seconds": [0.0002281, 0.0002319, 0.0002369, 0.0002308, 0.0002287, 0.0002276, 0.0002205]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 5156, "check": "true", "seconds": [1.976e-05, 1.965e-05, 1.944e-05, 1.977e-05, 2.223e-05, 2.043e-05, 2.02e-05]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 2325, "check": "compiled", "seconds": [2.795e-05, 2.771e-05, 3.083e-05, 2.907e-05, 2.775e-05, 2.727e-05, 2.937e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 22243, "check": "true", "seconds": [4.181e-06, 4.403e-06, 4.09e-06, 4.084e-06, 4.046e-06, 4.02e-06, 4.132e-06]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 6679, "check": "compiled", "seconds": [1.487e-05, 1.48e-05, 1.456e-05, 1.454e-05, 1.481e-05, 1.501e-05, 1.496e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 18878, "check": "true", "seconds": [5.306e-06, 5.323e-06, 5.255e-06, 5.322e-06, 4.808e-06, 5.048e-06, 5.269e-06]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 4123, "check": "compiled", "seconds": [2.409e-05, 2.321e-05, 2.419e-05, 2.416e-05, 2.42e-05, 2.396e-05, 2.412e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 2924, "check": "true", "seconds": [3.591e-05, 3.832e-05, 3.209e-05, 3.346e-05, 3.413e-05, 3.409e-05, 3.42e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 12893, "check": "compiled", "seconds": [7.697e-06, 7.378e-06, 7.487e-06, 7.532e-06, 8.271e-06, 7.952e-06, 7.892e-06]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 36526, "check": "60171", "seconds": [2.617e-06, 2.585e-06, 2.553e-06, 2.68e-06, 2.731e-06, 2.69e-06, 3.329e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 3121, "check": "compiled", "seconds": [3.242e-05, 3.424e-05, 3.085e-05, 3.142e-05, 3.095e-05, 3.141e-05, 2.951e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 260, "check": "11040", "seconds": [0.0003664, 0.000365, 0.000361, 0.0003666, 0.0003697, 0.0003661, 0.0003643]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 3782, "check": "compiled", "seconds": [2.623e-05, 2.637e-05, 2.625e-05, 2.631e-05, 2.569e-05, 2.589e-05, 2.601e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 35370, "check": "\"Ada Lovelace\"", "seconds": [2.779e-06, 2.698e-06, 2.552e-06, 2.723e-06, 2.788e-06, 2.766e-06, 2.782e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 493, "check": "compiled", "seconds": [0.000199, 0.0002014, 0.0002027, 0.0002047, 0.000202, 0.0002065, 0.0001999]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 5800, "check": "true", "seconds": [1.754e-05, 1.736e-05, 1.727e-05, 1.819e-05, 1.809e-05, 1.699e-05, 1.701e-05]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 2255, "check": "compiled", "seconds": [2.707e-05, 2.577e-05, 2.696e-05, 2.833e-05, 2.701e-05, 2.753e-05, 2.77e-05]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 21423, "check": "true", "seconds": [4.251e-06, 4.227e-06, 4.229e-06, 4.237e-06, 4.546e-06, 4.014e-06, 4.242e-06]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 6400, "check": "compiled", "seconds": [1.506e-05, 1.501e-05, 1.536e-05, 3.332e-05, 1.758e-05, 1.637e-05, 1.53e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 18575, "check": "true", "seconds": [5.296e-06, 5.321e-06, 5.256e-06, 5.639e-06, 5.345e-06, 4.997e-06, 5.194e-06]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 4040, "check": "compiled", "seconds": [2.418e-05, 2.513e-05, 2.436e-05, 2.374e-05, 2.34e-05, 2.391e-05, 2.473e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 2856, "check": "true", "seconds": [3.423e-05, 3.494e-05, 3.452e-05, 3.424e-05, 3.358e-05, 3.492e-05, 3.541e-05]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 12359, "check": "compiled", "seconds": [7.91e-06, 8.295e-06, 7.794e-06, 7.711e-06, 7.714e-06, 7.673e-06, 7.685e-06]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 37934, "check": "60171", "seconds": [2.484e-06, 2.49e-06, 2.512e-06, 2.444e-06, 2.5e-06, 2.549e-06, 2.555e-06]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 3245, "check": "compiled", "seconds": [3.026e-05, 3.112e-05, 3.151e-05, 3.139e-05, 3.035e-05, 3.105e-05, 3.1e-05]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 274, "check": "11040", "seconds": [0.0003553, 0.0003609, 0.0003644, 0.0003591, 0.0003382, 0.0003506, 0.0003426]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 3860, "check": "compiled", "seconds": [2.393e-05, 2.51e-05, 2.489e-05, 2.477e-05, 2.52e-05, 2.533e-05, 2.544e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 35222, "check": "\"Ada Lovelace\"", "seconds": [2.707e-06, 2.618e-06, 2.696e-06, 2.75e-06, 2.704e-06, 2.597e-06, 2.684e-06]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 485, "check": "compiled", "seconds": [0.0001984, 0.0002034, 0.0002023, 0.0002014, 0.0002167, 0.000208, 0.0002147]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 5634, "check": "true", "seconds": [1.728e-05, 1.738e-05, 1.756e-05, 1.75e-05, 1.761e-05, 1.634e-05, 1.667e-05]}
+    ]
+   ],
+   "memory": {
+    "baseline_kib": 36660,
+    "libraries": {
+     "celvet": 98808
+    }
+   }
+  },
+  "lua": {
+   "runtime": "Lua 5.4.6  Copyright (C) 1994-2023 Lua.org, PUC-Rio",
+   "packages": {
+    "cel-java": "0.16.0",
+    "cel-java-checked": "0.16.0",
+    "cel-js": "0.8.2",
+    "cel-python": "0.5.0"
+   },
+   "checks": {
+    "celvet": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    }
+   },
+   "rounds": [
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 81, "check": "compiled", "seconds": [0.001407, 0.00132, 0.00132, 0.001278, 0.001278, 0.001282, 0.001285]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 399, "check": "true", "seconds": [0.0002402, 0.0002677, 0.0002545, 0.0002314, 0.0002281, 0.0002256, 0.000222]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 177, "check": "compiled", "seconds": [0.0005918, 0.0005936, 0.0005622, 0.0005511, 0.0005272, 0.0005199, 0.0005659]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 619, "check": "true", "seconds": [0.000161, 0.0001608, 0.000163, 0.0001714, 0.0001649, 0.0001641, 0.0001606]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 116, "check": "compiled", "seconds": [0.0008657, 0.0008466, 0.001008, 0.001056, 0.0009987, 0.0009395, 0.0008951]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 78, "check": "true", "seconds": [0.001245, 0.001216, 0.001182, 0.001174, 0.001203, 0.001178, 0.001176]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 415, "check": "compiled", "seconds": [0.0002479, 0.0002414, 0.0002415, 0.0002511, 0.0002474, 0.0002413, 0.0002362]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 1851, "check": "60171", "seconds": [5.6e-05, 5.519e-05, 4.966e-05, 4.829e-05, 4.83e-05, 5.477e-05, 5.795e-05]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 98, "check": "compiled", "seconds": [0.001027, 0.001017, 0.0009832, 0.0009291, 0.0009256, 0.0009751, 0.001009]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 16, "check": "11040", "seconds": [0.005996, 0.006055, 0.006062, 0.005895, 0.005915, 0.005726, 0.006146]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 100, "check": "compiled", "seconds": [0.00113, 0.001048, 0.001078, 0.001073, 0.001077, 0.001072, 0.00111]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 497, "check": "\"Ada Lovelace\"", "seconds": [0.0001975, 0.0001956, 0.0001998, 0.0001966, 0.0001962, 0.0001939, 0.0001918]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 15, "check": "compiled", "seconds": [0.006419, 0.006422, 0.006407, 0.006275, 0.006383, 0.006409, 0.006238]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 207, "check": "true", "seconds": [0.0004899, 0.0004601, 0.0004815, 0.0004854, 0.0004914, 0.0005138, 0.0004344]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 81, "check": "compiled", "seconds": [0.001205, 0.001305, 0.001204, 0.001165, 0.001223, 0.001247, 0.001236]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 425, "check": "true", "seconds": [0.0002355, 0.0002303, 0.0002328, 0.000242, 0.000237, 0.0002328, 0.0002266]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 190, "check": "compiled", "seconds": [0.0005331, 0.0005196, 0.0005302, 0.0005352, 0.0005435, 0.0005481, 0.0005353]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 640, "check": "true", "seconds": [0.0001608, 0.0001612, 0.0001607, 0.0001623, 0.0001853, 0.0001756, 0.0001613]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 117, "check": "compiled", "seconds": [0.0008266, 0.0008311, 0.0008241, 0.0008099, 0.0008246, 0.0008378, 0.0008457]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 86, "check": "true", "seconds": [0.001043, 0.001044, 0.001082, 0.001172, 0.001164, 0.001172, 0.001115]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 433, "check": "compiled", "seconds": [0.0002359, 0.0002381, 0.000239, 0.0002387, 0.0002387, 0.0002406, 0.0002411]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 1797, "check": "60171", "seconds": [5.076e-05, 5.466e-05, 5.391e-05, 5.772e-05, 5.761e-05, 5.735e-05, 6.122e-05]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 98, "check": "compiled", "seconds": [0.001, 0.0009488, 0.0009687, 0.0009762, 0.0009445, 0.0009797, 0.001003]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 17, "check": "11040", "seconds": [0.006271, 0.006234, 0.006325, 0.006341, 0.006342, 0.005992, 0.006153]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 91, "check": "compiled", "seconds": [0.001079, 0.001091, 0.001106, 0.001149, 0.001104, 0.001107, 0.001114]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 519, "check": "\"Ada Lovelace\"", "seconds": [0.0001894, 0.0001845, 0.0001943, 0.0001789, 0.0001957, 0.0002139, 0.0001844]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 14, "check": "compiled", "seconds": [0.007589, 0.006282, 0.006204, 0.006188, 0.00637, 0.006756, 0.006268]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 224, "check": "true", "seconds": [0.000446, 0.0004527, 0.0004472, 0.0004615, 0.0005005, 0.0005155, 0.0005689]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 82, "check": "compiled", "seconds": [0.001239, 0.001239, 0.001209, 0.001262, 0.001275, 0.001278, 0.001259]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 428, "check": "true", "seconds": [0.0002359, 0.0002255, 0.0002623, 0.0002378, 0.0002254, 0.0002324, 0.0002264]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 177, "check": "compiled", "seconds": [0.000551, 0.0005584, 0.0005465, 0.0005596, 0.000564, 0.0005688, 0.0005746]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 597, "check": "true", "seconds": [0.0001654, 0.0001552, 0.00016, 0.000165, 0.0001665, 0.0001664, 0.0001664]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 113, "check": "compiled", "seconds": [0.0008665, 0.0008824, 0.0007554, 0.0007708, 0.0007924, 0.0008902, 0.001074]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 81, "check": "true", "seconds": [0.001124, 0.001046, 0.001033, 0.001288, 0.001102, 0.001098, 0.001094]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 442, "check": "compiled", "seconds": [0.0002306, 0.0002317, 0.000224, 0.0002184, 0.0002163, 0.0002272, 0.0002318]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 1769, "check": "60171", "seconds": [5.618e-05, 5.641e-05, 5.486e-05, 5.359e-05, 5.231e-05, 5.216e-05, 5.285e-05]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 109, "check": "compiled", "seconds": [0.0009279, 0.001018, 0.0009821, 0.0011, 0.001, 0.0009308, 0.0009559]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 16, "check": "11040", "seconds": [0.006283, 0.006361, 0.006173, 0.006143, 0.006247, 0.007418, 0.006255]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 95, "check": "compiled", "seconds": [0.001056, 0.001094, 0.001097, 0.001001, 0.001018, 0.001029, 0.001071]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 495, "check": "\"Ada Lovelace\"", "seconds": [0.0001909, 0.000193, 0.0001969, 0.0001997, 0.0001978, 0.0002011, 0.0001931]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 15, "check": "compiled", "seconds": [0.006767, 0.006824, 0.007035, 0.006585, 0.006514, 0.0066, 0.006519]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 197, "check": "true", "seconds": [0.0005227, 0.0005087, 0.0004945, 0.0005014, 0.0004988, 0.0005034, 0.0005054]}
+    ]
+   ],
+   "memory": {
+    "baseline_kib": 3296,
+    "libraries": {
+     "celvet": 27140
+    }
+   }
+  },
+  "rust": {
+   "runtime": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+   "packages": {
+    "cel-java": "0.16.0",
+    "cel-java-checked": "0.16.0",
+    "cel-js": "0.8.2",
+    "cel-python": "0.5.0"
+   },
+   "checks": {
+    "celvet": {
+     "policy": "true",
+     "rbac": "true",
+     "k8s": "true",
+     "arith": "60171",
+     "items": "11040",
+     "strings": "\"Ada Lovelace\"",
+     "allowlist": "true"
+    }
+   },
+   "rounds": [
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 875, "check": "compiled", "seconds": [0.0001112, 0.0001082, 0.000105, 0.0001046, 0.0001052, 0.0001059, 0.0001038]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 3689, "check": "true", "seconds": [2.838e-05, 2.806e-05, 2.772e-05, 2.74e-05, 2.703e-05, 2.716e-05, 2.652e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 1715, "check": "compiled", "seconds": [6.142e-05, 5.886e-05, 5.891e-05, 5.547e-05, 5.635e-05, 5.683e-05, 5.68e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 2843, "check": "true", "seconds": [3.56e-05, 3.605e-05, 3.686e-05, 3.512e-05, 3.383e-05, 3.363e-05, 3.371e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 1061, "check": "compiled", "seconds": [9.351e-05, 9.517e-05, 9.643e-05, 0.0001068, 0.0001014, 9.972e-05, 9.742e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 428, "check": "true", "seconds": [0.0002362, 0.0002328, 0.0002387, 0.0003021, 0.0002685, 0.0002566, 0.0002481]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 3381, "check": "compiled", "seconds": [3.009e-05, 2.914e-05, 2.937e-05, 2.74e-05, 2.635e-05, 2.621e-05, 2.628e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 10255, "check": "60171", "seconds": [9.488e-06, 9.598e-06, 9.766e-06, 9.686e-06, 9.919e-06, 9.81e-06, 1.006e-05]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 861, "check": "compiled", "seconds": [0.0001141, 0.000115, 0.0001199, 0.0001194, 0.0001265, 0.0001161, 0.0001129]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 78, "check": "11040", "seconds": [0.001291, 0.001298, 0.001325, 0.00126, 0.001297, 0.001313, 0.001339]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 1169, "check": "compiled", "seconds": [8.297e-05, 8.417e-05, 8.956e-05, 8.963e-05, 8.635e-05, 8.364e-05, 8.629e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 8452, "check": "\"Ada Lovelace\"", "seconds": [1.191e-05, 1.2e-05, 1.214e-05, 1.207e-05, 1.108e-05, 1.177e-05, 1.191e-05]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 147, "check": "compiled", "seconds": [0.0006746, 0.0006711, 0.0006893, 0.0006447, 0.0006541, 0.0006799, 0.0006673]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 806, "check": "true", "seconds": [0.0001231, 0.0001261, 0.0001254, 0.0001263, 0.0001157, 0.0001188, 0.0001209]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 1005, "check": "compiled", "seconds": [0.0001044, 0.0001008, 0.0001027, 0.0001007, 9.592e-05, 0.000103, 0.0001047]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 3562, "check": "true", "seconds": [2.711e-05, 2.769e-05, 2.678e-05, 2.619e-05, 2.707e-05, 2.77e-05, 2.878e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 1679, "check": "compiled", "seconds": [6.044e-05, 6.052e-05, 6.391e-05, 6.127e-05, 6.065e-05, 6.136e-05, 6.09e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 2788, "check": "true", "seconds": [3.531e-05, 3.566e-05, 3.682e-05, 3.654e-05, 3.51e-05, 3.559e-05, 3.841e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 1070, "check": "compiled", "seconds": [9.098e-05, 9.386e-05, 8.76e-05, 9.419e-05, 8.995e-05, 9.245e-05, 9.292e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 414, "check": "true", "seconds": [0.0002379, 0.0002385, 0.000245, 0.0002306, 0.0002401, 0.0002428, 0.0002451]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 3519, "check": "compiled", "seconds": [2.816e-05, 2.807e-05, 2.809e-05, 2.89e-05, 2.869e-05, 2.8e-05, 2.891e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 9736, "check": "60171", "seconds": [1.018e-05, 1.009e-05, 1.027e-05, 1.042e-05, 1.053e-05, 1.06e-05, 1.045e-05]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 831, "check": "compiled", "seconds": [0.0001207, 0.0001215, 0.0001415, 0.00012, 0.0001227, 0.0001207, 0.000121]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 72, "check": "11040", "seconds": [0.001382, 0.001297, 0.001326, 0.001308, 0.001376, 0.001382, 0.001412]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 1088, "check": "compiled", "seconds": [9.243e-05, 8.562e-05, 8.823e-05, 8.883e-05, 8.946e-05, 8.981e-05, 9.148e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 8296, "check": "\"Ada Lovelace\"", "seconds": [1.211e-05, 1.188e-05, 1.187e-05, 1.238e-05, 1.171e-05, 1.208e-05, 1.19e-05]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 145, "check": "compiled", "seconds": [0.0006826, 0.0007106, 0.0006995, 0.0006577, 0.000693, 0.0006929, 0.0006936]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 790, "check": "true", "seconds": [0.0001235, 0.0001278, 0.000129, 0.0001292, 0.0001294, 0.0001306, 0.0001309]}
+    ],
+    [
+     {"library": "celvet", "task": "compile", "workload": "policy", "inner": 967, "check": "compiled", "seconds": [0.0001056, 0.0001061, 0.0001086, 0.0001089, 0.0001097, 0.0001051, 0.0001041]},
+     {"library": "celvet", "task": "eval", "workload": "policy", "inner": 3693, "check": "true", "seconds": [2.849e-05, 2.842e-05, 2.881e-05, 2.702e-05, 2.746e-05, 2.782e-05, 2.791e-05]},
+     {"library": "celvet", "task": "compile", "workload": "rbac", "inner": 1658, "check": "compiled", "seconds": [6.035e-05, 5.872e-05, 6.222e-05, 6.051e-05, 5.907e-05, 5.966e-05, 5.971e-05]},
+     {"library": "celvet", "task": "eval", "workload": "rbac", "inner": 2691, "check": "true", "seconds": [3.73e-05, 3.747e-05, 3.803e-05, 3.701e-05, 3.528e-05, 3.571e-05, 3.637e-05]},
+     {"library": "celvet", "task": "compile", "workload": "k8s", "inner": 1075, "check": "compiled", "seconds": [9.364e-05, 9.505e-05, 9.685e-05, 9.2e-05, 9.848e-05, 9.569e-05, 9.547e-05]},
+     {"library": "celvet", "task": "eval", "workload": "k8s", "inner": 397, "check": "true", "seconds": [0.0002611, 0.0002519, 0.0002586, 0.0002359, 0.0002421, 0.000243, 0.0002439]},
+     {"library": "celvet", "task": "compile", "workload": "arith", "inner": 3550, "check": "compiled", "seconds": [2.822e-05, 2.831e-05, 2.866e-05, 2.835e-05, 2.912e-05, 2.951e-05, 2.841e-05]},
+     {"library": "celvet", "task": "eval", "workload": "arith", "inner": 9601, "check": "60171", "seconds": [1.037e-05, 1.038e-05, 1.111e-05, 1.104e-05, 1.066e-05, 1.04e-05, 1.049e-05]},
+     {"library": "celvet", "task": "compile", "workload": "items", "inner": 838, "check": "compiled", "seconds": [0.000118, 0.0001184, 0.0001186, 0.0001184, 0.000118, 0.0001215, 0.000118]},
+     {"library": "celvet", "task": "eval", "workload": "items", "inner": 72, "check": "11040", "seconds": [0.001371, 0.001373, 0.001381, 0.001372, 0.001404, 0.001389, 0.001379]},
+     {"library": "celvet", "task": "compile", "workload": "strings", "inner": 1110, "check": "compiled", "seconds": [8.986e-05, 9.084e-05, 9.165e-05, 9.035e-05, 8.868e-05, 9.195e-05, 9.074e-05]},
+     {"library": "celvet", "task": "eval", "workload": "strings", "inner": 8061, "check": "\"Ada Lovelace\"", "seconds": [1.234e-05, 1.248e-05, 1.244e-05, 1.233e-05, 1.223e-05, 1.235e-05, 1.235e-05]},
+     {"library": "celvet", "task": "compile", "workload": "allowlist", "inner": 140, "check": "compiled", "seconds": [0.0007102, 0.0007099, 0.0007576, 0.0007106, 0.0007097, 0.0007127, 0.0007112]},
+     {"library": "celvet", "task": "eval", "workload": "allowlist", "inner": 797, "check": "true", "seconds": [0.0001242, 0.0001272, 0.0001304, 0.0001285, 0.0001278, 0.0001248, 0.0001307]}
+    ]
+   ],
+   "memory": {
+    "baseline_kib": 2996,
+    "libraries": {
+     "celvet": 17624
+    }
+   }
+  }
+ },
+ "started": "2026-12-22T21:32:50+00:00",
+ "finished": "2026-12-22T21:33:40+00:00",
+ "machine": {
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "cores": 8,
+  "memory_gib": 7.6,
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "where": "container"
+ },
+ "settings": {
+  "warmup_ms": 300,
+  "sample_ms": 100,
+  "samples": 7,
+  "budget_ms": 3000,
+  "rounds": 3
+ },
+ "temper": "temper 0.7.0-alpha.0.0",
+ "celvet": "fdeecfa",
+ "workloads": [
+  {
+   "name": "policy",
+   "about": "the tour's access policy: has, in, startsWith, and an RE2 pattern",
+   "expression": "has(request.user) && ( 'admin' in request.user.roles || request.method == 'GET' && request.path.startsWith('/docs/') || request.method == 'PUT' && request.path.matches('^/docs/[a-z0-9-]+$') && request.user.name == request.owner)",
+   "expect": "true"
+  },
+  {
+   "name": "rbac",
+   "about": "role check with exists, in, and field selection",
+   "expression": "request.user.roles.exists(r, r in ['admin', 'editor', 'writer']) && (request.method == 'GET' || request.owner == request.user.name) && !('banned' in request.user.roles)",
+   "expect": "true"
+  },
+  {
+   "name": "k8s",
+   "about": "a Kubernetes-style validation rule over 8 containers, nested all",
+   "expression": "spec.minReplicas <= spec.replicas && spec.replicas <= spec.maxReplicas && spec.containers.all(c, c.image.startsWith('registry.example.com/') && c.memory <= 2048 && c.ports.all(p, p > 1024 && p < 65536)) && spec.containers.exists_one(c, c.name == 'c3')",
+   "expect": "true"
+  },
+  {
+   "name": "arith",
+   "about": "64-bit integer arithmetic, with integer division",
+   "expression": "(a * 31 + b) % 1000 + (a - b) * c - a / c",
+   "expect": "60171"
+  },
+  {
+   "name": "items",
+   "about": "filter, map, all, and exists_one over 50 maps",
+   "expression": "size(items.filter(i, i.qty > 5 && i.price < 20)) + size(items.map(i, i.price * i.qty).filter(t, t > 100)) + (items.all(i, i.price > 0) ? 1000 : 0) + (items.exists_one(i, i.sku == 's-42') ? 10000 : 0)",
+   "expect": "11040"
+  },
+  {
+   "name": "strings",
+   "about": "string concatenation, functions, and an RE2 pattern",
+   "expression": "email.endsWith('@example.com') && email.matches('^[a-z.]+@example[.]com$') && size(email) == 24 && last.contains('lace') ? first + ' ' + last : 'unknown'",
+   "expect": "\"Ada Lovelace\""
+  },
+  {
+   "name": "allowlist",
+   "about": "a name in a 200-string list literal: long source, linear search",
+   "expression": "request.user.name in ['user-000', 'user-001', 'user-002', 'user-003', 'user-004', 'user-005', 'user-006', 'user-007', 'user-008', 'user-009', 'user-010', 'user-011', 'user-012', 'user-013', 'user-014', 'user-015', 'user-016', 'user-017', 'user-018', 'user-019', 'user-020', 'user-021', 'user-022', 'user-023', 'user-024', 'user-025', 'user-026', 'user-027', 'user-028', 'user-029', 'user-030', 'user-031', 'user-032', 'user-033', 'user-034', 'user-035', 'user-036', 'user-037', 'user-038', 'user-039', 'user-040', 'user-041', 'user-042', 'user-043', 'user-044', 'user-045', 'user-046', 'user-047', 'user-048', 'user-049', 'user-050', 'user-051', 'user-052', 'user-053', 'user-054', 'user-055', 'user-056', 'user-057', 'user-058', 'user-059', 'user-060', 'user-061', 'user-062', 'user-063', 'user-064', 'user-065', 'user-066', 'user-067', 'user-068', 'user-069', 'user-070', 'user-071', 'user-072', 'user-073', 'user-074', 'user-075', 'user-076', 'user-077', 'user-078', 'user-079', 'user-080', 'user-081', 'user-082', 'user-083', 'user-084', 'user-085', 'user-086', 'user-087', 'user-088', 'user-089', 'user-090', 'user-091', 'user-092', 'user-093', 'user-094', 'user-095', 'user-096', 'user-097', 'user-098', 'user-099', 'user-100', 'user-101', 'user-102', 'user-103', 'user-104', 'user-105', 'user-106', 'user-107', 'user-108', 'user-109', 'user-110', 'user-111', 'user-112', 'user-113', 'user-114', 'user-115', 'user-116', 'user-117', 'user-118', 'user-119', 'user-120', 'user-121', 'user-122', 'user-123', 'user-124', 'user-125', 'user-126', 'user-127', 'user-128', 'user-129', 'user-130', 'user-131', 'user-132', 'user-133', 'user-134', 'user-135', 'user-136', 'user-137', 'user-138', 'user-139', 'user-140', 'user-141', 'user-142', 'user-143', 'user-144', 'user-145', 'user-146', 'user-147', 'user-148', 'user-149', 'alice', 'user-150', 'user-151', 'user-152', 'user-153', 'user-154', 'user-155', 'user-156', 'user-157', 'user-158', 'user-159', 'user-160', 'user-161', 'user-162', 'user-163', 'user-164', 'user-165', 'user-166', 'user-167', 'user-168', 'user-169', 'user-170', 'user-171', 'user-172', 'user-173', 'user-174', 'user-175', 'user-176', 'user-177', 'user-178', 'user-179', 'user-180', 'user-181', 'user-182', 'user-183', 'user-184', 'user-185', 'user-186', 'user-187', 'user-188', 'user-189', 'user-190', 'user-191', 'user-192', 'user-193', 'user-194', 'user-195', 'user-196', 'user-197', 'user-198'] && request.method in ['GET', 'PUT']",
+   "expect": "true"
+  }
+ ]
+}

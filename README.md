@@ -112,6 +112,12 @@ their output (see [demos](demos/README.md)):
 
     uv run demos/run.py [LANGUAGE ...]
 
+Benchmark Celvet against cel-java, cel-js, and cel-python, after the
+same builds (see [bench](bench/README.md); results in
+[docs/benchmarks.md](docs/benchmarks.md)):
+
+    uv run scripts/bench.py [LANGUAGE ...]
+
 After changing the conversion scripts or `tests/conformance/skips.toml`,
 regenerate the JSON and the tests:
 
