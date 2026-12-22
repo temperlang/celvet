@@ -89,6 +89,7 @@ static std::string show(Value const & value) {
   return out.str();
 }
 
+// snippet: run
 // Compiles and evaluates `source`, printing the result or the error.
 // Temper's errors come back in an Expected, the error or the value.
 static void run(std::string const & source, Vars const & vars, std::shared_ptr<celvet::CelEnv> const & env = nullptr) {
@@ -110,6 +111,7 @@ static void run(std::string const & source, Vars const & vars, std::shared_ptr<c
     std::cout << "error: " << value.error()->message.str() << "\n";
   }
 }
+// end snippet
 
 struct User {
   std::string name;
@@ -188,6 +190,7 @@ int main() {
   run("limit * 2", variables({{"acme.limit", integer(10)}}), celvet::CelEnv::make(Str("acme")));
 
   std::cout << "\n== An access policy, compiled once\n";
+  // snippet: policy
   auto policy = celvet::CelProgram::compile(R"(has(request.user) && (
   'admin' in request.user.roles
   || request.method == 'GET' && request.path.startsWith('/docs/')
@@ -195,7 +198,9 @@ int main() {
     && request.path.matches('^/docs/[a-z0-9-]+$')
     && request.user.name == request.owner
 ))").value();
+  // end snippet
   std::cout << policy->source.str() << "\n";
+  // snippet: policy
   User reader{"alice", {"reader"}};
   User admin{"carol", {"admin"}};
   std::vector<Request> requests = {
@@ -217,5 +222,6 @@ int main() {
       std::cout << label << ": deny (" << allowed.error()->message.str() << ")\n";
     }
   }
+  // end snippet
   return 0;
 }

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Celvet: CEL, the same in every language</title>
+  <meta name="description" content="One CEL (Common Expression Language) implementation, identical in C++, C#, Java, JavaScript, Lua, Python, and Rust, checked against CEL's conformance suite on every one. Try it live in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Celvet, the regex parser, std/regex, and Temper's runtime, for the playground. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "celvet": "./lib/celvet/index.js",
+        "@temperlang/core": "./lib/temper-core/index.js",
+        "@temperlang/std/regex": "./lib/std/regex.js",
+        "temper-regex-parser/re2": "./lib/temper-regex-parser/re2.js",
+        "temper-regex-parser/shared": "./lib/temper-regex-parser/shared.js"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+  <!-- Without script, every language's code shows, one after another, and the playground can't run. -->
+  <noscript><style>.lang-panel[hidden] { display: block !important; } .tabs, .chips { display: none !important; }</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#try">Skip to trying it</a>
+  <header class="top">
+    <div class="wrap bar">
+      <p class="brand"><a href="#">Celvet</a></p>
+      <nav aria-label="Sections">
+        <a href="#try">Try it</a>
+        <a href="#safe">Safe by design</a>
+        <a href="#conformance">Conformance</a>
+        <a href="#start">Get started</a>
+        <a href="https://github.com/temperlang/celvet">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="opening" aria-labelledby="title">
+    <div class="wrap">
+      <p class="slogan">
+        <strong>Muscle memory for AI.</strong>
+        <span>Solve it once in Temper, and every language remembers.</span>
+      </p>
+      <h1 id="title">One CEL, the same in seven languages.</h1>
+      <p class="lead">
+        <a href="https://cel.dev/">CEL</a>, the Common Expression Language,
+        is the small, safe expression language behind Kubernetes validation
+        rules, Google Cloud IAM conditions, Envoy, and Protovalidate.
+        Celvet is CEL written once and identical in C++, C#, Java,
+        JavaScript, Lua, Python, and Rust, with no protobuf dependency.
+        It passes <strong><!--CONF_RUN--> cases of CEL&#8217;s own
+        conformance suite</strong> in every one of those languages, so a
+        rule gives the same answer, or the same error, wherever it runs.
+      </p>
+      <div class="hero-grid">
+        <div class="hero-code">
+          <p class="label">The tour&#8217;s access policy, compiled once and checked against six requests, in each language</p>
+<!--HERO_CODE-->
+        </div>
+        <div class="hero-out">
+          <p class="label">What every one of them prints</p>
+<!--HERO_RUN-->
+          <p class="small-note">
+            The last two fail closed: a request with no owner makes
+            the rule an error, and one with no user makes it false.
+          </p>
+        </div>
+      </div>
+      <p class="punch">Write the rule once. Every service agrees on it, whatever it&#8217;s written in.</p>
+    </div>
+  </section>
+
+  <main>
+    <section id="try" aria-labelledby="try-title">
+      <div class="wrap">
+        <h2 id="try-title">Try it</h2>
+        <p>
+          This is Celvet&#8217;s JavaScript build, running in this page.
+          Edit the expression or its variables, and the result updates as
+          you type. Nothing leaves your browser.
+        </p>
+        <label for="play-source" class="pane-title">CEL expression</label>
+        <textarea id="play-source" class="play-source" rows="7" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"><!--PLAY_SOURCE--></textarea>
+        <ul class="chips" aria-label="Examples from the tour">
+<!--PLAY_CHIPS-->
+        </ul>
+        <div class="panes">
+          <div class="pane">
+            <label for="play-vars" class="pane-title">Variables, as JSON</label>
+            <textarea id="play-vars" data-loaded="<!--PLAY_VARS_ID-->" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"><!--PLAY_VARS--></textarea>
+            <p class="status" id="play-vars-status" aria-live="polite"></p>
+            <p class="small-note">
+              Whole numbers are <code>int</code>s, and numbers with a
+              fraction or an exponent <code>double</code>s. Objects are
+              maps with string keys.
+            </p>
+          </div>
+          <div class="pane pane-out">
+            <h3 class="pane-title" id="play-out-title">Result <span class="count" id="play-type"><!--PLAY_TYPE--></span></h3>
+            <div id="play-output" aria-live="polite" aria-labelledby="play-out-title">
+<!--PLAY_OUTPUT-->
+            </div>
+          </div>
+        </div>
+        <script type="application/json" id="play-all-vars"><!--PLAY_ALL_VARS--></script>
+        <p class="small-note" id="play-note">
+          The result above was made when this page was built, by running
+          the same JavaScript in Node; editing makes it again, here. The
+          examples are the tour&#8217;s, which CI runs in all seven
+          languages.
+        </p>
+        <h3>In your code</h3>
+        <p>
+          Compile an expression once, and evaluate it with any number of
+          variables. An expression that isn&#8217;t valid CEL fails when it
+          compiles, with a message and an offset. Evaluating gives the
+          value, or throws the error the expression ended in, so a host
+          never mistakes an error for a value. The tour runs every
+          expression this way:
+        </p>
+<!--RUN_CODE-->
+      </div>
+    </section>
+
+    <section id="safe" aria-labelledby="safe-title">
+      <div class="wrap">
+        <h2 id="safe-title">Safe by design</h2>
+        <p>
+          CEL is made for running rules that other people write: a
+          policy in a config file, a filter typed into a form. Celvet
+          keeps its guarantees in every language.
+        </p>
+        <ul class="reasons">
+          <li>
+            <strong>No loops, no side effects.</strong>
+            An expression can&#8217;t loop forever, call out, or change
+            anything. It reads the variables you give it and calls
+            only CEL&#8217;s standard functions.
+          </li>
+          <li>
+            <strong>Overflow is an error.</strong>
+            <code>int</code> and <code>uint</code> are 64 bits in every
+            language, Lua and JavaScript included, and never wrap:
+            <code>9223372036854775807 + 1</code> is an error, not a
+            negative number.
+          </li>
+          <li>
+            <strong>Errors are values.</strong>
+            Inside an expression, a missing key or a division by zero is
+            a value that <code>&amp;&amp;</code> and <code>||</code> can
+            absorb, as CEL says. One left at the end is thrown, so rules
+            fail closed.
+          </li>
+          <li>
+            <strong>One reading of each pattern.</strong>
+            <code>matches</code> reads patterns as RE2 syntax with one
+            parser, written in Temper, so every language accepts the
+            same patterns and rejects the same mistakes.
+          </li>
+          <li>
+            <strong>Plain values, no protobuf.</strong>
+            Variables are CEL&#8217;s own values: null, bools, numbers,
+            strings, bytes, lists, and maps, built from your
+            language&#8217;s data, as each tour shows.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="conformance" aria-labelledby="conformance-title">
+      <div class="wrap">
+        <h2 id="conformance-title">Tested against CEL&#8217;s own suite</h2>
+        <p>
+          Celvet&#8217;s tests include CEL&#8217;s conformance suite,
+          <a href="https://github.com/cel-expr/cel-conformance">cel-conformance</a>,
+          vendored at a fixed commit, and CI runs them in all seven
+          languages. Of its <!--CONF_TOTAL--> cases,
+          <strong><!--CONF_RUN--> run, and pass, everywhere.</strong>
+          The rest are skipped for now, each with its reason:
+        </p>
+        <ul class="skips">
+<!--CONF_SKIPPED-->
+        </ul>
+        <p class="small-note">
+          Celvet aims for cel-go&#8217;s semantics. The
+          <a href="https://github.com/temperlang/celvet/blob/main/docs/plan.md">plan</a>
+          has every design decision, what comes next, and the open
+          questions.
+        </p>
+      </div>
+    </section>
+
+    <section id="start" aria-labelledby="start-title">
+      <div class="wrap">
+        <h2 id="start-title">Get started</h2>
+        <p>
+          <strong>Celvet isn&#8217;t released yet.</strong> There are no
+          packages to install, and it&#8217;s built with Temper&#8217;s new
+          compiler, which isn&#8217;t released either. For now, build the
+          compiler from source at the commit Celvet&#8217;s CI pins (see
+          <a href="https://github.com/temperlang/celvet/blob/main/.github/workflows/test.yml">test.yml</a>),
+          clone Celvet with <code>git clone --recurse-submodules</code>,
+          then build it for your language and depend on it by path, as
+          each tour does:
+        </p>
+<!--START-->
+        <p class="small-note">
+          Every language calls it the same way:
+          <code>CelProgram.compile(source)</code> and
+          <code>program.evaluate(variables)</code>, as
+          <code>CelProgram.Compile</code> and <code>Evaluate</code> in C#,
+          and <code>CelProgram::compile</code> in C++ and Rust.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>
+        Celvet is open source, at
+        <a href="https://github.com/temperlang/celvet">github.com/temperlang/celvet</a>,
+        under <a href="https://github.com/temperlang/celvet/blob/main/LICENSE-APACHE">Apache-2.0</a>
+        or <a href="https://github.com/temperlang/celvet/blob/main/LICENSE-MIT">MIT</a>.
+        Its copies of CEL&#8217;s conformance suite and language definition
+        keep their own license; see
+        <a href="https://github.com/temperlang/celvet/blob/main/NOTICE">NOTICE</a>.
+        CEL is Google&#8217;s; Celvet is an independent implementation.
+      </p>
+      <p class="small-note">
+        Beta, as every Temper library is until Temper&#8217;s translations
+        reach 1.0, so the API may change. Made with
+        <a href="https://temperlang.dev/">Temper</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

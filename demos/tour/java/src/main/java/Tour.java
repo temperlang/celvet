@@ -56,6 +56,7 @@ public class Tour {
         };
     }
 
+    // snippet: run
     /** Compiles and evaluates `source`, printing the result or the error. */
     static void run(String source, Map<String, CelValue> vars, CelEnv env) {
         System.out.println("> " + source);
@@ -68,6 +69,7 @@ public class Tour {
             System.out.println("error: " + error.getMessage());
         }
     }
+    // end snippet
 
     static void run(String source, Map<String, CelValue> vars) {
         run(source, vars, null);
@@ -148,6 +150,7 @@ public class Tour {
 
         System.out.println();
         System.out.println("== An access policy, compiled once");
+        // snippet: policy
         CelProgram policy = CelProgram.compile("""
             has(request.user) && (
               'admin' in request.user.roles
@@ -156,7 +159,9 @@ public class Tour {
                 && request.path.matches('^/docs/[a-z0-9-]+$')
                 && request.user.name == request.owner
             )""");
+        // end snippet
         System.out.println(policy.getSource());
+        // snippet: policy
         User reader = new User("alice", List.of("reader"));
         List<Request> requests = List.of(
             new Request("GET", "/docs/intro", reader, null),
@@ -177,5 +182,6 @@ public class Tour {
                 System.out.println(label + ": deny (" + error.getMessage() + ")");
             }
         }
+        // end snippet
     }
 }

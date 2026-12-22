@@ -22,7 +22,10 @@ Each builds its variables the way its language holds data: Python,
 JavaScript, and Lua convert plain data (JavaScript's ints are bigints),
 and C++, C#, Java, and Rust convert typed requests. `run.py` runs each
 one and compares what it prints with `tour/expected.txt`, so the tours
-double as a cross-language test.
+double as a cross-language test. The site (`site/`) shows each tour's
+`policy` and `run` parts, between `snippet:` comments, in every
+language, and checks its playground against `expected.txt`, with the
+Python tour's variables.
 
 First build the libraries from the repo's top, with
 [Temper](https://temperlang.dev/):

@@ -82,6 +82,7 @@ def show(value: CelValue) -> str:
             return f"<{type_name(value)}>"
 
 
+# snippet: run
 def run(source: str, vars: dict[str, CelValue], env: CelEnv | None = None) -> None:
     """Compiles and evaluates `source`, printing the result or the error."""
     print(f"> {source}")
@@ -92,6 +93,7 @@ def run(source: str, vars: dict[str, CelValue], env: CelEnv | None = None) -> No
         print(f"syntax error at {error.offset}: {error.message}")
     except CelEvaluationError as error:
         print(f"error: {error.message}")
+# end snippet
 
 
 ada = variables(
@@ -152,6 +154,7 @@ run("limit * 2", variables({"acme.limit": 10}), CelEnv(container="acme"))
 
 print()
 print("== An access policy, compiled once")
+# snippet: policy
 policy = CelProgram.compile(
     """\
 has(request.user) && (
@@ -162,7 +165,9 @@ has(request.user) && (
     && request.user.name == request.owner
 )"""
 )
+# end snippet
 print(policy.source)
+# snippet: policy
 reader = {"name": "alice", "roles": ["reader"]}
 requests: list[dict[str, Native]] = [
     {"method": "GET", "path": "/docs/intro", "user": reader},
@@ -182,3 +187,4 @@ for request in requests:
         print(f"{label}: {'allow' if isinstance(allowed, CelBool) and allowed.value else 'deny'}")
     except CelEvaluationError as error:
         print(f"{label}: deny ({error.message})")
+# end snippet

@@ -72,6 +72,7 @@ function show(value) {
   return `<${typeName(value)}>`;
 }
 
+// snippet: run
 // Compiles and evaluates `source`, printing the result or the error.
 function run(source, vars, env) {
   console.log(`> ${source}`);
@@ -88,6 +89,7 @@ function run(source, vars, env) {
     }
   }
 }
+// end snippet
 
 const ada = variables({
   name: "Ada",
@@ -145,6 +147,7 @@ run("limit * 2", variables({ "acme.limit": 10n }), CelEnv.new({ container: "acme
 
 console.log();
 console.log("== An access policy, compiled once");
+// snippet: policy
 const policy = CelProgram.compile(`has(request.user) && (
   'admin' in request.user.roles
   || request.method == 'GET' && request.path.startsWith('/docs/')
@@ -152,7 +155,9 @@ const policy = CelProgram.compile(`has(request.user) && (
     && request.path.matches('^/docs/[a-z0-9-]+$')
     && request.user.name == request.owner
 )`);
+// end snippet
 console.log(policy.source);
+// snippet: policy
 const reader = { name: "alice", roles: ["reader"] };
 const requests = [
   { method: "GET", path: "/docs/intro", user: reader },
@@ -173,3 +178,4 @@ for (const request of requests) {
     console.log(`${label}: deny (${error.message})`);
   }
 }
+// end snippet

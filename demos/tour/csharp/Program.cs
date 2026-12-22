@@ -67,6 +67,7 @@ Cel.Run("limit * 2", new Dictionary<string, ICelValue> { ["acme.limit"] = new Ce
 
 Console.WriteLine();
 Console.WriteLine("== An access policy, compiled once");
+// snippet: policy
 var policy = CelProgram.Compile(
     @"has(request.user) && (
   'admin' in request.user.roles
@@ -75,7 +76,9 @@ var policy = CelProgram.Compile(
     && request.path.matches('^/docs/[a-z0-9-]+$')
     && request.user.name == request.owner
 )");
+// end snippet
 Console.WriteLine(policy.Source);
+// snippet: policy
 var reader = new User("alice", new[] { "reader" });
 var requests = new[]
 {
@@ -100,6 +103,7 @@ foreach (var request in requests)
         Console.WriteLine($"{label}: deny ({error.Message})");
     }
 }
+// end snippet
 
 static class Cel
 {
@@ -125,6 +129,7 @@ static class Cel
         _ => $"<{CelvetGlobal.TypeName(value)}>",
     };
 
+    // snippet: run
     /// Compiles and evaluates `source`, printing the result or the error.
     public static void Run(string source, IReadOnlyDictionary<string, ICelValue> vars, CelEnv? env = null)
     {
@@ -143,6 +148,7 @@ static class Cel
             Console.WriteLine($"error: {error.Message}");
         }
     }
+    // end snippet
 }
 
 record User(string Name, IReadOnlyList<string> Roles);

@@ -67,6 +67,7 @@ fn show(value: &CelValue) -> String {
     }
 }
 
+// snippet: run
 /// Compiles and evaluates `source`, printing the result or the error.
 fn run(source: &str, vars: &Mapped<Arc<String>, CelValue>, env: Option<CelEnv>) {
     println!("> {source}");
@@ -81,6 +82,7 @@ fn run(source: &str, vars: &Mapped<Arc<String>, CelValue>, env: Option<CelEnv>) 
         },
     }
 }
+// end snippet
 
 struct User {
     name: &'static str,
@@ -167,6 +169,7 @@ fn main() {
 
     println!();
     println!("== An access policy, compiled once");
+    // snippet: policy
     let policy = CelProgram::compile(
         "\
 has(request.user) && (
@@ -179,7 +182,9 @@ has(request.user) && (
         None,
     )
     .expect("the policy is valid CEL");
+    // end snippet
     println!("{}", policy.source());
+    // snippet: policy
     let reader = &User { name: "alice", roles: &["reader"] };
     let admin = &User { name: "carol", roles: &["admin"] };
     let requests = [
@@ -202,4 +207,5 @@ has(request.user) && (
             Err(error) => println!("{label}: deny ({})", error.message()),
         }
     }
+    // end snippet
 }

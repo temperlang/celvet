@@ -80,6 +80,7 @@ local function show(value)
   return "<" .. celvet.typeName(value) .. ">"
 end
 
+-- snippet: run
 -- Compiles and evaluates `source`, printing the result or the error.
 -- Temper's errors are thrown as values, which pcall gives back.
 local function run(source, vars, env)
@@ -97,6 +98,7 @@ local function run(source, vars, env)
     error(result, 0)
   end
 end
+-- end snippet
 
 local ada = variables({
   name = "Ada",
@@ -154,6 +156,7 @@ run("limit * 2", variables({ ["acme.limit"] = 10 }), CelEnv("acme"))
 
 print()
 print("== An access policy, compiled once")
+-- snippet: policy
 local policy = CelProgram.compile([[
 has(request.user) && (
   'admin' in request.user.roles
@@ -162,7 +165,9 @@ has(request.user) && (
     && request.path.matches('^/docs/[a-z0-9-]+$')
     && request.user.name == request.owner
 )]])
+-- end snippet
 print(policy.source)
+-- snippet: policy
 local reader = { name = "alice", roles = { "reader" } }
 local requests = {
   { method = "GET", path = "/docs/intro", user = reader },
@@ -184,3 +189,4 @@ for _, request in ipairs(requests) do
     error(result, 0)
   end
 end
+-- end snippet

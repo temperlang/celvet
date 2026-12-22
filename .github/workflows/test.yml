@@ -4,7 +4,8 @@ name: test
 # tour in each language (demos/), on every backend, with Temper's
 # compiler built from source at the pinned TEMPEST_COMMIT, and a check
 # that the conformance data and the tests generated from it are up to
-# date with the vendored suite.
+# date with the vendored suite. Also builds the project site (site/),
+# and publishes it to GitHub Pages from main.
 
 on:
   push:
@@ -172,3 +173,57 @@ jobs:
           git status --porcelain --untracked-files=all
           git diff --exit-code
           test -z "$(git status --porcelain --untracked-files=all)"
+
+  site:
+    needs: temper
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # With the regex parser, a submodule at deps/temper-regex-parser.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: temper
+          path: ${{ runner.temp }}/temper-bin
+      - name: Get Temper
+        run: |
+          chmod +x "$RUNNER_TEMP/temper-bin/temper"
+          echo "$RUNNER_TEMP/temper-bin" >> "$GITHUB_PATH"
+      # Node type-checks the page's scripts and runs the playground as
+      # the page does; Python runs the build.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+      - name: Build the site
+        run: |
+          npm ci --prefix site
+          temper build -b js
+          uv run --python 3.11 site/build.py
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/build
+
+  # Publishes only from main. Needs Settings > Pages > Source: GitHub
+  # Actions.
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: site
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
