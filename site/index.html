@@ -140,6 +140,14 @@
             only CEL&#8217;s standard functions.
           </li>
           <li>
+            <strong>Bounded nesting.</strong>
+            An expression nests at most 100 deep, in its brackets and
+            in its parsed tree, so a deeply nested or very long rule, like
+            3,000 terms of <code>1 + 1 + &#8230;</code>, is a syntax
+            error rather than a stack overflow. Chains of
+            <code>&amp;&amp;</code> and <code>||</code> can be any length.
+          </li>
+          <li>
             <strong>Overflow is an error.</strong>
             <code>int</code> and <code>uint</code> are 64 bits in every
             language, Lua and JavaScript included, and never wrap:
@@ -183,6 +191,17 @@
         <ul class="skips">
 <!--CONF_SKIPPED-->
         </ul>
+        <p>
+          Probes of CEL&#8217;s edges, run beside the
+          <a href="https://github.com/temperlang/celvet/blob/main/docs/benchmarks.md#semantic-differences">benchmarks</a>,
+          found other libraries differing from this suite, or from
+          CEL&#8217;s language definition, in places: Cel.NET accepts
+          repeated map keys, doesn&#8217;t find <code>1</code> by
+          <code>1.0</code>, and orders strings by UTF-16 units; Cel.NET
+          and Celly make comparing NaN an error, where the suite says
+          false; and cel-js leaves out parts of CEL, such as
+          <code>startsWith</code>, conversions, and 64-bit ints.
+        </p>
         <p class="small-note">
           Celvet aims for cel-go&#8217;s semantics. The
           <a href="https://github.com/temperlang/celvet/blob/main/docs/plan.md">plan</a>

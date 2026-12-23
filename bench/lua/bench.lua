@@ -8,8 +8,7 @@
 --
 -- See ../README.md for the formats and what each task does. Times are the
 -- process's CPU time (os.clock), since plain Lua has no finer wall clock;
--- the bench is single-threaded, so they match closely. Needs Lua 5.3 or
--- later, whose integers are CEL's ints.
+-- the bench is single-threaded, so they match closely.
 
 package.path = "../../temper.out/lua/?/init.lua;../../temper.out/lua/?.lua;" .. package.path
 
@@ -19,7 +18,9 @@ local is = temper.instance_of
 local CelProgram = celvet.CelProgram
 
 local function show(value)
-  if is(value, celvet.CelBool) or is(value, celvet.CelInt) then
+  if is(value, celvet.CelInt) then
+    return temper.int64_tostring(value.value)
+  elseif is(value, celvet.CelBool) then
     return tostring(value.value)
   elseif is(value, celvet.CelString) then
     return '"' .. value.value .. '"'

@@ -52,6 +52,60 @@ evaluation throws.
       assert(run("1 = 2") == "syntax error at 2: unexpected character '='");
     }
 
+An expression is at most 100 levels deep, both in how its brackets
+nest and in its tree, so a long chain of operators, prefixes,
+selections, or indexes is a syntax error rather than a host stack
+overflow, at compile or evaluation. Chains of `&&` and `||` are the
+exception: the parser balances them, as cel-go does, so any number of
+terms is fine.
+
+    let repeated(text: String, count: Int): String {
+      let out = new StringBuilder();
+      for (var i = 0; i < count; i += 1) { out.append(text); }
+      out.toString()
+    }
+
+    let tooDeep(source: String): Boolean {
+      let outcome = run(source);
+      startsWithText(outcome, "syntax error at ") && outcome.indexOf(": expression nested too deeply") is StringIndex
+    }
+
+    test("nesting is bounded") {
+      assert(run("1${repeated(" + 1", 99)}") == "100");
+      assert(run("1${repeated(" + 1", 100)}") == "syntax error at 398: expression nested too deeply");
+      assert(run("${repeated("-", 99)}1") == "-1");
+      assert(tooDeep("${repeated("-", 100)}x"));
+      assert(run("${repeated("!", 99)}true") == "false");
+      assert(tooDeep("${repeated("!", 100)}true"));
+      assert(isError("!!1") && isError("--'a'"));
+      assert(run("${repeated("(", 99)}1${repeated(")", 99)}") == "1");
+      assert(tooDeep("${repeated("(", 100)}1${repeated(")", 100)}"));
+      assert(run("${repeated("[", 99)}1${repeated("]", 99)}") == "${repeated("[", 99)}1${repeated("]", 99)}");
+      assert(tooDeep("${repeated("[", 100)}1${repeated("]", 100)}"));
+      assert(run("${repeated("int(", 99)}1${repeated(")", 99)}") == "1");
+      assert(tooDeep("${repeated("int(", 100)}1${repeated(")", 100)}"));
+      assert(run("${repeated("[", 50)}1${repeated("]", 50)}${repeated("[0]", 49)}") == "[1]");
+      assert(tooDeep("a${repeated("[0]", 100)}"));
+      assert(tooDeep("a${repeated(".b", 100)}"));
+      assert(tooDeep("a${repeated(".f()", 100)}"));
+    }
+
+    test("long chains are bounded") {
+      assert(tooDeep("1${repeated(" + 1", 2999)}"));
+      assert(tooDeep("1${repeated(" * 1", 2999)}"));
+      assert(tooDeep("1${repeated(" < 1", 2999)}"));
+      assert(tooDeep("${repeated("-", 3000)}1"));
+      assert(tooDeep("${repeated("!", 3000)}true"));
+      assert(tooDeep("a${repeated(".b", 3000)}"));
+      assert(tooDeep("a${repeated("[0]", 3000)}"));
+      assert(tooDeep("${repeated("(", 3000)}1${repeated(")", 3000)}"));
+      assert(tooDeep("${repeated("[", 3000)}1${repeated("]", 3000)}"));
+      assert(run("false${repeated(" || false", 2998)} || true") == "true");
+      assert(run("true${repeated(" && true", 2999)}") == "true");
+      assert(run("true${repeated(" && 1 / 0 == 1", 3000)} && false") == "false");
+      assert(run("${repeated("1 == 1 && ", 3000)}1 + 1 == 2") == "true");
+    }
+
     test("integer overflow is an error") {
       assert(isError("9223372036854775807 + 1"));
       assert(isError("-9223372036854775808 - 1"));

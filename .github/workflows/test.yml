@@ -20,7 +20,7 @@ env:
   # CI builds Temper's compiler (temperlang/temper) at a pinned commit, so
   # a change in Temper never breaks this library unannounced; bump
   # TEMPEST_COMMIT deliberately, with the library's tests passing.
-  TEMPEST_COMMIT: d2ec0e03f6fcbdd77d9d4517b4ae1049439649ae # regex-consistency
+  TEMPEST_COMMIT: 94e172d3e98a96fee725e5f57dc0aa12ae31af00 # regex-consistency
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
@@ -124,13 +124,15 @@ jobs:
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "6.0.x"
-      # Lua 5.4.6, from Ubuntu's archive, as `lua`.
+      # Lua 5.4.6, from Ubuntu's archive, as `lua`, and 5.1.5 as `lua5.1`,
+      # for the runs under older Lua after the tests.
       - if: matrix.backend == 'lua'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q lua5.4
+          sudo apt-get install -y -q lua5.4 lua5.1
           sudo update-alternatives --set lua-interpreter /usr/bin/lua5.4
           lua -v
+          lua5.1 -v
       # libcurl's headers, for std's net in generated C++.
       - if: matrix.backend == 'cpp'
         run: |
@@ -154,6 +156,30 @@ jobs:
       - if: matrix.backend != 'interp'
         name: Tour
         run: python3 demos/run.py ${{ matrix.backend }}
+
+      # The tests and the tour again under PUC Lua 5.1 and LuaJIT 2.1
+      # (Neovim's and OpenResty's Lua), which have no integers, so
+      # Temper's runtime uses its fallbacks. LuaJIT is a rolling release
+      # with no binaries: built from the commit of its v2.1 branch that
+      # Temper's CI pins (63c8f1a9, 2026-11-11).
+      - if: ${{ !cancelled() && matrix.backend == 'lua' }}
+        name: Lua 5.1
+        env:
+          LUA: lua5.1
+        run: |
+          temper test -b lua --library celvet
+          python3 demos/run.py lua
+      - if: ${{ !cancelled() && matrix.backend == 'lua' }}
+        name: LuaJIT
+        run: |
+          git clone -q https://github.com/LuaJIT/LuaJIT.git "$RUNNER_TEMP/luajit-src"
+          git -C "$RUNNER_TEMP/luajit-src" checkout -q 63c8f1a9
+          make -C "$RUNNER_TEMP/luajit-src" -j4 -s PREFIX="$RUNNER_TEMP/luajit"
+          make -C "$RUNNER_TEMP/luajit-src" -s install PREFIX="$RUNNER_TEMP/luajit"
+          export LUA="$RUNNER_TEMP/luajit/bin/luajit"
+          "$LUA" -v
+          temper test -b lua --library celvet
+          python3 demos/run.py lua
 
   # The JSON in tests/conformance and the src/conformance-*.temper.md
   # tests are generated from vendor/cel-conformance; regenerating them

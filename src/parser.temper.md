@@ -2,9 +2,9 @@
 
 Text to a [`CelExpr`](ast.temper.md), following the grammar in CEL's
 [language definition](../vendor/cel-spec/doc/langdef.md#syntax): a
-lexer makes tokens, and a recursive-descent parser builds the tree, one
-function per precedence level. The first syntax error stops it, with
-its offset.
+lexer makes tokens, and a recursive-descent parser builds the tree,
+reading binary operators by precedence climbing. The first syntax
+error stops it, with its offset.
 
 Celvet's errors share one root, `CelvetError`: a `CelSyntaxError`
 here, and a [`CelEvaluationError`](eval.temper.md) when a program runs.
@@ -359,17 +359,26 @@ except that `\x` and octal escapes give single octets.
 
 ## Parser
 
-One function per precedence level, lowest first, as the grammar's
-productions go. Nesting is limited, so that a deep expression is an
-error rather than a stack overflow; CEL requires at least 12 levels of
-nesting and 32 repetitions, and cel-go allows 250 levels.
+Nesting is limited, so that a deep expression is a syntax error rather
+than a host stack overflow, in parsing or anywhere after. Brackets nest
+at most 100 deep (each expression nested in parentheses, a list, or a
+call's arguments is a level), and the tree is at most 100 high
+(`1 + 1 + 1` is three: two `+` over the literals; a macro is three
+higher than its arguments, for its expansion). The parser tracks the height of what
+it builds, so it stops before building anything higher, which Rust and
+C++ would recurse down to free. CEL requires at least 12 levels of
+nesting and 24 to 32 repetitions. cel-go limits its parser's recursion,
+operator chains included, to 250 by default; 100 fits in Python's
+default limit of 1,000 frames, with room for the caller's.
 
-    let maxDepth = 250;
+    let maxDepth = 100;
 
     class Parser(private source: String, private macros: Boolean) {
       private var toks: List<Token> = [];
       private var at: Int = 0;
       private var depth: Int = 0;
+      /** The height of the expression last parsed (for a list of them, the greatest). */
+      private var height: Int = 0;
 
       public parseAll(): CelExpr throws CelSyntaxError {
         let lexer = new Lexer(source);
@@ -420,106 +429,138 @@ The error at the next token, or at `offset`, for `throw fail(...)`.
         new CelCall(offset, null, name, args)
       }
 
+Sets `height` for a node at `offset` over children at most `below`
+high, or fails if that's too high.
+
+      private rise(below: Int, offset: Int): Void throws CelSyntaxError {
+        height = below + 1;
+        if (height > maxDepth) { throw failAt("expression nested too deeply", offset); }
+      }
+
 `Expr = ConditionalOr ["?" ConditionalOr ":" Expr]`
 
       private expr(): CelExpr throws CelSyntaxError {
         depth += 1;
         if (depth > maxDepth) { throw fail("expression nested too deeply"); }
-        let condition = try or();
+        let condition = try binary(1);
         var result = condition;
         if (isPunct("?")) {
+          let below = height;
           let offset = next().offset;
-          let whenTrue = try or();
+          let whenTrue = try binary(1);
+          let belowTrue = below.max(height);
           try expect(":");
           let whenFalse = try expr();
+          try rise(belowTrue.max(height), offset);
           result = call(offset, "_?_:_", [condition, whenTrue, whenFalse]);
         }
         depth -= 1;
         result
       }
 
-      private or(): CelExpr throws CelSyntaxError {
-        var left = try and();
-        while (isPunct("||")) {
-          let offset = next().offset;
-          left = call(offset, "_||_", [left, try and()]);
-        }
-        left
-      }
+The binary operators, by precedence climbing: operands, and operators
+of at least `minLevel` (see `binaryLevel`) between them, in a loop, so
+that a chain of them doesn't recurse, and they group to the left.
 
-      private and(): CelExpr throws CelSyntaxError {
-        var left = try relation();
-        while (isPunct("&&")) {
-          let offset = next().offset;
-          left = call(offset, "_&&_", [left, try relation()]);
-        }
-        left
-      }
-
-      private relation(): CelExpr throws CelSyntaxError {
-        var left = try addition();
+      private binary(minLevel: Int): CelExpr throws CelSyntaxError {
+        var left = try unary();
         while (true) {
           let t = peek();
-          let name = if (t.kind == tokPunct) {
-            when (t.text) {
-              "<" -> "_<_";
-              "<=" -> "_<=_";
-              ">" -> "_>_";
-              ">=" -> "_>=_";
-              "==" -> "_==_";
-              "!=" -> "_!=_";
-              else -> "";
-            }
-          } else if (t.kind == tokIdent && t.text == "in") {
-            "@in"
-          } else {
-            ""
-          };
-          if (name == "") { break; }
+          let level = binaryLevel(t);
+          if (level < minLevel) { break; }
           next();
-          left = call(t.offset, name, [left, try addition()]);
+          if (level <= 2) {
+            left = try logicalChain(t, left);
+          } else {
+            let name = if (t.kind == tokIdent) { "@in" } else { "_${t.text}_" };
+            let below = height;
+            let right = try binary(level + 1);
+            try rise(below.max(height), t.offset);
+            left = call(t.offset, name, [left, right]);
+          }
         }
         left
       }
 
-      private addition(): CelExpr throws CelSyntaxError {
-        var left = try multiplication();
-        while (isPunct("+") || isPunct("-")) {
-          let t = next();
-          left = call(t.offset, "_${t.text}_", [left, try multiplication()]);
+A chain of `&&` or `||`, after its first operand `left` and operator
+`first`, becomes a balanced tree, as in cel-go, so that even a long one
+is shallow: `a || b || c || d` is `(a || b) || (c || d)`. CEL's `&&`
+and `||` are commutative, also over errors, so the grouping can't
+change a value.
+
+      private logicalChain(first: Token, left: CelExpr): CelExpr throws CelSyntaxError {
+        let name = "_${first.text}_";
+        let level = binaryLevel(first);
+        let leftHeight = height;
+        let right = try binary(level + 1);
+        if (!isPunct(first.text)) {
+          try rise(leftHeight.max(height), first.offset);
+          return call(first.offset, name, [left, right]);
         }
-        left
+        let terms = new ListBuilder<CelExpr>();
+        let heights = new ListBuilder<Int>();
+        let offsets = new ListBuilder<Int>();
+        terms.add(left);
+        heights.add(leftHeight);
+        terms.add(right);
+        heights.add(height);
+        offsets.add(first.offset);
+        while (isPunct(first.text)) {
+          offsets.add(next().offset);
+          terms.add(try binary(level + 1));
+          heights.add(height);
+        }
+        try balanced(name, terms.toList(), heights.toList(), offsets.toList(), 0, offsets.length - 1)
       }
 
-      private multiplication(): CelExpr throws CelSyntaxError {
-        var left = try unary();
-        while (isPunct("*") || isPunct("/") || isPunct("%")) {
-          let t = next();
-          left = call(t.offset, "_${t.text}_", [left, try unary()]);
+The tree joining `terms[lo]` to `terms[hi + 1]`, whose heights are in
+`heights`, by the operators at `offsets[lo]` to `offsets[hi]`, split
+at the middle operator.
+
+      private balanced(name: String, terms: List<CelExpr>, heights: List<Int>, offsets: List<Int>, lo: Int, hi: Int): CelExpr throws CelSyntaxError {
+        let mid = (lo + hi + 1) >> 1;
+        var left = terms[mid];
+        if (mid == lo) {
+          height = heights[mid];
+        } else {
+          left = try balanced(name, terms, heights, offsets, lo, mid - 1);
         }
-        left
+        let leftHeight = height;
+        var right = terms[mid + 1];
+        if (mid == hi) {
+          height = heights[mid + 1];
+        } else {
+          right = try balanced(name, terms, heights, offsets, mid + 1, hi);
+        }
+        try rise(leftHeight.max(height), offsets[mid]);
+        call(offsets[mid], name, [left, right])
       }
 
-A `-` straight before a number makes a negative literal, so that
-`-9223372036854775808`, the least `int`, can be written.
+A run of `!` and `-` prefixes, read in a loop and applied from the
+innermost. A `-` straight before a number makes a negative literal, so
+that `-9223372036854775808`, the least `int`, can be written.
 
       private unary(): CelExpr throws CelSyntaxError {
-        if (isPunct("!")) {
-          let offset = next().offset;
-          return call(offset, "!_", [try unary()]);
+        let first = at;
+        while (isPunct("!") || isPunct("-")) { at += 1; }
+        var end = at;
+        var e = if (end > first && toks[end - 1].text == "-" && peek().kind == tokNumber) {
+          end -= 1;
+          try number(toks[end].offset, next(), true)
+        } else {
+          try primary()
+        };
+        e = try member(e);
+        for (var i = end - 1; i >= first; i -= 1) {
+          let t = toks[i];
+          try rise(height, t.offset);
+          e = call(t.offset, if (t.text == "!") { "!_" } else { "-_" }, [e]);
         }
-        if (isPunct("-")) {
-          let offset = next().offset;
-          if (peek().kind == tokNumber) {
-            let digits = next();
-            return try member(try number(offset, digits, true));
-          }
-          return call(offset, "-_", [try unary()]);
-        }
-        try member(try primary())
+        e
       }
 
-`Member = Primary | Member "." SELECTOR ["(" [ExprList] ")"] | Member "[" Expr "]"`
+`Member = Primary | Member "." SELECTOR ["(" [ExprList] ")"] | Member "[" Expr "]"`,
+after `start`, whose height is `height`.
 
       private member(start: CelExpr): CelExpr throws CelSyntaxError {
         var e = start;
@@ -528,13 +569,16 @@ A `-` straight before a number makes a negative literal, so that
             let offset = next().offset;
             let t = next();
             if (t.kind == tokQuoted) {
+              try rise(height, offset);
               e = new CelSelect(offset, e, t.text, false);
             } else if (t.kind == tokIdent && !isOneOf(t.text, keywords)) {
               if (isPunct("(")) {
                 next();
+                let below = height;
                 let args = try exprList(")");
-                e = try receiverCall(offset, e, t.text, args);
+                e = try receiverCall(offset, e, t.text, args, below.max(height));
               } else {
+                try rise(height, offset);
                 e = new CelSelect(offset, e, t.text, false);
               }
             } else {
@@ -542,8 +586,10 @@ A `-` straight before a number makes a negative literal, so that
             }
           } else if (isPunct("[")) {
             let offset = next().offset;
+            let below = height;
             let index = try expr();
             try expect("]");
+            try rise(below.max(height), offset);
             e = call(offset, "_[_]", [e, index]);
           } else if (isPunct("{") && qualifiedName(e) != null) {
             e = try structLiteral(e);
@@ -556,6 +602,7 @@ A `-` straight before a number makes a negative literal, so that
 
       private primary(): CelExpr throws CelSyntaxError {
         let t = next();
+        height = 1;
         if (t.kind == tokNumber) { return try number(t.offset, t, false); }
         if (t.kind == tokString) { return new CelLiteral(t.offset, new CelString(t.text)); }
         if (t.kind == tokBytes) { return new CelLiteral(t.offset, new CelBytes(t.bytes)); }
@@ -574,7 +621,11 @@ A `-` straight before a number makes a negative literal, so that
               try expect(")");
               return e;
             }
-            "[" -> return listExpr(t.offset, try exprList("]"));
+            "[" -> do {
+              let elements = try exprList("]");
+              try rise(height, t.offset);
+              return listExpr(t.offset, elements);
+            }
             "{" -> return try mapLiteral(t.offset);
             else -> do {}
           }
@@ -583,6 +634,7 @@ A `-` straight before a number makes a negative literal, so that
       }
 
       private identOrCall(offset: Int, name: String, prefix: String): CelExpr throws CelSyntaxError {
+        height = 1;
         when (name) {
           "true" -> return new CelLiteral(offset, celTrue);
           "false" -> return new CelLiteral(offset, celFalse);
@@ -600,34 +652,40 @@ A `-` straight before a number makes a negative literal, so that
         new CelIdent(offset, "${prefix}${name}")
       }
 
-`ExprList`, up to `close`, allowing a trailing comma (as list literals do).
+`ExprList`, up to `close`, allowing a trailing comma (as list literals
+do), with `height` the greatest of theirs, or 0 for none.
 
       private exprList(close: String): List<CelExpr> throws CelSyntaxError {
         let out = new ListBuilder<CelExpr>();
-        depth += 1;
+        var below = 0;
         while (!accept(close)) {
           out.add(try expr());
+          below = below.max(height);
           if (!accept(",")) {
             try expect(close);
             break;
           }
         }
-        depth -= 1;
+        height = below;
         out.toList()
       }
 
       private mapLiteral(offset: Int): CelExpr throws CelSyntaxError {
         let keys = new ListBuilder<CelExpr>();
         let values = new ListBuilder<CelExpr>();
+        var below = 0;
         while (!accept("}")) {
           keys.add(try expr());
+          below = below.max(height);
           try expect(":");
           values.add(try expr());
+          below = below.max(height);
           if (!accept(",")) {
             try expect("}");
             break;
           }
         }
+        try rise(below, offset);
         mapExpr(offset, keys.toList(), values.toList())
       }
 
@@ -635,6 +693,7 @@ A `-` straight before a number makes a negative literal, so that
         let offset = next().offset;
         let fields = new ListBuilder<String>();
         let values = new ListBuilder<CelExpr>();
+        var below = 0;
         while (!accept("}")) {
           let t = next();
           if (!(t.kind == tokIdent || t.kind == tokQuoted)) {
@@ -643,11 +702,13 @@ A `-` straight before a number makes a negative literal, so that
           fields.add(t.text);
           try expect(":");
           values.add(try expr());
+          below = below.max(height);
           if (!accept(",")) {
             try expect("}");
             break;
           }
         }
+        try rise(below, offset);
         new CelStructExpr(offset, qualifiedName(typeExpr) ?? "", fields.toList(), values.toList())
       }
 
@@ -656,6 +717,7 @@ or `double` with a point or exponent. An integer out of range is a
 syntax error, as in cel-go.
 
       private number(offset: Int, t: Token, negative: Boolean): CelExpr throws CelSyntaxError {
+        height = 1;
         let text = t.text;
         let last = text[text.prev(text.end)];
         let isUint = last == char'u' || last == char'U';
@@ -694,21 +756,28 @@ unless macros are off. `has(e.f)` becomes a test-only select.
           }
           throw failAt("invalid argument to has() macro", offset);
         }
+        try rise(height, offset);
         new CelCall(offset, null, name, args)
       }
 
 The comprehension macros, after a receiver: `e.all(x, p)`,
 `e.exists(x, p)`, `e.exists_one(x, p)`, `e.map(x, t)`,
 `e.map(x, p, t)`, and `e.filter(x, p)`. The accumulator is
-`@result`, a name no expression can write.
+`@result`, a name no expression can write. `below` is the greatest
+height of the target and arguments; an expansion is at most three
+levels higher than its arguments.
 
-      private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>): CelExpr throws CelSyntaxError {
+      private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
         let n = args.length;
         let isMacro = macros && (
           (name == "all" || name == "exists" || name == "exists_one" || name == "filter") && n == 2 ||
           name == "map" && (n == 2 || n == 3)
         );
-        if (!isMacro) { return new CelCall(offset, target, name, args); }
+        if (!isMacro) {
+          try rise(below, offset);
+          return new CelCall(offset, target, name, args);
+        }
+        try rise(below + 3, offset);
         let v = args[0];
         let x = when (v) {
           is CelIdent -> v.name;
@@ -754,6 +823,22 @@ The comprehension macros, after a receiver: `e.all(x, p)`,
             result,
           );
         }
+      }
+    }
+
+Each binary operator's level of precedence, from `||`, the lowest, at
+1, to `*`, `/`, and `%` at 5; 0 for any other token.
+
+    let binaryLevel(t: Token): Int {
+      if (t.kind == tokIdent) { return if (t.text == "in") { 3 } else { 0 }; }
+      if (t.kind != tokPunct) { return 0; }
+      when (t.text) {
+        "||" -> 1;
+        "&&" -> 2;
+        "<", "<=", ">", ">=", "==", "!=" -> 3;
+        "+", "-" -> 4;
+        "*", "/", "%" -> 5;
+        else -> 0;
       }
     }
 

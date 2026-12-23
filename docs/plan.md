@@ -180,7 +180,13 @@ be an evaluation error, a documented departure from cel-go.
 - Syntax errors: the first only, with an offset in code points.
 - Error messages are Celvet's own; the suite checks only that an error
   happens.
-- No depth limit beyond 250 nested expressions, cel-go's default.
+- Nesting is limited to 100, in brackets and in the parsed tree, so a
+  long chain (`1 + 1 + ...`, a run of `-`) is a syntax error, never a
+  stack overflow; cel-go's default is 250, which wouldn't fit Python's
+  default recursion limit. As in cel-go,
+  `&&` and `||` chains parse to balanced trees, so they can be any
+  length; unlike cel-go, which drops pairs of `!` or `-` (so `!!1` is
+  `1`), each prefix counts, and `!!1` is an error.
 
 ## Open questions
 

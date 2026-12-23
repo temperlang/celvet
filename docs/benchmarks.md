@@ -126,34 +126,47 @@ as about what the programs keep, so read these as rough sizes.
 Every library was checked to give each workload's expected result
 before any timing (`scripts/bench.py` stops otherwise). cel-java,
 cel-python, cel-rust, Celly, and Cel.NET give the same results as
-Celvet on all seven. cel-js 0.8.2,
-a third-party JavaScript implementation, implements a subset of CEL:
+Celvet on all seven; cel-js runs only three (below).
 
-- no `startsWith`, `endsWith`, or `matches` (`Unknown method`), so it
-  skips the policy, the Kubernetes rule, and the string rule;
-- CEL's ints are JavaScript doubles, so `7 / 2` is `3.5`, and the
-  arithmetic workload gives `60170.13483146067`, not `60171`; ints
-  past 2^53 lose precision, and overflow isn't an error;
-- no conversion functions (`int()`, `string()`, `type()`), and macros
-  only on names, not on literals (`[1, 2].map(...)` is a syntax error).
+Beyond the workloads, a few probes of CEL's edges (outside the timing,
+and not a run of the whole suite against each library) found where
+some libraries differ from CEL's language definition (cel-spec at
+18643d3) and its conformance suite (cel-conformance at 0f664b3, the
+copies in `vendor/`). Celvet runs 1,154 of that suite's 2,923 cases,
+all passing in all seven languages, and skips the rest (protobuf
+messages, timestamps and durations, extensions, and the type checker's
+own cases), each with its reason.
 
-So cel-js's times cover only the three workloads it runs the same way.
+- **Cel.NET 2.3.1**
+  - accepts a map literal with a repeated key (`{'a': 1, 'a': 2}`, and
+    `{1: 'a', 1u: 'b'}` as two keys), which the suite says is an error
+    (`fields`: `map_value_repeat_key` and
+    `map_value_repeat_key_heterogeneous`);
+  - doesn't find an `int` key by an equal `double`: `{1: 'x'}[1.0]` is
+    an error, where the language definition compares numbers across
+    types, map keys included;
+  - orders strings by UTF-16 code units, where the language definition
+    orders them by code points: `'\uffff' < '\U0001F600'` is false;
+  - gives an error ordering NaN against a number, where the suite says
+    false (`comparisons`: `not_lt_double_nan` and others).
+- **Celly 1.2.1** gives that NaN error too; it tests against an older
+  copy of the suite. The rest of the probes matched.
+- **cel-js 0.8.2**, a third-party JavaScript implementation, implements
+  part of CEL:
+  - no `startsWith`, `endsWith`, or `matches` (`Unknown method`), so it
+    skips the policy, the Kubernetes rule, and the string rule;
+  - CEL's ints are JavaScript doubles, so `7 / 2` is `3.5`, and the
+    arithmetic workload gives `60170.13483146067`, not `60171`; ints
+    past 2^53 lose precision, and overflow isn't an error;
+  - no conversion functions (`int()`, `string()`, `type()`), and macros
+    only on names, not on literals (`[1, 2].map(...)` is a syntax
+    error).
 
-Beyond the workloads, a few probes of CEL's edges (outside the timing)
-found these differences from the current conformance suite, which
-Celvet passes:
-
-- **Cel.NET** accepts a map literal with a repeated key
-  (`{'a': 1, 'a': 2}`, and `{1: 'a', 1u: 'b'}` as two keys) where CEL
-  says it's an error; doesn't find an `int` key by an equal `double`
-  (`{1: 'x'}[1.0]` is an error); orders strings by UTF-16 code units,
-  not code points (`'\uffff' < '\U0001F600'` is false); and gives an
-  error ordering NaN against a number, where the suite now says false.
-- **Celly** gives that NaN error too (it pins an older suite); the rest
-  of the probes matched.
-- **cel-rust** matched on every probe, and accepts RE2's Unicode
-  classes in `matches` (`\pL`, `\p{L}`), which Celvet doesn't yet
-  (`not supported yet`); Celly and Cel.NET reject `\pL` too, from .NET's
+  So cel-js's times cover only the three workloads it runs the same
+  way.
+- **cel-rust 0.16.1** matched on every probe, and accepts RE2's Unicode
+  classes in `matches` (`\pL`, `\p{L}`), which Celvet doesn't yet (`not
+  supported yet`); Celly and Cel.NET reject `\pL` too, from .NET's
   regular expressions.
 
 How each prepares a program differs too: Celvet has no type checker

@@ -15,15 +15,25 @@ local is = temper.instance_of
 -- Lua tables can't hold nil, so data uses Temper's null.
 local null = temper.null
 
--- Lua data as a CEL value: integers are ints, other numbers doubles, and
--- a table a list when it has items 1 to n, or else a map.
+-- Whether a number is an integer: Lua 5.3 and later tell, while in Lua 5.1
+-- and LuaJIT every number is a double, so a whole one counts.
+local function is_integer(n)
+  if math.type then
+    return math.type(n) == "integer"
+  end
+  return n % 1 == 0
+end
+
+-- Lua data as a CEL value: integers are ints (as Temper's Int64, a Lua
+-- integer or, before 5.3, a table), other numbers doubles, and a table a
+-- list when it has items 1 to n, or else a map.
 local function cel(value)
   if value == null then
     return celvet.celNull
   elseif type(value) == "boolean" then
     return CelBool(value)
-  elseif math.type(value) == "integer" then
-    return CelInt(value)
+  elseif type(value) == "number" and is_integer(value) then
+    return CelInt(temper.float64_toint64(value))
   elseif type(value) == "number" then
     return CelDouble(value)
   elseif type(value) == "string" then
@@ -56,7 +66,9 @@ end
 local function show(value)
   if is(value, CelNull) then
     return "null"
-  elseif is(value, CelBool) or is(value, CelInt) or is(value, CelDouble) then
+  elseif is(value, CelInt) then
+    return temper.int64_tostring(value.value)
+  elseif is(value, CelBool) or is(value, CelDouble) then
     return tostring(value.value)
   elseif is(value, CelUint) then
     return celvet.uintToString(value.bits) .. "u"

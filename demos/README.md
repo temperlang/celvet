@@ -59,7 +59,9 @@ compiles the generated sources along with the tour, so the generated
 Maven projects needn't be installed first; the tour needs Java 21 or
 later, for its switch on value types. JavaScript's
 `--preserve-symlinks` lets the generated packages, which `npm ci` links
-into the tour's `node_modules`, find each other there. Lua's tour needs
-Lua 5.3 or later, whose integers are CEL's ints. Python's and JavaScript's
+into the tour's `node_modules`, find each other there. Lua's tour runs
+on Lua 5.1 and later and on LuaJIT; before Lua 5.3, which has integers,
+it takes a whole number as an int (`LUA=luajit` has `run.py` use
+another interpreter). Python's and JavaScript's
 tours name Temper's runtime, std, and the regex parser as dependencies
 too, so they come from `temper.out/`, not from releases elsewhere.
