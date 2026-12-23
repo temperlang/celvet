@@ -574,7 +574,7 @@ A `-` straight before a number makes a negative literal, so that
               try expect(")");
               return e;
             }
-            "[" -> return new CelListExpr(t.offset, try exprList("]"));
+            "[" -> return listExpr(t.offset, try exprList("]"));
             "{" -> return try mapLiteral(t.offset);
             else -> do {}
           }
@@ -628,7 +628,7 @@ A `-` straight before a number makes a negative literal, so that
             break;
           }
         }
-        new CelMapExpr(offset, keys.toList(), values.toList())
+        mapExpr(offset, keys.toList(), values.toList())
       }
 
       private structLiteral(typeExpr: CelExpr): CelExpr throws CelSyntaxError {
@@ -740,17 +740,17 @@ The comprehension macros, after a receiver: `e.all(x, p)`,
           );
           "map" -> do {
             let transform = args[n - 1];
-            let append = call(offset, "_+_", [result, new CelListExpr(offset, [transform])]);
+            let append = call(offset, "_+_", [result, listExpr(offset, [transform])]);
             let step = if (n == 3) { call(offset, "_?_:_", [args[1], append, result]) } else { append };
             new CelComprehension(
-              offset, x, target, accu, new CelListExpr(offset, []),
+              offset, x, target, accu, listExpr(offset, []),
               new CelLiteral(offset, celTrue), step, result,
             )
           }
           else -> new CelComprehension(
-            offset, x, target, accu, new CelListExpr(offset, []),
+            offset, x, target, accu, listExpr(offset, []),
             new CelLiteral(offset, celTrue),
-            call(offset, "_?_:_", [args[1], call(offset, "_+_", [result, new CelListExpr(offset, [new CelIdent(offset, x)])]), result]),
+            call(offset, "_?_:_", [args[1], call(offset, "_+_", [result, listExpr(offset, [new CelIdent(offset, x)])]), result]),
             result,
           );
         }

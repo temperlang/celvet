@@ -49,6 +49,43 @@ A call of a function, as `f(args)`, or on a receiver, as
       public values: List<CelExpr>,
     ) extends CelExpr {}
 
+A list or map literal whose elements are all constants is itself a
+constant: the parser makes it with `listExpr` and `mapExpr`, which
+build its value once, as a `CelLiteral`, instead of a node that builds
+it on every evaluation. Values are immutable, so every evaluation can
+share it. A map that would be an error (a repeated key, or a key of
+the wrong type) stays a `CelMapExpr`, giving its error when evaluated,
+as before. Nested literals fold from the inside out, so
+`[[1, 2], x]` keeps a prebuilt `[1, 2]`.
+
+    let listExpr(offset: Int, elements: List<CelExpr>): CelExpr {
+      let values = literalValues(elements);
+      if (values == null) { new CelListExpr(offset, elements) } else { new CelLiteral(offset, new CelList(values)) }
+    }
+
+    let mapExpr(offset: Int, keys: List<CelExpr>, values: List<CelExpr>): CelExpr {
+      let k = literalValues(keys);
+      let v = literalValues(values);
+      if (k != null && v != null) {
+        let map = celMapOf(k, v);
+        if (!(map is CelError)) { return new CelLiteral(offset, map); }
+      }
+      new CelMapExpr(offset, keys, values)
+    }
+
+The values of `exprs`, or null unless all are literals.
+
+    let literalValues(exprs: List<CelExpr>): List<CelValue>? {
+      let out = new ListBuilder<CelValue>();
+      for (let e of exprs) {
+        when (e) {
+          is CelLiteral -> out.add(e.value);
+          else -> return null;
+        }
+      }
+      out.toList()
+    }
+
 `Type{field: value, ...}`. Celvet parses message literals but has no
 message types to build yet.
 

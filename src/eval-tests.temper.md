@@ -267,3 +267,45 @@ The README's example.
       let release = CelProgram.compile("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')") orelse panic();
       assert(outcome(release, noVars) == "true");
     }
+
+List and map literals whose elements are all constants fold, as
+they're parsed, into one literal, built once, which every evaluation
+shares (values are immutable). One that would be an error, such as a
+map with a repeated key, stays a literal expression, so it still
+gives its error each time it's evaluated; so does one with anything
+but constants in it, even a call that can't fail.
+
+    let parsed(source: String): CelExpr {
+      new Parser(source, true).parseAll() orelse panic()
+    }
+
+    test("constant literals fold") {
+      assert(parsed("[1, 'a', [2.5, null], {'k': [true]}]") is CelLiteral);
+      assert(parsed("{1: 'a', 'b': {}, true: []}") is CelLiteral);
+      assert(parsed("[-1, b'x', 2u]") is CelLiteral);
+      assert(parsed("[1, x]") is CelListExpr);
+      assert(parsed("[1, -x]") is CelListExpr);
+      assert(parsed("[1 + 1]") is CelListExpr);
+      assert(parsed("{'a': x}") is CelMapExpr);
+      assert(parsed("{1: 'a', 1: 'b'}") is CelMapExpr);
+      assert(parsed("{1: 'a', 1u: 'b'}") is CelMapExpr);
+      assert(parsed("{[1]: 2}") is CelMapExpr);
+      let outer = parsed("[[1, 2], y]");
+      assert(when (outer) {
+        is CelListExpr -> outer.elements[0] is CelLiteral;
+        else -> false;
+      });
+      assert(run("[1, [2, 3], {'a': [4]}]") == "[1, [2, 3], {\"a\": [4]}]");
+      assert(run("{'a': [4]}['a'][0]") == "4");
+      assert(run("'b' in ['a', 'b'] && !('c' in ['a', 'b'])") == "true");
+      assert(run("[1, 2].map(x, x * 2) + [3]") == "[2, 4, 3]");
+      assert(run("{1: 'a', 1: 'b'}") == "error(Failed with repeated key)");
+      assert(run("{[1]: 2}") == "error(unsupported key type)");
+      assert(run("[1, 1 / 0]") == "error(division by zero)");
+      let program = CelProgram.compile("x in [1, 2, 3]") orelse panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("x", new CelInt(2i64));
+      assert(outcome(program, vars) == "true");
+      vars.set("x", new CelInt(4i64));
+      assert(outcome(program, vars) == "false");
+    }
