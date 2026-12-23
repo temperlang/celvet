@@ -37,6 +37,10 @@ BUILD = BENCH / "build"
 WORKLOADS_FILE = BUILD / "workloads.tsv"
 RESULTS = BENCH / "results"
 
+# The .NET SDK: Celly needs .NET 8 or later, so the C# project targets
+# .NET 10; DOTNET names its `dotnet` when the one on PATH is older.
+DOTNET = os.environ.get("DOTNET", "dotnet")
+
 # Each language: its directory, build commands, worker command, and the
 # libraries it compares, Celvet first. Workers take `check WORKLOADS`,
 # `time PLAN WORKLOADS`, or `mem LIBRARY WORKLOADS COPIES`.
@@ -54,12 +58,12 @@ LANGUAGES = {
         "dir": "bench/csharp",
         # No build servers, which would stay running after.
         "build": [
-            ["dotnet", "build", "-c", "Release", "-v", "q", "--nologo", "-nodeReuse:false",
+            [DOTNET, "build", "-c", "Release", "-v", "q", "--nologo", "-nodeReuse:false",
              "-p:UseSharedCompilation=false"],
         ],
-        "run": ["dotnet", "bin/Release/net6.0/Bench.dll"],
-        "after": [["dotnet", "build-server", "shutdown"]],
-        "libraries": ["celvet"],
+        "run": [DOTNET, "bin/Release/net10.0/Bench.dll"],
+        "after": [[DOTNET, "build-server", "shutdown"]],
+        "libraries": ["celvet", "celly", "cel.net"],
         "warmup_ms": 1000,
     },
     "java": {
@@ -95,7 +99,7 @@ LANGUAGES = {
         "dir": "bench/rust",
         "build": [["cargo", "build", "-q", "--release"]],
         "run": ["target/release/bench"],
-        "libraries": ["celvet"],
+        "libraries": ["celvet", "cel-rust"],
     },
 }
 
@@ -409,7 +413,7 @@ def machine():
 def runtimes(languages):
     commands = {
         "cpp": ["c++", "--version"],
-        "csharp": ["dotnet", "--version"],
+        "csharp": [DOTNET, "--version"],
         "java": ["java", "-version"],
         "js": ["node", "--version"],
         "lua": [LANGUAGES["lua"]["run"][0], "-v"],
@@ -432,6 +436,16 @@ def packages(languages):
     if "js" in languages:
         lock = json.loads((BENCH / "js" / "package-lock.json").read_text())["packages"]
         found["cel-js"] = lock["node_modules/cel-js"]["version"]
+    if "csharp" in languages:
+        lock = json.loads((BENCH / "csharp" / "packages.lock.json").read_text())["dependencies"]
+        for framework in lock.values():
+            for name, library in (("Celly", "celly"), ("Cel.NET", "cel.net")):
+                if name in framework:
+                    found[library] = framework[name]["resolved"]
+    if "rust" in languages:
+        for package in tomllib.loads((BENCH / "rust" / "Cargo.lock").read_text())["package"]:
+            if package["name"] == "cel":
+                found["cel-rust"] = package["version"]
     if "py" in languages:
         for package in tomllib.loads((ROOT / "uv.lock").read_text())["package"]:
             if package["name"] == "cel-python":

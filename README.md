@@ -72,6 +72,32 @@ Java, JavaScript, Lua, and Python, `CelProgram.Compile` in C#, and
 A [tour](demos/README.md) uses Celvet from each language, from
 variables of every kind to an access policy, with identical output.
 
+## Speed
+
+Celvet compiles a rule in microseconds and evaluates the tour's access
+policy in 2 to 30 µs in C#, Java, JavaScript, C++, and Rust (70 µs in
+Python, 230 µs in Lua). Against each language's other CEL libraries,
+on seven typical workloads giving the same results
+([details](docs/benchmarks.md)):
+
+- **Python:** 10 to 30 times faster to evaluate than cel-python, and
+  1.7 to 3 times faster to compile.
+- **Java:** compiles 4 to 17 times faster than Google's cel-java, and
+  evaluates from twice as fast to 1.2 times as long, except a 200-name
+  list, 2.7 times as long.
+- **JavaScript:** compiles 1.1 to 1.9 times faster than cel-js, and
+  evaluates from 4 times faster to twice as long, on the 3 of 7
+  workloads cel-js runs.
+- **C#:** compiles 3 to 8 times faster than Cel.NET; Celly, built for
+  speed in C#, evaluates 1.2 to 6 times faster than Celvet.
+- **Rust:** compiles about as fast as cel-rust (1.9 times faster to
+  1.2 times as long); cel-rust evaluates up to 25 times faster.
+
+Celvet has no type checker yet, so it's compared with each library's
+unchecked programs (and cel-java's checked ones too). Timings are from
+one shared, noisy machine; ratios are ranges over workloads and
+rounds.
+
 ## Tests
 
 The tests are CEL's own conformance suite (cel-expr/cel-conformance),
@@ -112,8 +138,8 @@ their output (see [demos](demos/README.md)):
 
     uv run demos/run.py [LANGUAGE ...]
 
-Benchmark Celvet against cel-java, cel-js, and cel-python, after the
-same builds (see [bench](bench/README.md); results in
+Benchmark Celvet against cel-java, cel-js, cel-python, cel-rust, Celly,
+and Cel.NET, after the same builds (see [bench](bench/README.md); results in
 [docs/benchmarks.md](docs/benchmarks.md)):
 
     uv run scripts/bench.py [LANGUAGE ...]

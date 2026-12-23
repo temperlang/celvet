@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Times Celvet in C#; see ../README.md. -->
+  <!-- Times Celvet in C# against Celly and Cel.NET; see ../README.md. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net6.0</TargetFramework>
+    <!-- Celly needs .NET 8 or later. -->
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <RollForward>Major</RollForward>
     <!-- Exact versions, transitive ones too, in packages.lock.json. -->
@@ -10,6 +11,10 @@
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <TieredPGO>true</TieredPGO>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Celly" Version="1.2.1" />
+    <PackageReference Include="Cel.NET" Version="2.3.1" />
+  </ItemGroup>
   <ItemGroup>
     <!-- Built by `temper build -b csharp` at the repo's top. -->
     <ProjectReference Include="../../temper.out/csharp/celvet/src/Celvet.csproj" />

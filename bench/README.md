@@ -7,12 +7,12 @@ what they mean, are in [docs/benchmarks.md](../docs/benchmarks.md).
 | Language | Celvet against | Project |
 |---|---|---|
 | C++ | (none here: cel-cpp builds only with Bazel; Celvet alone) | `cpp/`, CMake |
-| C# | (none usual; Celvet alone) | `csharp/`, `packages.lock.json` |
+| C# | Celly and Cel.NET, parsed only | `csharp/`, `packages.lock.json` |
 | Java | cel-java, parsed only and type-checked | `java/`, Gradle, `gradle.lockfile` |
 | JavaScript | cel-js | `js/`, `package-lock.json` |
 | Lua | (none usual; Celvet alone) | `lua/` |
 | Python | cel-python (`celpy`) | `py/`, the repo's top-level `pyproject.toml` and `uv.lock` |
-| Rust | (none here; Celvet alone) | `rust/`, `Cargo.lock` |
+| Rust | cel-rust (the `cel` crate) | `rust/`, `Cargo.lock` |
 
 ## Running
 
@@ -20,6 +20,9 @@ Build the libraries, then run all languages or some:
 
     temper build -b cpp -b csharp -b java -b js -b lua -b py -b rust
     uv run scripts/bench.py [LANGUAGE ...]
+
+The C# project targets .NET 10, since Celly needs .NET 8 or later; set
+`DOTNET` to a .NET 10 SDK's `dotnet` if the one on `PATH` is older.
 
 It builds each project, writes the workloads to `build/workloads.tsv`,
 checks that every library gives each workload's expected result (and
@@ -55,7 +58,9 @@ Two tasks, since CEL is usually compiled once and evaluated many times:
   has no type checker yet, so this is parsing and planning; cel-java
   also parses only (`cel-java`), or parses and type-checks with every
   variable declared `dyn` (`cel-java-checked`), both on its planner
-  runtime; cel-python parses and builds its program; cel-js parses.
+  runtime; cel-python parses and builds its program; cel-js parses;
+  cel-rust parses (it has no type checker); Celly and Cel.NET parse and
+  plan without their type checkers.
 - **eval:** evaluating that program with the variables, made once.
 
 A library that can't run a workload the same way is skipped there,

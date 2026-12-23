@@ -6,15 +6,18 @@ the same results. How to run them, and exactly what each task times, is
 in [bench/README.md](../bench/README.md). Every number below is from
 [bench/results/2026-12-22.md](../bench/results/2026-12-22.md), which
 has the full tables per language (each workload and task, times with
-their ranges, and peak memory), and its `.json` has every sample.
+their ranges, and peak memory), and its `.json` has every sample;
+the before-and-after of prebuilt literals, below, compares runs of its
+own and the day's earlier results (in git history).
 
 ## Results (2026-12-22)
 
 On an Intel i7-1165G7 (4 cores, 8 threads) with 7.6 GiB, in a dev
 container on WSL2, shared with other agents' work (timing runs held the
 machine's heavy-job lock, but light work went on beside them); three
-rounds of every language. Celvet at commit fdeecfa, built by Temper at
-Celvet's CI pin (d2ec0e03f).
+rounds of every language, all in one sitting. Celvet with constant
+list and map literals prebuilt at compile (the change after 2750fd4),
+built by Temper at Celvet's CI pin (d2ec0e03f).
 
 Seven workloads, typical of where CEL is used: the tour's access policy,
 a role check, a Kubernetes-style validation rule, integer arithmetic,
@@ -31,73 +34,99 @@ workloads, and in brackets the lowest and highest round of any. Below
 
 | Language | Against | Workloads | compile | eval |
 |---|---|---|---|---|
-| Java | cel-java 0.16.0, parsed only | 7 | 0.063 to 0.25 (0.022 to 0.56) | 0.5 to 7.8 (0.39 to 9.7) |
-| Java | cel-java 0.16.0, type-checked | 7 | 0.027 to 0.1 (0.015 to 0.49) | 0.52 to 13 (0.3 to 17) |
-| JavaScript | cel-js 0.8.2 | 3 | 0.62 to 0.92 (0.58 to 1) | 0.41 to 1.9 (0.4 to 2.4) |
-| Python | cel-python 0.5.0 | 7 | 0.3 to 0.63 (0.27 to 0.66) | 0.033 to 0.092 (0.029 to 0.1) |
-
-A second run of these three languages, straight after on a busier
-machine (absolute times up to twice as long), gave ratios in the same
-ranges: compile 0.051 to 0.14 and 0.019 to 0.11 against cel-java, 0.54
-to 0.91 against cel-js, 0.33 to 0.75 against cel-python; eval 0.46 to 8,
-0.59 to 13, 0.37 to 2.1, and 0.031 to 0.11.
+| C# | Celly 1.2.1 | 7 | 0.82 to 2.5 (0.76 to 4.5) | 1.2 to 6.2 (1.2 to 6.3) |
+| C# | Cel.NET 2.3.1 | 7 | 0.13 to 0.3 (0.12 to 0.31) | 0.0026 to 3.3 (0.0024 to 3.6) |
+| Java | cel-java 0.16.0, parsed only | 7 | 0.059 to 0.26 (0.054 to 0.28) | 0.49 to 2.7 (0.4 to 3.3) |
+| Java | cel-java 0.16.0, type-checked | 7 | 0.025 to 0.12 (0.018 to 0.13) | 0.5 to 4.8 (0.4 to 6) |
+| JavaScript | cel-js 0.8.2 | 3 | 0.52 to 0.93 (0.5 to 0.98) | 0.26 to 2 (0.25 to 2.1) |
+| Python | cel-python 0.5.0 | 7 | 0.33 to 0.6 (0.32 to 0.63) | 0.033 to 0.1 (0.025 to 0.11) |
+| Rust | cel-rust 0.16.1 | 7 | 0.53 to 1.2 (0.52 to 1.3) | 0.63 to 25 (0.62 to 26) |
 
 What that means:
 
-- **Compiling is fast everywhere.** Celvet compiles 4 to 16 times
-  faster than cel-java parsing alone, and 10 to 37 times faster than
-  cel-java parsing and checking; 1.6 to 3.3 times faster than
-  cel-python; and a little faster than cel-js. In Java the tour's
-  policy compiles in 16 µs, against 248 µs (parsed) and 394 µs
-  (checked).
+- **Compiling is fast almost everywhere.** Celvet compiles 4 to 17
+  times faster than cel-java parsing alone, and 8 to 40 times faster
+  than cel-java parsing and checking; 3 to 8 times faster than Cel.NET;
+  1.7 to 3 times faster than cel-python; 1.1 to 1.9 times faster than
+  cel-js; and from 1.9 times faster to 1.2 times slower than cel-rust.
+  Against Celly, Celvet compiles a little faster on four workloads
+  (0.82 to 0.89), and takes 1.9 to 2.5 times as long on the policy,
+  the string rule, and the allowlist. In Java the tour's policy
+  compiles in 12 µs, against 193 µs (parsed) and 367 µs (checked).
 - **Python: an order of magnitude faster to evaluate.** Celvet
-  evaluates 11 to 30 times faster than cel-python on every workload
-  (the policy in 79 µs against 1.04 ms), in pure Python like it.
-- **Java: close to cel-java, Google's own, at evaluating.** From half
-  cel-java's time (the string rule, the policy) to 1.2 to 1.7 times as
-  long (role check, arithmetic, macros), and up to 2.6 times (the role
-  check) against cel-java's checked programs, with one outlier: the
-  200-name list literal, where cel-java takes 1.2 µs and Celvet 8.6 µs.
-  Celvet's evaluator builds that list on every evaluation and then
-  searches it; building constant literals once, at compile, is an
-  obvious next step.
+  evaluates 10 to 30 times faster than cel-python on every workload
+  (the policy in 70 µs against 1.06 ms), in pure Python like it.
+- **Java: level with cel-java, Google's own, at evaluating.** From half
+  cel-java's time (the string rule) through about the same (policy,
+  role check, Kubernetes rule) to 1.2 times (arithmetic, macros), or
+  up to 2.1 times against cel-java's checked programs; the allowlist
+  takes 2.7 times as long (2.5 µs against 0.9 µs), 4.8 times checked.
 - **JavaScript: cel-js runs only 3 of the 7 workloads** (below). On
-  those, Celvet evaluates the list check in 0.4 times cel-js's time and
-  the role check in about the same, and takes about twice as long on
-  the macros over 50 maps.
+  those, Celvet evaluates the allowlist in a quarter of cel-js's time
+  and the role check a little faster, and takes twice as long on the
+  macros over 50 maps.
+- **C#: Celly, a native C# implementation tuned for speed, evaluates
+  1.2 to 6 times faster** (the policy in 0.9 µs against 2.5 µs), with
+  the most on the macros over 50 maps. Against Cel.NET, a port of
+  Project Nessie's cel-java (itself after cel-go), Celvet evaluates the two workloads with RE2
+  patterns 80 and 380 times faster (Cel.NET seems to build its regular
+  expression on every evaluation), and takes 1.2 to 3.3 times as long
+  on the others.
+- **Rust: cel-rust evaluates faster on six of seven**, from 1.6 times
+  (the policy) to 25 times (integer arithmetic, 0.45 µs against
+  11 µs), and Celvet is faster on the string rule (0.63). Celvet's Rust
+  translation holds every value in a reference-counted pointer and
+  every call goes through them; cel-rust is hand-written Rust over a
+  value enum.
 
-The other languages have no CEL implementation to compare with here
-(see below), so these are Celvet's own times, median over all samples:
+The 200-name allowlist was Celvet's outlier: its evaluator built that
+list on every evaluation, then searched it. Celvet now builds list and
+map literals of constants once, when it compiles (`[1, 2]`, `{'a':
+[true]}`, nested ones too, but not a map with a repeated key, which
+stays an error each time). Run back to back in Java, three rounds
+each, the allowlist evaluates in 2.2 to 2.5 µs against 5.0 to 8.2 µs
+before (3.4 times faster at the median; 3.0 to 3.5 times cel-java's
+time, from 6.5 to 8.7), and the other workloads within noise. Against
+the earlier run of the day, the allowlist evaluates 1.5 to 1.7 times
+faster in C++, JavaScript, Lua, Python, and Rust. What's left is the
+search itself: cel-java and cel-rust take 0.9 µs and 19 µs.
+
+Celvet's own times in all seven languages, median over all samples
+(C++ and Lua have no other CEL implementation here; see below):
 
 | Language | policy, compile | policy, eval | k8s rule, eval | 50 items, eval |
 |---|---|---|---|---|
-| C++ | 61 µs | 15 µs | 122 µs | 716 µs |
-| C# | 28 µs | 4.2 µs | 35 µs | 366 µs |
-| Java | 16 µs | 2.3 µs | 15 µs | 95 µs |
-| JavaScript | 38 µs | 10 µs | 83 µs | 655 µs |
-| Lua | 1.3 ms | 233 µs | 1.2 ms | 6.2 ms |
-| Python | 506 µs | 79 µs | 779 µs | 3.7 ms |
-| Rust | 105 µs | 28 µs | 243 µs | 1.4 ms |
+| C++ | 57 µs | 15 µs | 121 µs | 680 µs |
+| C# | 21 µs | 2.5 µs | 20 µs | 236 µs |
+| Java | 12 µs | 2.3 µs | 14 µs | 101 µs |
+| JavaScript | 39 µs | 10 µs | 87 µs | 670 µs |
+| Lua | 1.2 ms | 230 µs | 1.1 ms | 6.0 ms |
+| Python | 504 µs | 70 µs | 666 µs | 3.6 ms |
+| Rust | 113 µs | 28 µs | 251 µs | 1.4 ms |
 
 A policy check in tens of microseconds or less, in every compiled and
 JIT-compiled language, is far below the cost of the request it guards.
 C++ and Rust trail C# and Java, likely because their translations hold
 every value in a reference-counted pointer, which costs more per value
-than allocating with a tracing garbage collector.
+than allocating with a tracing garbage collector. C# now runs on
+.NET 10 (Celly needs .NET 8 or later), where Celvet evaluates 1.6 to
+1.7 times faster than it did on .NET 6 earlier in the day, on workloads
+the folding doesn't touch.
 
 **Peak memory** keeping 100 compiled programs of each workload, above a
-worker that only loads the libraries: Celvet 5 MiB in Python (7 KiB a
-program), 11 to 33 MiB in C++, Rust, JavaScript, Lua, and Java, and 61
-MiB in C#; against 97 to 109 MiB for cel-java, 111 MiB for cel-js, and
-214 MiB for cel-python (312 KiB a program). For the JVM, .NET, and
-Node.js, a peak says as much about when their collectors run as about
-what the programs keep, so read these as rough sizes.
+worker that only loads the libraries: Celvet 3 MiB in Python, 10 to 26
+MiB in C++, Rust, C#, JavaScript, Lua, and Java; against 11 MiB for
+cel-rust, 20 MiB for Celly, 51 MiB for Cel.NET, 88 to 105 MiB for
+cel-java, 114 MiB for cel-js, and 213 MiB for cel-python. For the JVM,
+.NET, and Node.js, a peak says as much about when their collectors run
+as about what the programs keep, so read these as rough sizes.
 
 ## Semantic differences
 
 Every library was checked to give each workload's expected result
-before any timing (`scripts/bench.py` stops otherwise). cel-java and
-cel-python give the same results as Celvet on all seven. cel-js 0.8.2,
+before any timing (`scripts/bench.py` stops otherwise). cel-java,
+cel-python, cel-rust, Celly, and Cel.NET give the same results as
+Celvet on all seven. cel-js 0.8.2,
 a third-party JavaScript implementation, implements a subset of CEL:
 
 - no `startsWith`, `endsWith`, or `matches` (`Unknown method`), so it
@@ -110,13 +139,32 @@ a third-party JavaScript implementation, implements a subset of CEL:
 
 So cel-js's times cover only the three workloads it runs the same way.
 
+Beyond the workloads, a few probes of CEL's edges (outside the timing)
+found these differences from the current conformance suite, which
+Celvet passes:
+
+- **Cel.NET** accepts a map literal with a repeated key
+  (`{'a': 1, 'a': 2}`, and `{1: 'a', 1u: 'b'}` as two keys) where CEL
+  says it's an error; doesn't find an `int` key by an equal `double`
+  (`{1: 'x'}[1.0]` is an error); orders strings by UTF-16 code units,
+  not code points (`'\uffff' < '\U0001F600'` is false); and gives an
+  error ordering NaN against a number, where the suite now says false.
+- **Celly** gives that NaN error too (it pins an older suite); the rest
+  of the probes matched.
+- **cel-rust** matched on every probe, and accepts RE2's Unicode
+  classes in `matches` (`\pL`, `\p{L}`), which Celvet doesn't yet
+  (`not supported yet`); Celly and Cel.NET reject `\pL` too, from .NET's
+  regular expressions.
+
 How each prepares a program differs too: Celvet has no type checker
 yet, so its compile is parsing and planning; cel-java is shown both
 parsing only, as Celvet does, and type-checking with every variable
 declared `dyn`, both on its planner runtime (the older standard runtime
 is deprecated). Checked programs evaluate a little faster in cel-java,
 from resolving overloads at compile time; Celvet's numbers will shift
-once it has a checker. Variables are built once, outside the timing,
+once it has a checker. cel-rust has no type checker, so it parses
+only; Celly and Cel.NET have checkers but are timed parsing and
+planning without them, as Celvet does, from one shared environment. Variables are built once, outside the timing,
 in each library's own values; converting host data per request isn't
 measured.
 
@@ -129,7 +177,7 @@ measured.
 - **C++ (cel-cpp):** builds only with Bazel, which isn't installed;
   it would also need its dependencies (Abseil, protobuf, RE2, ANTLR)
   fetched by Bazel.
-- **C#, Lua, and Rust:** no approved CEL implementation. Candidates
-  for later: cel-rust (`cel-interpreter` on crates.io), and for
-  JavaScript, `@marcbachmann/cel-js`, a more complete implementation
-  than cel-js.
+- **Lua:** no CEL implementation known. For JavaScript, a candidate
+  for later is `@marcbachmann/cel-js`, more complete than cel-js.
+- cel-rust is the `cel` crate; it was `cel-interpreter` until 0.10.0,
+  which is no longer released.

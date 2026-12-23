@@ -3,12 +3,15 @@ name = "celvet-bench"
 version = "0.0.0"
 edition = "2021"
 publish = false
-description = "Times Celvet in Rust; see ../README.md."
+description = "Times Celvet in Rust against cel-rust; see ../README.md."
 
 [dependencies]
 # Built by `temper build` at the repo's top.
 celvet = { path = "../../temper.out/rust/celvet" }
 temper-core = { path = "../../temper.out/rust/temper-core" }
+# cel-rust, the other CEL implementation compared (renamed from
+# cel-interpreter, whose last release is 0.10.0).
+cel = "=0.16.1"
 
 [[bin]]
 name = "bench"
