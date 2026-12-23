@@ -36,15 +36,15 @@ rule throws a `CelDeclarationError`.
 The host's overloads, checked against each other and the standard
 library's, by name.
 
-    let hostFunctions(declarations: CelDeclarations): Map<String, List<CelOverload>> throws CelDeclarationError {
+    let hostFunctions(declarations: CelDeclarations, builtins: Builtins): Map<String, List<CelOverload>> throws CelDeclarationError {
       let ids = new MapBuilder<String, Boolean>();
       let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
       for (let f of declarations.functions) {
         if (!byName.has(f.name)) { byName.set(f.name, new ListBuilder<CelOverload>()); }
         let declared = byName.get(f.name) orelse panic();
-        let standard = standardOverloads.get(f.name) orelse [];
+        let standard = builtins.overloads.get(f.name) orelse [];
         for (let o of f.overloads) {
-          if (ids.has(o.id) || standardIds.has(o.id)) {
+          if (ids.has(o.id) || builtins.ids.has(o.id)) {
             throw new CelDeclarationError("overload id '${o.id}' is declared twice");
           }
           ids.set(o.id, true);
@@ -72,22 +72,6 @@ Whether a parameter type takes any value: `dyn`, or a type parameter.
 
     let isWild(t: CelTypeSpec): Boolean { t.isParameter || isDynType(t) }
 
-    let standardOverloads: Map<String, List<CelOverload>> = doPure {
-      let functions = new MapBuilder<String, ListBuilder<CelOverload>>();
-      for (let f of builtinFunctions) { addOverloads(functions, f); }
-      let out = new MapBuilder<String, List<CelOverload>>();
-      for (let entry of functions.toList()) { out.set(entry.key, entry.value.toList()); }
-      out.toMap()
-    };
-
-    let standardIds: Map<String, Boolean> = doPure {
-      let out = new MapBuilder<String, Boolean>();
-      for (let f of builtinFunctions) {
-        for (let o of f.overloads) { out.set(o.id, true); }
-      }
-      out.toMap()
-    };
-
 ## Names
 
 A function's name may be qualified, as `acme.twice`, and calls find it
@@ -99,13 +83,14 @@ then `acme.twice`, then `twice`. Before checking, every call is
 renamed to the function it resolves to, so the checker and the
 evaluator see the full names.
 
-    let resolveCalls(e: CelExpr, container: String, functions: Mapped<String, List<CelOverload>>): CelExpr {
-      new Resolver(container, functions).resolve(e, [])
+    let resolveCalls(e: CelExpr, container: String, functions: Mapped<String, List<CelOverload>>, builtins: Builtins): CelExpr {
+      new Resolver(container, functions, builtins).resolve(e, [])
     }
 
     class Resolver(
       private container: String,
       private functions: Mapped<String, List<CelOverload>>,
+      private builtins: Builtins,
     ) {
       public resolve(e: CelExpr, locals: List<String>): CelExpr {
         when (e) {
@@ -113,12 +98,12 @@ evaluator see the full names.
             let args = all(e.args, locals);
             let target = e.target;
             if (target == null) {
-              let name = resolveFunction(e.function, container, functions) ?? e.function;
+              let name = resolveFunction(e.function, container, functions, builtins) ?? e.function;
               return new CelCall(e.offset, null, name, args);
             }
             let q = qualifiedName(target);
             if (q != null && (startsWithText(q, ".") || !isOneOf(firstPart(q), locals))) {
-              let name = resolveFunction("${q}.${e.function}", container, functions);
+              let name = resolveFunction("${q}.${e.function}", container, functions, builtins);
               if (name != null) { return new CelCall(e.offset, null, name, args); }
             }
             new CelCall(e.offset, resolve(target, locals), e.function, args)
@@ -153,22 +138,22 @@ evaluator see the full names.
 
 The declared function `name` means in `container`, or null.
 
-    let resolveFunction(name: String, container: String, functions: Mapped<String, List<CelOverload>>): String? {
+    let resolveFunction(name: String, container: String, functions: Mapped<String, List<CelOverload>>, builtins: Builtins): String? {
       if (startsWithText(name, ".")) {
         let bare = withoutDot(name);
-        return if (isFunctionName(bare, functions)) { bare } else { null };
+        return if (isFunctionName(bare, functions, builtins)) { bare } else { null };
       }
       var prefix = container;
       while (prefix != "") {
         let qualified = "${prefix}.${name}";
-        if (isFunctionName(qualified, functions)) { return qualified; }
+        if (isFunctionName(qualified, functions, builtins)) { return qualified; }
         prefix = parentName(prefix);
       }
-      if (isFunctionName(name, functions)) { name } else { null }
+      if (isFunctionName(name, functions, builtins)) { name } else { null }
     }
 
-    let isFunctionName(name: String, functions: Mapped<String, List<CelOverload>>): Boolean {
-      functions.has(name) || standardOverloads.has(name)
+    let isFunctionName(name: String, functions: Mapped<String, List<CelOverload>>, builtins: Builtins): Boolean {
+      functions.has(name) || builtins.overloads.has(name)
     }
 
 ## Calling

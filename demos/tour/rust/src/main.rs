@@ -142,10 +142,11 @@ fn main() {
     run("name.matches('[')", &ada, None);
 
     println!();
-    println!("== String and math extensions");
+    println!("== Extensions");
     run("'%s is %d, scoring %.2f'.format([name, age, score])", &ada, None);
     run("tags.join(' & ').upperAscii()", &ada, None);
     run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", &ada, None);
+    run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", &ada, None);
 
     println!();
     println!("== Timestamps and durations");

@@ -7,6 +7,9 @@ those on. `pattern` is a literal pattern for `matches`, compiled with
 the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnBase64Encode) { return encodersFunction(code, name, args); }
+      if (code >= fnSetsContains) { return setsFunction(code, name, args); }
+      if (code >= fnListSlice) { return listsFunction(code, name, args); }
       if (code >= fnMathMax) { return mathFunction(code, name, args); }
       if (code >= fnCharAt) { return stringsFunction(code, name, args); }
       if (code >= fnOptionalNone) { return optionalFunction(code, name, args); }
@@ -80,7 +83,12 @@ Each standard function's code, which the [planner](plan.temper.md)
 looks up once, so calls aren't chosen by name as they run. The
 extensions' codes come after the standard library's, each in a range
 of its own: the [strings](ext-strings.temper.md) extension's from 100,
-and the [math](ext-math.temper.md) extension's from 200.
+the [math](ext-math.temper.md) extension's from 200, the
+[lists](ext-lists.temper.md) extension's from 300, the
+[sets](ext-sets.temper.md) extension's from 400, and the
+[encoders](ext-encoders.temper.md) extension's from 500. Which of
+them a program may call depends on its environment's
+[extensions](standard.temper.md#extensions).
 
     let fnNone = 0;
     let fnNot = 1;
@@ -134,8 +142,7 @@ and the [math](ext-math.temper.md) extension's from 200.
     let fnOrValue = 47;
     let fnOptIndex = 48;
 
-    let functionCodes: Map<String, Int> = doPure {
-      let codes = new MapBuilder<String, Int>();
+    let addStandardCodes(codes: MapBuilder<String, Int>): Void {
       codes.set("!_", fnNot);
       codes.set("-_", fnNegate);
       codes.set("size", fnSize);
@@ -184,9 +191,6 @@ and the [math](ext-math.temper.md) extension's from 200.
       codes.set("or", fnOr);
       codes.set("orValue", fnOrValue);
       codes.set("_[?_]", fnOptIndex);
-      addStringsCodes(codes);
-      addMathCodes(codes);
-      codes.toMap()
     }
 
 ## Regular expressions
@@ -308,7 +312,17 @@ operator holds when `a` comes first or second (`<=` holds for -1 and
 0, so it passes -1 and 0); NaN makes every ordering false.
 
     let compare(name: String, a: CelValue, b: CelValue, ifLess: Int, ifMore: Int): CelValue {
-      let c = if (isNumber(a) && isNumber(b)) {
+      let c = orderOf(a, b);
+      if (c == 3) { return noOverload(name, [a, b]); }
+      if (c == 2) { return celFalse; }
+      celBool(c == ifLess || c == ifMore)
+    }
+
+How `a` and `b` order: -1, 0, or 1, or 2 when either is NaN, or 3
+when they don't compare.
+
+    let orderOf(a: CelValue, b: CelValue): Int {
+      if (isNumber(a) && isNumber(b)) {
         compareNumbers(a, b)
       } else {
         when (a) {
@@ -326,10 +340,7 @@ operator holds when `a` comes first or second (`<=` holds for -1 and
           };
           else -> compareTime(a, b);
         }
-      };
-      if (c == 3) { return noOverload(name, [a, b]); }
-      if (c == 2) { return celFalse; }
-      celBool(c == ifLess || c == ifMore)
+      }
     }
 
 ## Lists and maps

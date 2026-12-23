@@ -14,14 +14,18 @@ whether `has`, `all`, `exists`, `exists_one`, `map`, and `filter`
 expand as `macros` or stay plain calls, the
 [`declarations`](declarations.temper.md) to check against, if any, and
 the `costLimit` past which evaluation stops (see
-[cost](cost.temper.md)), if any. It's a property bag, written
-`{ container: "com.example" }`.
+[cost](cost.temper.md)), if any, and the
+[`extensions`](standard.temper.md#extensions) to enable, by name
+(`"strings"`, `"math"`, `"lists"`, `"sets"`, `"encoders"`, and
+`"bindings"`), or null, the default, for all. It's a property bag,
+written `{ container: "com.example" }`.
 
     export class CelEnv(
       public container: String = "",
       public macros: Boolean = true,
       public declarations: CelDeclarations? = null,
       public costLimit: Int? = null,
+      public extensions: List<String>? = null,
     ) {}
 
     let defaultEnv = new CelEnv();
@@ -62,9 +66,12 @@ keeps them private, it could take the parsed tree.
       private host: Map<String, List<CelOverload>>;
       /** The ids of the host's overloads, each with whether a call may use it. */
       private hostIds: Map<String, Boolean>;
+      /** The functions the environment's extensions give. */
+      private builtins: Builtins;
 
       private constructor(source: String, env: CelEnv): Void throws CelvetError {
-        let parsed = try new Parser(source, env.macros).parseAll();
+        let builtins = try builtinsOf(env);
+        let parsed = try new Parser(source, env.macros, builtins).parseAll();
         let declarations = env.declarations;
         let used = new MapBuilder<String, Boolean>();
         var expr = parsed;
@@ -72,9 +79,9 @@ keeps them private, it could take the parsed tree.
         let resultType = if (declarations == null) {
           CelTypeSpec.dynType
         } else {
-          host = try hostFunctions(declarations);
-          expr = resolveCalls(parsed, env.container, host);
-          try checkExpr(source, expr, env.container, declarations, used)
+          host = try hostFunctions(declarations, builtins);
+          expr = resolveCalls(parsed, env.container, host, builtins);
+          try checkExpr(source, expr, env.container, declarations, used, builtins)
         };
         let hostIds = new MapBuilder<String, Boolean>();
         for (let entry of host.toList()) {
@@ -84,9 +91,10 @@ keeps them private, it could take the parsed tree.
         this.env = env;
         this.resultType = resultType;
         this.expr = expr;
-        this.plan = planOf(expr, env.container, host);
+        this.plan = planOf(expr, env.container, host, builtins);
         this.host = host;
         this.hostIds = hostIds.toMap();
+        this.builtins = builtins;
       }
 
       /** Compiles `source` in `env`, or throws why it isn't valid CEL. */
@@ -121,7 +129,7 @@ keeps them private, it could take the parsed tree.
 
       /** The least and most evaluating may cost, in [cost units](cost.temper.md). */
       public estimateCost(): CelCostEstimate {
-        estimateOf(expr, env.container, env.declarations)
+        estimateOf(expr, env.container, env.declarations, builtins)
       }
     }
 

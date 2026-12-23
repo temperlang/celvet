@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "\"aGVsbG8=\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "decode/hello",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "b\"hello\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "decode/hello_without_padding",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "b\"hello\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round_trip/hello",
@@ -56,8 +53,7 @@
    "type": "",
    "expect": {
     "value": "b\"Hello World!\""
-   },
-   "skip": "extension library: phase 4"
+   }
   }
  ]
 }

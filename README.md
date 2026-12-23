@@ -18,9 +18,11 @@ absorb errors, strings, bytes, lists, maps, `in`, field selection,
 with RE2 patterns, timestamps and durations to the nanosecond,
 in UTC or fixed offsets (IANA time-zone names not yet), and cel-go's
 optional values (`m.?key.orValue('none')`, `[?x]`), and cel-go's
-strings and math extensions (`'%.2f'.format([x])`,
-`math.greatest(a, b)`), always on. Values go to
-and from JSON. All 1,804 conformance cases in reach pass on all
+strings, math, lists, sets, encoders, and bindings extensions
+(`'%.2f'.format([x])`, `math.greatest(a, b)`, `xs.sortBy(x, -x)`,
+`sets.contains(a, b)`, `base64.encode(b)`, `cel.bind(x, e, x + x)`),
+on unless an environment names fewer. Values go to
+and from JSON. All 1,965 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
 It stays beta until Temper's translations reach 1.0, and the API
@@ -98,7 +100,14 @@ leaves `has`, `all`, and the other macros as plain calls, and
 `declarations` (a `CelDeclarations` of `CelVariable`s and
 `CelFunction`s with `CelOverload`s, typed by `CelTypeSpec`s) turns on
 the type checker: names must be declared, and a program's
-`resultType` is its static type (`dyn` when unchecked). `evaluate`
+`resultType` is its static type (`dyn` when unchecked). Its
+`extensions` name the extensions to enable, from `"strings"`,
+`"math"`, `"lists"`, `"sets"`, `"encoders"`, and `"bindings"`: all of
+them by default, none for `[]`, as in a plain cel-go environment, or
+those a host's rules expect, as Kubernetes enables its own set. A
+disabled extension's functions and macros are unknown, checked or not
+([details](src/standard.temper.md#extensions)); the standard library
+is always on. `evaluate`
 gives a `CelValue`, or throws a `CelEvaluationError`, also a
 `CelvetError`, with the message of the error the expression ended in,
 as cel-go and cel-java do. Within the expression, errors stay values,
@@ -145,7 +154,7 @@ Java (`new CelEnv.Builder().container("acme").build()`) and Rust
 (`celvet::builders::CelEnvBuilder {}.options().container(...).build()`,
 required settings in the struct). C++ and Lua take settings in order,
 `nullptr` or `nil` for those left out (`container`, `macros`,
-`declarations`, `costLimit`); that's Temper's translation, not
+`declarations`, `costLimit`, `extensions`); that's Temper's translation, not
 Celvet's, and the tours show each.
 
 A [tour](demos/README.md) uses Celvet from each language, from
@@ -239,9 +248,10 @@ expression tree, `parser.temper.md` the lexer, parser, and macros,
 `plan.temper.md` the plan it evaluates, with names and calls resolved
 once, `time.temper.md` timestamps, durations, and time zones,
 `optional.temper.md` optional values,
-`ext-strings.temper.md` and `ext-math.temper.md` the strings and math
-extensions (each with its declarations, codes, and costs, so later an
-environment could choose among them),
+`ext-strings.temper.md`, `ext-math.temper.md`, `ext-lists.temper.md`,
+`ext-sets.temper.md`, `ext-encoders.temper.md`, and
+`ext-bindings.temper.md` the extensions (each with its declarations,
+codes, and costs, which an environment's `extensions` choose among),
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the

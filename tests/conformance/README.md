@@ -24,18 +24,18 @@ checked only), and checked, its result type must be its
 | Suite | Cases | Run | Skipped |
 |---|---:|---:|---|
 | basic | 42 | 42 |  |
-| bindings_ext | 8 | 0 | extension library: phase 4 (8) |
+| bindings_ext | 8 | 8 |  |
 | block_ext | 37 | 0 | extension library: phase 4 (37) |
 | comparisons | 524 | 452 | protobuf messages: out of scope (72) |
 | conversions | 109 | 109 |  |
 | dynamic | 226 | 0 | protobuf messages: out of scope (226) |
-| encoders_ext | 4 | 0 | extension library: phase 4 (4) |
+| encoders_ext | 4 | 4 |  |
 | enums | 39 | 0 | protobuf messages: out of scope (39) |
 | fields | 60 | 60 |  |
 | fp_math | 30 | 30 |  |
 | integer_math | 64 | 64 |  |
 | lists | 39 | 39 |  |
-| lists_ext | 52 | 0 | extension library: phase 4 (52) |
+| lists_ext | 52 | 52 |  |
 | logic | 30 | 30 |  |
 | macros | 44 | 44 |  |
 | macros2 | 46 | 0 | extension library: phase 4 (46) |
@@ -49,12 +49,12 @@ checked only), and checked, its result type must be its
 | proto2_ext | 18 | 0 | extension library: phase 4 (18) |
 | proto3 | 129 | 0 | protobuf messages: out of scope (129) |
 | regex_ext | 56 | 0 | extension library: phase 4 (56) |
-| sets_ext | 112 | 0 | extension library: phase 4 (112) |
+| sets_ext | 112 | 97 | protobuf messages: out of scope (15) |
 | string | 51 | 51 |  |
 | string_ext | 216 | 213 | protobuf messages: out of scope (3) |
 | timestamps | 94 | 89 | IANA time zones: not yet (5) |
 | type_deduction | 106 | 69 | protobuf messages: out of scope (37) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 1804 | 1119 |
+| **all** | 2923 | 1965 | 958 |
 <!-- /table -->

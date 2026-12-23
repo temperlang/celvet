@@ -420,7 +420,7 @@ default limit of 1,000 frames, with room for the caller's.
 
     let maxDepth = 100;
 
-    class Parser(private source: String, private macros: Boolean) {
+    class Parser(private source: String, private macros: Boolean, private builtins: Builtins = allBuiltins) {
       private var toks: List<Token> = [];
       private var at: Int = 0;
       private var depth: Int = 0;
@@ -828,19 +828,28 @@ levels higher than its arguments.
         let space = namespaceOf(target);
         if (space != null) {
           let full = "${space}.${name}";
-          if (macros && (full == "math.greatest" || full == "math.least")) {
+          if (macros && builtins.has("math") && (full == "math.greatest" || full == "math.least")) {
             let problem = mathMacroProblem(target.offset, name, args);
             if (problem != null) { throw failAt(problem.message, problem.offset); }
             try rise(below + 1, target.offset);
             return mathMacro(target.offset, name, args);
           }
-          if (functionCodes.has(full)) {
+          if (macros && builtins.has("bindings") && full == "cel.bind" && n == 3) {
+            let problem = bindProblem(args[0]);
+            if (problem != null) { throw failAt(problem, args[0].offset); }
+            try rise(below + 1, target.offset);
+            return bind(target.offset, (args[0] as CelIdent orelse panic()).name, args[1], args[2]);
+          }
+          if (builtins.codes.has(full)) {
             try rise(below, target.offset);
             return new CelCall(target.offset, null, full, args);
           }
         }
         if (macros && (name == "optMap" || name == "optFlatMap") && n == 2) {
           return try optionalMacro(offset, target, name == "optMap", args, below);
+        }
+        if (macros && name == "sortBy" && n == 2 && builtins.has("lists")) {
+          return try sortByMacro(offset, target, args, below);
         }
         let isMacro = macros && (
           (name == "all" || name == "exists" || name == "exists_one" || name == "filter") && n == 2 ||
@@ -926,6 +935,20 @@ four levels higher than its arguments.
         if (named) { result } else { bind(offset, "@target", target, result) }
       }
 
+The [lists](ext-lists.temper.md#the-sortby-macro) extension's
+`l.sortBy(x, key)`, as cel-go expands it: `l` bound to a name no
+expression can write, sorted by `l.map(x, key)`. The expansion is at
+most five levels higher than its arguments.
+
+      private sortByMacro(offset: Int, target: CelExpr, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
+        let problem = sortByProblem(target);
+        if (problem != null) { throw failAt(problem, target.offset); }
+        let input = new CelIdent(offset, sortByInput);
+        let keys = try receiverCall(offset, input, "map", args, below);
+        try rise(below + 5, offset);
+        bind(offset, sortByInput, target, new CelCall(offset, input, "@sortByAssociatedKeys", [keys]))
+      }
+
 `e` with `name` bound to `value`.
 
       private bind(offset: Int, name: String, value: CelExpr, e: CelExpr): CelExpr {
@@ -942,7 +965,9 @@ null. A call of a built-in function in a namespace
 the namespace's name may mean otherwise, as cel-go resolves a
 namespaced function before a variable; and with macros,
 `math.greatest(...)` and `math.least(...)` are the
-[math](ext-math.temper.md#the-macros) extension's macros.
+[math](ext-math.temper.md#the-macros) extension's macros, and
+`cel.bind(x, init, e)` the [bindings](ext-bindings.temper.md)
+extension's, when those extensions are on.
 
     let namespaceOf(target: CelExpr): String? {
       when (target) {

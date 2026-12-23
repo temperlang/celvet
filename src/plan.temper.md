@@ -90,13 +90,14 @@ walks the tree.
       if (outer < 0) { -1 } else { outer + 1 }
     }
 
-    let planOf(e: CelExpr, container: String, host: Mapped<String, List<CelOverload>>): Plan {
-      new Planner(container, host).plan(e, null)
+    let planOf(e: CelExpr, container: String, host: Mapped<String, List<CelOverload>>, builtins: Builtins): Plan {
+      new Planner(container, host, builtins.codes).plan(e, null)
     }
 
     class Planner(
       private container: String,
       private host: Mapped<String, List<CelOverload>>,
+      private codes: Map<String, Int>,
     ) {
       private patterns: MapBuilder<String, Pattern> = new MapBuilder<String, Pattern>();
 
@@ -180,7 +181,7 @@ unless its first part is a comprehension variable.
         let planned = new ListBuilder<Plan>();
         if (target != null) { planned.add(plan(target, scope)); }
         for (let a of args) { planned.add(plan(a, scope)); }
-        let code = functionCodes.getOr(e.function, fnNone);
+        let code = codes.getOr(e.function, fnNone);
         var pattern: Pattern? = null;
         if (code == fnMatches && !args.isEmpty) {
           let last = args[args.length - 1];

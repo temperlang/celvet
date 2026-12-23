@@ -311,8 +311,13 @@ call. Where Celvet still differs:
 - cel-go's option to make `has()` free (`PresenceTestHasCost`) and
   its per-overload cost callbacks aren't here; host functions declare
   a fixed cost instead.
-- The strings and math extensions cost as cel-go's latest versions
-  of them do (cel-expr/cel-go 6b38501, `ext/strings.go` version 5 and
-  `ext/math.go` version 3, in its default sizing strategy, with tenths
-  rounded up exactly), at run time and in estimates; see
-  [ext-strings.temper.md](../src/ext-strings.temper.md#costs).
+- The extensions cost as cel-go's latest versions of them do
+  (cel-expr/cel-go 6b38501, `ext/strings.go` version 5, `ext/math.go`
+  version 3, and `ext/lists.go`, `ext/sets.go`, and `ext/encoders.go`
+  by their cost models from version 1 on, in its default sizing
+  strategy, with tenths rounded up exactly), at run time and in
+  estimates; see
+  [ext-strings.temper.md](../src/ext-strings.temper.md#costs) and
+  [ext-lists.temper.md](../src/ext-lists.temper.md#costs). Estimates
+  of `flatten` past one level are unbounded unless the list is a
+  literal, where cel-go follows each level's type.

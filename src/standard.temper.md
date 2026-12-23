@@ -178,19 +178,125 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
       fun("getMilliseconds", timeParts("timestamp_to_milliseconds", "duration_to_milliseconds")),
     ];
 
-Every function built in: the standard library's, then each extension
-library's, which are always on. Each extension keeps its declarations,
-codes, implementations, and costs in a file of its own
-([strings](ext-strings.temper.md), [math](ext-math.temper.md)), so an
-environment could later choose among them.
+## Extensions
 
-    let builtinFunctions: List<CelFunction> = doPure {
-      let out = new ListBuilder<CelFunction>();
-      out.addAll(standardFunctions);
-      out.addAll(stringsFunctions);
-      out.addAll(mathFunctions);
-      out.toList()
-    };
+Every function built in: the standard library's, always, then those
+of the extensions an environment enables, by name, in its
+`extensions` (all of them when it's null, the default; none for `[]`,
+as in a plain cel-go environment). Each extension keeps its
+declarations, codes, implementations, and costs in a file of its own:
+[strings](ext-strings.temper.md), [math](ext-math.temper.md),
+[lists](ext-lists.temper.md), [sets](ext-sets.temper.md),
+[encoders](ext-encoders.temper.md), and
+[bindings](ext-bindings.temper.md). A disabled extension's functions
+and macros are unknown, to the checker and when unchecked programs
+run, as in cel-go. An unknown name throws a `CelDeclarationError`.
+
+    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings"];
+
+`Builtins` are what an environment's extensions make of it: the
+functions' declarations, their overloads by name, the overloads' ids,
+and the functions' codes, for the [planner](plan.temper.md).
+
+    class Builtins(
+      public extensions: List<String>,
+      public functions: List<CelFunction>,
+      public overloads: Map<String, List<CelOverload>>,
+      public ids: Map<String, Boolean>,
+      public codes: Map<String, Int>,
+    ) {
+      public has(extension: String): Boolean { isOneOf(extension, extensions) }
+    }
+
+    let builtinsFor(extensions: List<String>): Builtins throws CelDeclarationError {
+      for (let e of extensions) {
+        if (!isOneOf(e, extensionNames)) { throw new CelDeclarationError("unknown extension '${e}'"); }
+      }
+      let on = extensionNames.filter { (e: String): Boolean => isOneOf(e, extensions) };
+      let functions = new ListBuilder<CelFunction>();
+      functions.addAll(standardFunctions);
+      let codes = new MapBuilder<String, Int>();
+      addStandardCodes(codes);
+      let strings = isOneOf("strings", on);
+      if (strings) {
+        functions.addAll(stringsFunctions);
+        addStringsCodes(codes);
+      }
+      if (isOneOf("math", on)) {
+        functions.addAll(mathFunctions);
+        addMathCodes(codes);
+      }
+      if (isOneOf("lists", on)) {
+        functions.addAll(listsFunctions);
+        addListsCodes(codes, strings);
+      }
+      if (isOneOf("sets", on)) {
+        functions.addAll(setsFunctions);
+        addSetsCodes(codes);
+      }
+      if (isOneOf("encoders", on)) {
+        functions.addAll(encodersFunctions);
+        addEncodersCodes(codes);
+      }
+      let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
+      let ids = new MapBuilder<String, Boolean>();
+      for (let f of functions.toList()) {
+        addOverloads(byName, f);
+        for (let o of f.overloads) { ids.set(o.id, true); }
+      }
+      let overloads = new MapBuilder<String, List<CelOverload>>();
+      for (let entry of byName.toList()) { overloads.set(entry.key, entry.value.toList()); }
+      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap())
+    }
+
+    let allBuiltins: Builtins = doPure { builtinsFor(extensionNames) orelse panic() };
+
+    let builtinsOf(env: CelEnv): Builtins throws CelDeclarationError {
+      let chosen = env.extensions;
+      if (chosen == null) { allBuiltins } else { try builtinsFor(chosen) }
+    }
+
+An environment with only `extensions`.
+
+    let extensionsEnv(extensions: List<String>, declarations: CelDeclarations? = null): CelEnv {
+      { extensions, declarations }
+    }
+
+    let runIn(source: String, env: CelEnv): String {
+      do { outcome(CelProgram.compile(source, env), noVars) } catch (e) {
+        when (e) {
+          is CelSyntaxError -> "syntax error at ${e.offset.toString()}: ${e.message}";
+          is CelCheckError -> issuesText(e);
+          is CelDeclarationError -> "declaration error: ${e.message}";
+          else -> "compile error";
+        }
+      }
+    }
+
+With only the strings extension, `reverse` takes only strings; with
+none, every extension's functions and macros are unknown, checked or
+not.
+
+    test("choosing extensions") {
+      let strings = extensionsEnv(["strings"]);
+      assert(runIn("'ab'.reverse()", strings) == "\"ba\"");
+      assert(runIn("[1, 2].reverse()", strings) == "error(found no matching overload for 'reverse' applied to '(list)')");
+      assert(runIn("[1, 2].reverse()", extensionsEnv(["lists"])) == "[2, 1]");
+      assert(runIn("'ab'.reverse()", extensionsEnv(["lists"])) == "error(found no matching overload for 'reverse' applied to '(string)')");
+      let none = extensionsEnv([]);
+      assert(runIn("'a'.charAt(0)", none) == "error(unbound function 'charAt')");
+      assert(runIn("sets.contains([1], [1])", none) == "error(undeclared reference to 'sets' (in container ''))");
+      assert(runIn("base64.encode(b'a')", none) == "error(undeclared reference to 'base64' (in container ''))");
+      assert(runIn("math.greatest(1, 2)", none) == "error(undeclared reference to 'math' (in container ''))");
+      assert(runIn("cel.bind(x, 1, x)", none) == "error(undeclared reference to 'cel' (in container ''))");
+      assert(runIn("[1].sortBy(x, x)", none) == "error(undeclared reference to 'x' (in container ''))");
+      assert(runIn("size([1]) + optional.of(1).value()", none) == "2");
+      let checking = extensionsEnv([], new CelDeclarations([], []));
+      assert(runIn("'a'.charAt(0)", checking) == "1:4: undeclared reference to 'charAt' (in container '')");
+      assert(runIn("lists.range(2)", checking) == "1:1: undeclared reference to 'lists' (in container ''); 1:6: undeclared reference to 'range' (in container '')");
+      assert(runIn("lists.range(2)", extensionsEnv(["lists"], new CelDeclarations([], []))) == "[0, 1]");
+      assert(runIn("1", extensionsEnv(["regex"])) == "declaration error: unknown extension 'regex'");
+    }
 
 A timestamp accessor's two overloads, in UTC and with a time zone
 (`id_with_tz`, but for cel-go's `timestamp_to_seconds_tz`), and with

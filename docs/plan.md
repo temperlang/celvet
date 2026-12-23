@@ -138,14 +138,27 @@ vendored at a pinned commit:
   messages), and cel-go's `optSelect` costs (optional selection costs
   1, as selection does). The zero timestamp, for `ofNonZeroValue`, is
   the epoch, as cel-go documents; its code takes Go's zero time, year 1.
-- **Extensions:** cel-go's strings and math extensions, always on,
-  each in a file of its own ([strings](../src/ext-strings.temper.md),
-  [math](../src/ext-math.temper.md)) with its declarations (cel-go's
-  overload ids), codes, implementations, and costs, so that an
-  environment could later choose among them. Semantics are read from
+- **Extensions:** cel-go's strings, math, lists, sets, encoders, and
+  bindings extensions, each in a file of its own
+  ([strings](../src/ext-strings.temper.md),
+  [math](../src/ext-math.temper.md), [lists](../src/ext-lists.temper.md),
+  [sets](../src/ext-sets.temper.md),
+  [encoders](../src/ext-encoders.temper.md),
+  [bindings](../src/ext-bindings.temper.md)) with its declarations
+  (cel-go's overload ids), codes, implementations, and costs. All are
+  on by default; `CelEnv`'s `extensions` names those to enable
+  (`["strings", "lists"]`, or `[]` for none, as in a plain cel-go
+  environment), so hosts can match cel-go's or Kubernetes'
+  environments. A disabled extension's functions and macros are
+  unknown to the checker and to unchecked programs, as in cel-go
+  (undeclared reference, unbound function); an unknown name is a
+  `CelDeclarationError`. The standard library, optional types
+  included, is always on. Semantics are read from
   cel-expr/cel-go's `ext/` (6b38501), but where the vendored suite
   differs, it wins: `indexOf` and `lastIndexOf` past the end are
-  errors, and format errors are worded as the suite has them. A call
+  errors, and format errors are worded as the suite has them. Where
+  cel-go leaves an order to its sort, Celvet fixes it: `sort` and
+  `sortBy` are stable, and a NaN key is an error. A call
   in a built-in namespace (`strings.quote`, `math.abs`, as
   `optional.of`) is that function, whatever the namespace's name may
   mean otherwise.
@@ -166,12 +179,12 @@ listed by hand in `tests/conformance/skips.toml` (empty now). The goal
 is no backend-specific skips: a case failing in one language and not
 another is a bug.
 
-Today, 1,804 of the suite's 2,923 cases run, and all pass on all seven
+Today, 1,965 of the suite's 2,923 cases run, and all pass on all seven
 backends. Each runs both unchecked and type-checked against its
 declarations, except 106 marked to run unchecked only and 43 that
-only check (their deduced types). The rest are skipped: 402 cases of
-extensions not yet built (including `macros2`, the two-variable
-comprehensions, and one `matches` case inside `cel.block`), 712
+only check (their deduced types). The rest are skipped: 226 cases of
+extensions not yet built (`block_ext`, `macros2`, the two-variable
+comprehensions, `network_ext`, `proto2_ext`, and `regex_ext`), 727
 needing protobuf messages, and 5 IANA time zones (question 3).
 
 ## Phases
@@ -220,10 +233,10 @@ needing protobuf messages, and 5 IANA time zones (question 3).
    chaining, the checker's `optional_type(T)`, with cel-go's overload
    ids; the suite's `optionals` cases but for 11 needing messages, and
    the 22 optional `type_deduction` cases, pass.
-   *Extensions always on* (decided 2026-12-23): as optionals are, but
-   each extension in a file of its own, with its declarations, codes,
-   implementations, and costs, so a later `CelEnv` option could
-   choose among them without restructuring (no option yet).
+   *Extensions on by default* (decided 2026-12-23): each extension in
+   a file of its own, with its declarations, codes, implementations,
+   and costs, and `CelEnv`'s `extensions` naming which to enable, all
+   by default.
    *Strings and math done* (2026-12-23): cel-go's strings extension
    (`charAt` to `format` and `strings.quote`, at the version the suite
    expects, with format's clauses rounded exactly) and math extension
@@ -231,8 +244,16 @@ needing protobuf messages, and 5 IANA time zones (question 3).
    `sign`, the float tests, and the bit operations), with cel-go's
    overload ids and its latest costs for them; the suite's
    `string_ext` cases but for 3 needing messages, and all 199
-   `math_ext` cases, pass. Next: lists, sets, encoders, bindings, the
-   two-variable comprehensions, and regex.
+   `math_ext` cases, pass.
+   *Lists, sets, encoders, and bindings done* (2026-12-23): cel-go's
+   lists extension at version 3 (`slice`, `flatten`, `distinct`,
+   `reverse`, `lists.range`, `sort`, and the `sortBy` macro), sets
+   (`sets.contains`, `sets.equivalent`, `sets.intersects`), base64
+   encoders, and `cel.bind`, with cel-go's overload ids and latest
+   costs, and the `extensions` option; all the suite's `lists_ext`,
+   `encoders_ext`, and `bindings_ext` cases, and `sets_ext`'s but for
+   15 needing messages, pass. Next: the two-variable comprehensions,
+   `cel.@block`, network, and regex.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.

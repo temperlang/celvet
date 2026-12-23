@@ -67,10 +67,11 @@ Cel.Run("name.matches('(?i)^ADA$')", ada);
 Cel.Run("name.matches('[')", ada);
 
 Console.WriteLine();
-Console.WriteLine("== String and math extensions");
+Console.WriteLine("== Extensions");
 Cel.Run("'%s is %d, scoring %.2f'.format([name, age, score])", ada);
 Cel.Run("tags.join(' & ').upperAscii()", ada);
 Cel.Run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada);
+Cel.Run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada);
 
 Console.WriteLine();
 Console.WriteLine("== Timestamps and durations");

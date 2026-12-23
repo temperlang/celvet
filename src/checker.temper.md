@@ -60,8 +60,9 @@ make sure each has an implementation.
       container: String,
       declarations: CelDeclarations,
       used: MapBuilder<String, Boolean>,
+      builtins: Builtins,
     ): CelTypeSpec throws CelCheckError {
-      let checker = new Checker(source, container, declarations, used);
+      let checker = new Checker(source, container, declarations, used, builtins);
       let t = checker.check(expr, null);
       let issues = checker.issues.toList();
       if (!issues.isEmpty) {
@@ -112,13 +113,14 @@ name has `%`), which its arguments bind.
       private trail: ListBuilder<Undo>;
       private var fresh: Int;
       private used: MapBuilder<String, Boolean>;
+      private builtinIds: Map<String, Boolean>;
 
-      public constructor(source: String, container: String, declarations: CelDeclarations, used: MapBuilder<String, Boolean>) {
+      public constructor(source: String, container: String, declarations: CelDeclarations, used: MapBuilder<String, Boolean>, builtins: Builtins) {
         let variables = new MapBuilder<String, CelTypeSpec>();
         for (let v of standardVariables) { variables.set(v.name, v.type); }
         for (let v of declarations.variables) { variables.set(v.name, v.type); }
         let functions = new MapBuilder<String, ListBuilder<CelOverload>>();
-        for (let f of builtinFunctions) { addOverloads(functions, f); }
+        for (let f of builtins.functions) { addOverloads(functions, f); }
         for (let f of declarations.functions) { addOverloads(functions, f); }
         let frozen = new MapBuilder<String, List<CelOverload>>();
         for (let entry of functions.toList()) { frozen.set(entry.key, entry.value.toList()); }
@@ -131,6 +133,7 @@ name has `%`), which its arguments bind.
         this.trail = new ListBuilder<Undo>();
         this.fresh = 0;
         this.used = used;
+        this.builtinIds = builtins.ids;
       }
 
       private error(message: String, offset: Int): CelTypeSpec {
@@ -309,7 +312,7 @@ match several; when their results differ, the call is `dyn`.
           let renamed = new MapBuilder<String, CelTypeSpec>();
           let params = o.parameters.map { (p: CelTypeSpec): CelTypeSpec => instantiate(p, renamed) };
           if (isAssignableList(argTypes, params)) {
-            if (!standardIds.has(o.id)) { used.set(o.id, true); }
+            if (!builtinIds.has(o.id)) { used.set(o.id, true); }
             let r = substitute(instantiate(o.result, renamed), false);
             let previous = result;
             result = if (previous == null) {

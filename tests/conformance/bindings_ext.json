@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bind/string_concat",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "\"hellohellohello\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bind/bind_nested",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bind/macro_exists",
@@ -56,8 +53,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bind/macro_not_exists",
@@ -70,8 +66,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bind/shadowing",
@@ -88,8 +83,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bind/shadowing_namespace_resolution",
@@ -106,8 +100,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bind/shadowing_namespace_resolution_selector",
@@ -124,8 +117,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   }
  ]
 }

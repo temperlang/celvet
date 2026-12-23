@@ -17,8 +17,8 @@ or the error:
   patterns;
 - optional values: `langs.?de.orValue('-')`, optional list
   elements, and `optMap`;
-- the strings and math extensions: `format`, `join`, `upperAscii`,
-  `math.greatest`, and a bit shift;
+- the extensions: `format`, `join`, `upperAscii`,
+  `math.greatest`, a bit shift, `sortBy`, and `base64.encode`;
 - timestamps and durations, with arithmetic, a fixed-offset time
   zone, and their text;
 - JSON in and out: plain JSON text, read with Temper's `std/json`,

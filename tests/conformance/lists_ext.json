@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/full",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/empty_start",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/empty_middle",
@@ -56,8 +53,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/empty_end",
@@ -70,8 +66,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/start_greater_than_end",
@@ -86,8 +81,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/end_greater_than_length",
@@ -102,8 +96,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/negative_start_index",
@@ -118,8 +111,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "slice/negative_end_index",
@@ -134,8 +126,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/default_depth",
@@ -148,8 +139,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/default_depth_nested",
@@ -162,8 +152,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/empty_sublists",
@@ -176,8 +165,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/depth_two",
@@ -190,8 +178,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/depth_zero",
@@ -204,8 +191,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/empty_list",
@@ -218,8 +204,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/already_flat",
@@ -232,8 +217,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "flatten/negative_depth",
@@ -248,8 +232,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "distinct/ints",
@@ -262,8 +245,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "distinct/strings",
@@ -276,8 +258,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "distinct/heterogeneous",
@@ -290,8 +271,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "distinct/empty",
@@ -304,8 +284,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "distinct/single_element",
@@ -318,8 +297,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "distinct/uints",
@@ -332,8 +310,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "distinct/bools",
@@ -346,8 +323,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "range/positive",
@@ -360,8 +336,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "range/zero",
@@ -374,8 +349,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "range/single",
@@ -388,8 +362,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "range/negative_error",
@@ -404,8 +377,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "range/limit_exceeded_error",
@@ -420,8 +392,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "reverse/integers",
@@ -434,8 +405,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "reverse/strings",
@@ -448,8 +418,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "reverse/empty",
@@ -462,8 +431,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "reverse/single",
@@ -476,8 +444,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "reverse/double_reverse",
@@ -490,8 +457,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/integers",
@@ -504,8 +470,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/uints",
@@ -518,8 +483,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/doubles",
@@ -532,8 +496,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/strings",
@@ -546,8 +509,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/bytes",
@@ -560,8 +522,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/bools",
@@ -574,8 +535,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/durations",
@@ -588,8 +548,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/timestamps",
@@ -602,8 +561,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/empty",
@@ -616,8 +574,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/single",
@@ -630,8 +587,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/mixed_types_error",
@@ -646,8 +602,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sort/incomparable_type_error",
@@ -662,8 +617,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sortBy/number_key",
@@ -676,8 +630,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sortBy/identity_key",
@@ -690,8 +643,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sortBy/string_key",
@@ -704,8 +656,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sortBy/empty",
@@ -718,8 +669,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sortBy/single",
@@ -732,8 +682,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sortBy/mixed_key_types_error",
@@ -748,8 +697,7 @@
     "error": [
      "invalid_argument"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   }
  ]
 }

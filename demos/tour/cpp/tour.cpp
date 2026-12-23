@@ -150,10 +150,11 @@ int main() {
   run("name.matches('(?i)^ADA$')", ada);
   run("name.matches('[')", ada);
 
-  std::cout << "\n== String and math extensions\n";
+  std::cout << "\n== Extensions\n";
   run("'%s is %d, scoring %.2f'.format([name, age, score])", ada);
   run("tags.join(' & ').upperAscii()", ada);
   run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada);
+  run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada);
 
   std::cout << "\n== Timestamps and durations\n";
   run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada);

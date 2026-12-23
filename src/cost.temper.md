@@ -28,9 +28,11 @@ exceeded", once past it, so an untrusted expression can't run long.
   of the size; `in` on a list the list's size; and `matches` `f` of
   the string's size plus 1 times a quarter of the pattern's. `+` on
   lists costs 1.
-- The [strings](ext-strings.temper.md#costs) and
-  [math](ext-math.temper.md#costs) extensions' functions cost as in
-  cel-go's latest versions of them, by sizes too.
+- The extensions' functions ([strings](ext-strings.temper.md#costs),
+  [math](ext-math.temper.md#costs), [lists](ext-lists.temper.md#costs),
+  [sets](ext-sets.temper.md#costs), and
+  [encoders](ext-encoders.temper.md#costs)) cost as in cel-go's latest
+  versions of them, by sizes too.
 - A comprehension (the macros) costs its parts as they run: the range
   and the accumulator's start, then the condition and step on every
   pass, then the result.
@@ -59,6 +61,9 @@ What a call of standard function `code` costs, from its arguments
 and, for the extensions, its result.
 
     let callCost(code: Int, args: List<CelValue>, result: CelValue): Int {
+      if (code >= fnBase64Encode) { return encodersCost(args); }
+      if (code >= fnSetsContains) { return setsCost(code, args); }
+      if (code >= fnListSlice) { return listsCost(code, args, result); }
       if (code >= fnMathMax) { return mathCost(code, args); }
       if (code >= fnCharAt) { return stringsCost(code, args, result); }
       if (args.length == 1) {
@@ -248,8 +253,8 @@ A literal's type, as far as costs need it.
       most
     }
 
-    let estimateOf(expr: CelExpr, container: String, declarations: CelDeclarations?): CelCostEstimate {
-      let e = new Estimator(container, declarations).estimate(expr, null);
+    let estimateOf(expr: CelExpr, container: String, declarations: CelDeclarations?, builtins: Builtins): CelCostEstimate {
+      let e = new Estimator(container, declarations, builtins).estimate(expr, null);
       new CelCostEstimate(e.minCost.toInt32Unsafe(), e.maxCost.toInt32Unsafe())
     }
 
@@ -278,8 +283,9 @@ false when unknown).
       private container: String;
       private variables: Map<String, CelVariable>;
       private functions: Map<String, List<CelOverload>>;
+      private builtins: Builtins;
 
-      public constructor(container: String, declarations: CelDeclarations?) {
+      public constructor(container: String, declarations: CelDeclarations?, builtins: Builtins) {
         let variables = new MapBuilder<String, CelVariable>();
         let functions = new MapBuilder<String, ListBuilder<CelOverload>>();
         if (declarations != null) {
@@ -291,6 +297,7 @@ false when unknown).
         this.container = container;
         this.variables = variables.toMap();
         this.functions = frozen.toMap();
+        this.builtins = builtins;
       }
 
       public estimate(e: CelExpr, scope: EstimateScope?): Estimate {
@@ -414,7 +421,10 @@ field is one of its values.
             minOf(a.minSize, b.minSize), maxOf(a.maxSize, b.maxSize), type, maxOf(a.itemMaxSize, b.itemMaxSize),
           );
         }
-        let extension = stringsEstimate(name, args) ?? mathEstimate(name, args);
+        let literals = new ListBuilder<CelValue?>();
+        if (target != null) { literals.add(literalOf(target)); }
+        for (let a of e.args) { literals.add(literalOf(a)); }
+        let extension = extensionEstimate(name, args, literals.toList());
         let result = extension ?? callResult(name, args);
         let found = either(hostCost(name, target != null, args.length), if (extension != null) {
           new CostRange(extension.minCost, extension.maxCost)
@@ -427,12 +437,25 @@ field is one of its values.
         new Estimate(plusCost(least, own.min), plusCost(max, own.max), result.minSize, result.maxSize, result.type, result.itemMaxSize)
       }
 
+An enabled extension's estimate of a call of `name`, or null.
+
+      private extensionEstimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
+        if (!builtins.overloads.has(name)) { return null; }
+        let withStrings = builtins.has("strings");
+        let lists = if (builtins.has("lists")) { listsEstimate(name, args, literals, withStrings) } else { null };
+        let strings = if (withStrings) { stringsEstimate(name, args) } else { null };
+        let math = if (builtins.has("math")) { mathEstimate(name, args) } else { null };
+        let sets = if (builtins.has("sets")) { setsEstimate(name, args) } else { null };
+        let encoders = if (builtins.has("encoders")) { encodersEstimate(name, args) } else { null };
+        lists ?? strings ?? math ?? sets ?? encoders
+      }
+
 What a standard function costs beyond its arguments, by the overloads
 the arguments' types allow; nothing more for a function the standard
 library doesn't have, so that only the host's costs count.
 
       private standardCost(name: String, args: List<Estimate>): CostRange {
-        if (!standardOverloads.has(name)) { return new CostRange(unboundedFloat, 0.0); }
+        if (!builtins.overloads.has(name)) { return new CostRange(unboundedFloat, 0.0); }
         let one = fixedCost(1.0);
         if (args.length == 1) {
           let a = args[0];
@@ -540,7 +563,7 @@ or null: a host function's from its declaration, the standard
 library's from its own.
 
       private resultType(name: String): CelTypeSpec? {
-        let overloads = functions.get(name) orelse (standardOverloads.get(name) orelse null);
+        let overloads = functions.get(name) orelse (builtins.overloads.get(name) orelse null);
         if (overloads == null || overloads.isEmpty) { return null; }
         let first = overloads[0].result;
         for (let o of overloads) {
@@ -574,6 +597,15 @@ range's. A pass may stop the loop unless the condition is the literal
         let min = plusCost(plusCost(range.minCost, init.minCost), plusCost(timesCost(passesMin, plusCost(condition.minCost, step.minCost)), result.minCost));
         let max = plusCost(plusCost(range.maxCost, init.maxCost), plusCost(timesCost(range.maxSize, plusCost(condition.maxCost, step.maxCost)), result.maxCost));
         new Estimate(min, max, result.minSize, result.maxSize, result.type, result.itemMaxSize)
+      }
+    }
+
+A literal's value, or null.
+
+    let literalOf(e: CelExpr): CelValue? {
+      when (e) {
+        is CelLiteral -> e.value;
+        else -> null;
       }
     }
 
