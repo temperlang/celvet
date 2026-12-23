@@ -41,9 +41,10 @@ cel-go and cel-java do, so hosts never mistake an error for a value.
       public toString(): String { message }
     }
 
-The parsed tree is a private field, so the tree's types stay out of the
-public API, and a program compiles its literal `matches` patterns once,
-when it's made, so that running it doesn't. The constructor is private,
+The parsed tree and its [plan](plan.temper.md) are private fields, so
+their types stay out of the public API. The plan is made once, with
+the program, and with it its literal `matches` patterns, so that
+running it doesn't. The constructor is private,
 and takes only public types (the source and environment), since C#
 makes Temper's private constructors public; once Temper's C# backend
 keeps them private, it could take the parsed tree.
@@ -56,7 +57,7 @@ keeps them private, it could take the parsed tree.
       /** The expression's static type: `dyn` when it wasn't checked. */
       public resultType: CelTypeSpec;
       private expr: CelExpr;
-      private patterns: Map<String, Pattern>;
+      private plan: Plan;
       /** The host's overloads, by function name. */
       private host: Map<String, List<CelOverload>>;
       /** The ids of the host's overloads, each with whether a call may use it. */
@@ -79,13 +80,11 @@ keeps them private, it could take the parsed tree.
         for (let entry of host.toList()) {
           for (let o of entry.value) { hostIds.set(o.id, used.has(o.id)); }
         }
-        let patterns = new MapBuilder<String, Pattern>();
-        literalPatterns(expr, patterns);
         this.source = source;
         this.env = env;
         this.resultType = resultType;
         this.expr = expr;
-        this.patterns = patterns.toMap();
+        this.plan = planOf(expr, env.container, host);
         this.host = host;
         this.hostIds = hostIds.toMap();
       }
@@ -113,8 +112,8 @@ keeps them private, it could take the parsed tree.
             throw new CelEvaluationError("no implementation bound for overload '${entry.key}'");
           }
         }
-        let evaluator = new Evaluator(vars, env.container, patterns, host, functions, env.costLimit);
-        let value = evaluator.eval(expr, null);
+        let evaluator = new Evaluator(vars, env.container, functions, env.costLimit);
+        let value = evaluator.eval(plan, null);
         if (evaluator.exceeded) { throw new CelEvaluationError(costExceeded.message); }
         if (value is CelError) { throw new CelEvaluationError(value.message); }
         value
@@ -126,64 +125,24 @@ keeps them private, it could take the parsed tree.
       }
     }
 
-Each literal pattern of a `matches` call in `e`, compiled, keyed by
-its text.
-
-    let literalPatterns(e: CelExpr, out: MapBuilder<String, Pattern>): Void {
-      when (e) {
-        is CelCall -> do {
-          let target = e.target;
-          if (target != null) { literalPatterns(target, out); }
-          for (let arg of e.args) { literalPatterns(arg, out); }
-          let n = e.args.length + (if (target == null) { 0 } else { 1 });
-          if (e.function == "matches" && n == 2) {
-            let pattern = e.args[e.args.length - 1];
-            if (pattern is CelLiteral) {
-              let value = pattern.value;
-              if (value is CelString && !out.has(value.value)) {
-                out.set(value.value, compilePattern(value.value));
-              }
-            }
-          }
-        }
-        is CelSelect -> literalPatterns(e.operand, out);
-        is CelListExpr -> for (let item of e.elements) { literalPatterns(item, out); };
-        is CelMapExpr -> do {
-          for (let key of e.keys) { literalPatterns(key, out); }
-          for (let value of e.values) { literalPatterns(value, out); }
-        }
-        is CelStructExpr -> for (let value of e.values) { literalPatterns(value, out); };
-        is CelComprehension -> for (let part of [e.iterRange, e.accuInit, e.loopCondition, e.loopStep, e.result]) {
-          literalPatterns(part, out);
-        };
-        else -> do {}
-      }
-    }
-
 ## Scopes
 
-Comprehension variables, innermost first, in front of the program's
-variables.
+Comprehension variables' values, innermost first, in front of the
+program's variables. The plan knows how far out each is.
 
     class Scope(
-      public name: String,
       public value: CelValue,
       public parent: Scope?,
     ) {}
 
-    let findLocal(scope: Scope?, name: String): CelValue? {
-      if (scope == null) { return null; }
-      if (scope.name == name) { return scope.value; }
-      findLocal(scope.parent, name)
-    }
-
 ## The evaluator
+
+It runs a [plan](plan.temper.md), counting [cost](cost.temper.md) when
+there's a limit.
 
     class Evaluator(
       private vars: Mapped<String, CelValue>,
       private container: String,
-      private patterns: Mapped<String, Pattern>,
-      private host: Mapped<String, List<CelOverload>>,
       private functions: Mapped<String, CelImplementation>,
       private costLimit: Int?,
     ) {
@@ -206,102 +165,102 @@ being absorbed.
         false
       }
 
-      public eval(e: CelExpr, scope: Scope?): CelValue {
-        when (e) {
-          is CelLiteral -> e.value;
-          is CelIdent -> if (charge(1)) { costExceeded } else { ident(e.name, scope) };
-          is CelSelect -> if (charge(1)) { costExceeded } else { select(e, scope) };
-          is CelCall -> if (charge(1)) { costExceeded } else { call(e, scope) };
-          is CelListExpr -> do {
+      public eval(p: Plan, scope: Scope?): CelValue {
+        when (p) {
+          is PConst -> if (p.cost != 0 && charge(p.cost)) { costExceeded } else { p.value };
+          is PGlobal -> if (charge(1)) { costExceeded } else { global(p.names) ?? missing(p.bare) };
+          is PLocal -> if (charge(1)) { costExceeded } else { local(scope, p.depth) };
+          is PCall -> call(p, scope);
+          is PSelect -> if (charge(1)) { costExceeded } else { select(p, scope) };
+          is PLogical -> logical(p, scope);
+          is PConditional -> do {
+            let c = eval(p.condition, scope);
+            when (c) {
+              is CelBool -> eval(if (c.value) { p.ifTrue } else { p.ifFalse }, scope);
+              is CelError -> c;
+              else -> noOverload("_?_:_", [c]);
+            }
+          }
+          is PNotStrictlyFalse -> do {
             if (charge(1)) { return costExceeded; }
+            let v = eval(p.arg, scope);
+            if (v is CelBool) { v } else if (exceeded) { costExceeded } else { celTrue }
+          }
+          is PComprehension -> comprehension(p, scope);
+          is PList -> do {
+            if (charge(listCreateCost)) { return costExceeded; }
             let items = new ListBuilder<CelValue>();
-            for (let el of e.elements) {
+            for (let el of p.items) {
               let v = eval(el, scope);
               if (v is CelError) { return v; }
               items.add(v);
             }
             new CelList(items.toList())
           }
-          is CelMapExpr -> do {
-            if (charge(1)) { return costExceeded; }
+          is PMap -> do {
+            if (charge(mapCreateCost)) { return costExceeded; }
             let keys = new ListBuilder<CelValue>();
             let values = new ListBuilder<CelValue>();
-            for (var i = 0; i < e.keys.length; i += 1) {
-              let k = eval(e.keys[i], scope);
+            for (var i = 0; i < p.keys.length; i += 1) {
+              let k = eval(p.keys[i], scope);
               if (k is CelError) { return k; }
-              let v = eval(e.values[i], scope);
+              let v = eval(p.values[i], scope);
               if (v is CelError) { return v; }
               keys.add(k);
               values.add(v);
             }
             celMapOf(keys.toList(), values.toList())
           }
-          is CelComprehension -> comprehension(e, scope);
-          is CelStructExpr -> new CelError("unknown type '${e.typeName}': Celvet has no message types yet");
+          is PFail -> p.error;
           else -> new CelError("unknown expression");
         }
       }
 
 ### Names
 
-A simple name is a comprehension variable if one is in scope. Otherwise,
-as CEL resolves names in a container `a.b`, `x` is tried as `a.b.x`,
-then `a.x`, then `x`; a leading dot skips both steps. A type's name,
-such as `int`, is its type when no variable has it.
-
-      private ident(name: String, scope: Scope?): CelValue {
-        if (!startsWithText(name, ".")) {
-          let local = findLocal(scope, name);
-          if (local != null) { return local; }
-        }
-        let global = lookupGlobal(name);
-        if (global != null) { return global; }
-        let bare = withoutDot(name);
-        if (isTypeName(bare)) { return new CelType(bare); }
-        new CelError("undeclared reference to '${bare}' (in container '${container}')")
+      private local(scope: Scope?, depth: Int): CelValue {
+        if (scope == null) { return new CelError("no such comprehension variable"); }
+        if (depth == 0) { scope.value } else { local(scope.parent, depth - 1) }
       }
 
-      private lookupGlobal(name: String): CelValue? {
-        if (startsWithText(name, ".")) {
-          return variable(withoutDot(name));
+A name no variable has: a type, for a type's name, or an error.
+
+      private missing(bare: String): CelValue {
+        if (isTypeName(bare)) {
+          new CelType(bare)
+        } else {
+          new CelError("undeclared reference to '${bare}' (in container '${container}')")
         }
-        var prefix = container;
-        while (prefix != "") {
-          let found = variable("${prefix}.${name}");
+      }
+
+      private global(names: List<String>): CelValue? {
+        for (let name of names) {
+          let found = vars.getOr(name, null);
           if (found != null) { return found; }
-          prefix = parentName(prefix);
         }
-        variable(name)
-      }
-
-      private variable(name: String): CelValue? {
-        if (vars.has(name)) { vars.get(name) orelse null } else { null }
+        null
       }
 
 ### Field selection
 
-`a.b.c` may be one qualified variable name: the longest such name
-wins, unless its first part is a comprehension variable. Otherwise the
+A dotted name that's a variable is that variable. Otherwise the
 operand is evaluated and its field selected, which only maps have:
 `m.f` is `m['f']`, and `has(m.f)` whether that key is there.
 
-      private select(e: CelSelect, scope: Scope?): CelValue {
-        if (!e.testOnly) {
-          let name = qualifiedName(e);
-          if (name != null && (startsWithText(name, ".") || findLocal(scope, firstPart(name)) == null)) {
-            let found = lookupGlobal(name);
-            if (found != null) { return found; }
-          }
+      private select(p: PSelect, scope: Scope?): CelValue {
+        if (!p.names.isEmpty) {
+          let found = global(p.names);
+          if (found != null) { return found; }
         }
-        let operand = eval(e.operand, scope);
+        let operand = eval(p.operand, scope);
         when (operand) {
           is CelError -> operand;
           is CelMap -> do {
-            let v = operand.lookup(new CelString(e.field));
-            if (e.testOnly) {
+            let v = operand.lookup(p.field);
+            if (p.testOnly) {
               celBool(v != null)
             } else {
-              v ?? new CelError("no such key: '${e.field}'")
+              v ?? new CelError("no such key: '${p.field.value}'")
             }
           }
           else -> new CelError("type '${typeName(operand)}' does not support field selection");
@@ -310,96 +269,70 @@ operand is evaluated and its field selected, which only maps have:
 
 ### Calls
 
-The logical operators and the conditional decide for themselves which
-arguments to use; every other function gets all its arguments
-evaluated, and the first error among them is the result.
+Every argument is evaluated, and the first error among them is the
+result. A host overload the values fit is called; otherwise the
+standard function, unless the host declared the name and the
+standard library doesn't have it.
 
-      private call(e: CelCall, scope: Scope?): CelValue {
-        let args = e.args;
-        if (e.target == null) {
-          when (e.function) {
-            "_&&_" -> return logical(args[0], args[1], scope, false);
-            "_||_" -> return logical(args[0], args[1], scope, true);
-            "_?_:_" -> do {
-              let c = eval(args[0], scope);
-              return when (c) {
-                is CelBool -> eval(if (c.value) { args[1] } else { args[2] }, scope);
-                is CelError -> c;
-                else -> noOverload("_?_:_", [c]);
-              };
-            }
-            "@not_strictly_false" -> do {
-              let v = eval(args[0], scope);
-              return if (v is CelBool) { v } else if (exceeded) { costExceeded } else { celTrue };
-            }
-            else -> do {}
-          }
-        }
+      private call(p: PCall, scope: Scope?): CelValue {
         let values = new ListBuilder<CelValue>();
-        let target = e.target;
-        if (target != null) {
-          let t = eval(target, scope);
-          if (t is CelError) { return t; }
-          values.add(t);
-        }
-        for (let a of args) {
+        for (let a of p.args) {
           let v = eval(a, scope);
-          if (v is CelError) { return v; }
+          if (v is CelError) { return if (charge(1)) { costExceeded } else { v }; }
           values.add(v);
         }
-        let argValues = values.toList();
-        let result = callAny(e.function, target != null, argValues);
-        if (costLimit != null && charge(extraCost(e.function, argValues, result))) { return costExceeded; }
-        result
-      }
-
-      private callAny(name: String, member: Boolean, args: List<CelValue>): CelValue {
-        let overloads = host.get(name) orelse null;
+        let args = values.toList();
+        let overloads = p.host;
         if (overloads != null) {
-          let result = callHost(name, overloads, member, args, functions);
-          if (result != null) { return result; }
-          if (!standardOverloads.has(name)) { return noOverload(name, args); }
+          let o = hostOverload(overloads, p.member, args);
+          if (o != null) {
+            let result = callOverload(o, args, functions);
+            return if (charge(o.cost)) { costExceeded } else { result };
+          }
+          if (p.code == fnNone) { return if (charge(1)) { costExceeded } else { noOverload(p.name, args) }; }
         }
-        callFunction(name, args, patterns)
+        let result = callFunction(p.code, p.name, args, p.pattern);
+        if (costLimit != null && charge(callCost(p.code, args))) { return costExceeded; }
+        result
       }
 
 `&&` and `||` are commutative: the value that decides the result
 (`false` for `&&`, `true` for `||`) wins from either side, even over an
 error on the other; otherwise an error passes on.
 
-      private logical(left: CelExpr, right: CelExpr, scope: Scope?, decider: Boolean): CelValue {
-        let name = if (decider) { "_||_" } else { "_&&_" };
-        let l = eval(left, scope);
+      private logical(p: PLogical, scope: Scope?): CelValue {
+        let decider = p.decider;
+        let l = eval(p.left, scope);
         if (exceeded) { return costExceeded; }
         if (isBool(l, decider)) { return celBool(decider); }
-        let r = eval(right, scope);
+        let r = eval(p.right, scope);
         if (exceeded) { return costExceeded; }
         if (isBool(r, decider)) { return celBool(decider); }
         if (l is CelError) { return l; }
         if (r is CelError) { return r; }
         if (l is CelBool && r is CelBool) { return celBool(!decider); }
-        noOverload(name, [l, r])
+        noOverload(if (decider) { "_||_" } else { "_&&_" }, [l, r])
       }
 
 ### Comprehensions
 
-      private comprehension(e: CelComprehension, scope: Scope?): CelValue {
-        let range = eval(e.iterRange, scope);
+      private comprehension(p: PComprehension, scope: Scope?): CelValue {
+        let range = eval(p.range, scope);
         if (range is CelError) { return range; }
         let items: List<CelValue> = when (range) {
           is CelList -> range.items;
           is CelMap -> range.keys;
           else -> return noOverload("comprehension", [range]);
         };
-        var accu = eval(e.accuInit, scope);
+        var accu = eval(p.init, scope);
         for (let item of items) {
           if (exceeded) { return costExceeded; }
-          let s = new Scope(e.iterVar, item, new Scope(e.accuVar, accu, scope));
-          let more = eval(e.loopCondition, s);
+          let s = new Scope(item, new Scope(accu, scope));
+          let more = eval(p.condition, s);
           if (isBool(more, false)) { break; }
-          accu = eval(e.loopStep, s);
+          accu = eval(p.step, s);
         }
-        eval(e.result, new Scope(e.accuVar, accu, scope))
+        eval(p.result, new Scope(accu, scope))
       }
     }
 

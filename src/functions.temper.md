@@ -3,73 +3,130 @@
 CEL's standard functions and operators, chosen by name and then by the
 types of their arguments (a receiver, as in `s.size()`, comes first).
 Arguments here are never errors: the evaluator has already passed
-those on. `patterns` holds the program's literal patterns for
-`matches`, compiled with it.
+those on. `pattern` is a literal pattern for `matches`, compiled with
+the program.
 
-    let callFunction(name: String, args: List<CelValue>, patterns: Mapped<String, Pattern>): CelValue {
+    let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
       let n = args.length;
       if (n == 1) {
         let a = args[0];
-        return when (name) {
-          "!_" -> when (a) {
+        return when (code) {
+          fnNot -> when (a) {
             is CelBool -> celBool(!a.value);
             else -> noOverload(name, args);
           };
-          "-_" -> when (a) {
+          fnNegate -> when (a) {
             is CelInt -> negateInt(a.value);
             is CelDouble -> new CelDouble(-a.value);
             else -> noOverload(name, args);
           };
-          "size" -> size(a);
-          "int" -> toInt(a);
-          "uint" -> toUint(a);
-          "double" -> toDouble(a);
-          "string" -> toCelString(a);
-          "bytes" -> toBytes(a);
-          "bool" -> toBool(a);
-          "dyn" -> a;
-          "type" -> new CelType(typeName(a));
-          else -> unknownFunction(name, args);
+          fnSize -> size(a);
+          fnInt -> toInt(a);
+          fnUint -> toUint(a);
+          fnDouble -> toDouble(a);
+          fnString -> toCelString(a);
+          fnBytes -> toBytes(a);
+          fnBool -> toBool(a);
+          fnDyn -> a;
+          fnType -> new CelType(typeName(a));
+          else -> unknownFunction(code, name, args);
         };
       }
       if (n == 2) {
         let a = args[0];
         let b = args[1];
-        return when (name) {
-          "_+_" -> add(a, b);
-          "_-_" -> arithmetic(name, a, b);
-          "_*_" -> arithmetic(name, a, b);
-          "_/_" -> arithmetic(name, a, b);
-          "_%_" -> arithmetic(name, a, b);
-          "_==_" -> celBool(celEquals(a, b));
-          "_!=_" -> celBool(!celEquals(a, b));
-          "_<_" -> compare(name, a, b, -1, -1);
-          "_<=_" -> compare(name, a, b, -1, 0);
-          "_>_" -> compare(name, a, b, 1, 1);
-          "_>=_" -> compare(name, a, b, 0, 1);
-          "_[_]" -> index(a, b);
-          "@in" -> contains(b, a);
-          "contains", "startsWith", "endsWith" -> stringTest(name, a, b);
-          "matches" -> matches(a, b, patterns);
-          else -> unknownFunction(name, args);
+        return when (code) {
+          fnAdd -> add(a, b);
+          fnSubtract, fnMultiply, fnDivide, fnModulo -> arithmetic(name, a, b);
+          fnEq -> celBool(celEquals(a, b));
+          fnNe -> celBool(!celEquals(a, b));
+          fnLt -> compare(name, a, b, -1, -1);
+          fnLe -> compare(name, a, b, -1, 0);
+          fnGt -> compare(name, a, b, 1, 1);
+          fnGe -> compare(name, a, b, 0, 1);
+          fnIndex -> index(a, b);
+          fnIn -> contains(b, a);
+          fnContains, fnStartsWith, fnEndsWith -> stringTest(name, a, b);
+          fnMatches -> matches(a, b, pattern);
+          else -> unknownFunction(code, name, args);
         };
       }
-      unknownFunction(name, args)
+      unknownFunction(code, name, args)
     }
 
-    let unknownFunction(name: String, args: List<CelValue>): CelError {
-      if (isOneOf(name, knownFunctions)) {
+    let unknownFunction(code: Int, name: String, args: List<CelValue>): CelError {
+      if (code != fnNone) {
         noOverload(name, args)
       } else {
         new CelError("unbound function '${name}'")
       }
     }
 
-    let knownFunctions = [
-      "!_", "-_", "_+_", "_-_", "_*_", "_/_", "_%_", "_==_", "_!=_", "_<_", "_<=_",
-      "_>_", "_>=_", "_[_]", "@in", "size", "int", "uint", "double", "string", "bytes",
-      "bool", "dyn", "type", "contains", "startsWith", "endsWith", "matches",
-    ];
+Each standard function's code, which the [planner](plan.temper.md)
+looks up once, so calls aren't chosen by name as they run.
+
+    let fnNone = 0;
+    let fnNot = 1;
+    let fnNegate = 2;
+    let fnSize = 3;
+    let fnInt = 4;
+    let fnUint = 5;
+    let fnDouble = 6;
+    let fnString = 7;
+    let fnBytes = 8;
+    let fnBool = 9;
+    let fnDyn = 10;
+    let fnType = 11;
+    let fnAdd = 12;
+    let fnSubtract = 13;
+    let fnMultiply = 14;
+    let fnDivide = 15;
+    let fnModulo = 16;
+    let fnEq = 17;
+    let fnNe = 18;
+    let fnLt = 19;
+    let fnLe = 20;
+    let fnGt = 21;
+    let fnGe = 22;
+    let fnIndex = 23;
+    let fnIn = 24;
+    let fnContains = 25;
+    let fnStartsWith = 26;
+    let fnEndsWith = 27;
+    let fnMatches = 28;
+
+    let functionCodes: Map<String, Int> = doPure {
+      let codes = new MapBuilder<String, Int>();
+      codes.set("!_", fnNot);
+      codes.set("-_", fnNegate);
+      codes.set("size", fnSize);
+      codes.set("int", fnInt);
+      codes.set("uint", fnUint);
+      codes.set("double", fnDouble);
+      codes.set("string", fnString);
+      codes.set("bytes", fnBytes);
+      codes.set("bool", fnBool);
+      codes.set("dyn", fnDyn);
+      codes.set("type", fnType);
+      codes.set("_+_", fnAdd);
+      codes.set("_-_", fnSubtract);
+      codes.set("_*_", fnMultiply);
+      codes.set("_/_", fnDivide);
+      codes.set("_%_", fnModulo);
+      codes.set("_==_", fnEq);
+      codes.set("_!=_", fnNe);
+      codes.set("_<_", fnLt);
+      codes.set("_<=_", fnLe);
+      codes.set("_>_", fnGt);
+      codes.set("_>=_", fnGe);
+      codes.set("_[_]", fnIndex);
+      codes.set("@in", fnIn);
+      codes.set("contains", fnContains);
+      codes.set("startsWith", fnStartsWith);
+      codes.set("endsWith", fnEndsWith);
+      codes.set("matches", fnMatches);
+      codes.toMap()
+    }
 
 ## Regular expressions
 
@@ -102,13 +159,12 @@ groups don't capture, `new Regex` takes any node the dialect gives.
       }
     }
 
-A literal pattern comes compiled, from `patterns`; any other compiles
-each time.
+`compiled` is the pattern when it's a literal, compiled with the
+program; any other is compiled as it's used.
 
-    let matches(a: CelValue, b: CelValue, patterns: Mapped<String, Pattern>): CelValue {
+    let matches(a: CelValue, b: CelValue, compiled: Pattern?): CelValue {
       if (!(a is CelString && b is CelString)) { return noOverload("matches", [a, b]); }
-      let source = (b as CelString orelse panic()).value;
-      let pattern = patterns.get(source) orelse compilePattern(source);
+      let pattern = compiled ?? compilePattern((b as CelString orelse panic()).value);
       let regex = pattern.regex;
       if (regex == null) { return new CelError(pattern.error); }
       celBool(regex.found((a as CelString orelse panic()).value))

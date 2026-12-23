@@ -14,7 +14,11 @@ from the start. The tree is internal: a `CelProgram` keeps it private.
       public get offset(): Int;
     }
 
-    class CelLiteral(public offset: Int, public value: CelValue) extends CelExpr {}
+A literal's `cost` is what building it would cost (see
+[cost](cost.temper.md)): 0 for a scalar, more for a list or map
+literal folded into a constant, below.
+
+    class CelLiteral(public offset: Int, public value: CelValue, public cost: Int = 0) extends CelExpr {}
 
 An identifier, possibly qualified by dots in the source; `name` starts
 with `.` for a name written with a leading dot, which resolves only at
@@ -60,7 +64,11 @@ as before. Nested literals fold from the inside out, so
 
     let listExpr(offset: Int, elements: List<CelExpr>): CelExpr {
       let values = literalValues(elements);
-      if (values == null) { new CelListExpr(offset, elements) } else { new CelLiteral(offset, new CelList(values)) }
+      if (values == null) {
+        new CelListExpr(offset, elements)
+      } else {
+        new CelLiteral(offset, new CelList(values), listCreateCost + literalCosts(elements))
+      }
     }
 
     let mapExpr(offset: Int, keys: List<CelExpr>, values: List<CelExpr>): CelExpr {
@@ -68,9 +76,25 @@ as before. Nested literals fold from the inside out, so
       let v = literalValues(values);
       if (k != null && v != null) {
         let map = celMapOf(k, v);
-        if (!(map is CelError)) { return new CelLiteral(offset, map); }
+        if (!(map is CelError)) {
+          return new CelLiteral(offset, map, mapCreateCost + literalCosts(keys) + literalCosts(values));
+        }
       }
       new CelMapExpr(offset, keys, values)
+    }
+
+What building the literals `exprs` costs: the lists and maps among
+them, nested ones too.
+
+    let literalCosts(exprs: List<CelExpr>): Int {
+      var sum = 0;
+      for (let e of exprs) {
+        when (e) {
+          is CelLiteral -> sum += e.cost;
+          else -> do {}
+        }
+      }
+      sum
     }
 
 The values of `exprs`, or null unless all are literals.

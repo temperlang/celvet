@@ -91,6 +91,27 @@ the earlier run of the day, the allowlist evaluates 1.5 to 1.7 times
 faster in C++, JavaScript, Lua, Python, and Rust. What's left is the
 search itself: cel-java and cel-rust take 0.9 µs and 19 µs.
 
+**The planner (2026-12-23).** Names, calls, and literal patterns are
+now resolved once, as a program compiles
+([plan.temper.md](../src/plan.temper.md)). Celvet alone, the commit
+before (da693e6) against the planner, back to back on the same day's
+workloads (Java two rounds, JavaScript and Python three; medians, with
+the range of round ratios):
+
+| Language | eval, after / before | compile, after / before |
+|---|---|---|
+| Java | 0.02 to 0.10 on six workloads, 0.46 to 0.78 the allowlist | 0.15 to 1.5, noisy |
+| JavaScript | 0.14 to 0.36 on six (0.02 to 0.52), 0.74 the allowlist | 0.8 to 1.6 (0.1 to 3.2) |
+| Python | 0.57 to 0.85 on six (0.26 to 1.16), 0.95 the allowlist | 0.9 to 1.25 |
+
+Most of Java's and JavaScript's gain undoes a slowdown that came with
+host functions (da693e6's evaluator looked each call's name up in the
+host's map with `get`, and a missing key is an exception in both):
+Java now evaluates the policy in 2.0 to 2.9 µs, as on 2026-12-22. The
+rest is the planner's: no container walk, dotted-name building, or
+name dispatch per evaluation. Compiling does a little more, the plan
+itself.
+
 Celvet's own times in all seven languages, median over all samples
 (C++ and Lua have no other CEL implementation here; see below):
 

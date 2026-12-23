@@ -25,9 +25,16 @@ compiling stays public (decision 1).
   time), calls bound to their overloads (no dispatch on argument types
   where the checker fixed them), and constant subtrees folded, as list
   and map literals already are. An unchecked program plans too, with
-  dynamic dispatch, so there's one evaluator. *Not built yet:* today
-  only call names are resolved ahead (for host functions), and the
-  evaluator walks the checked tree.
+  dynamic dispatch, so there's one evaluator. *Built*
+  ([plan.temper.md](../src/plan.temper.md)): names resolve to
+  comprehension variables by depth, or to the variable names they may
+  be, precomputed for the container; the logical operators, the
+  conditional, and `@not_strictly_false` are nodes of their own; calls
+  carry their function's code, their host overloads, and a compiled
+  literal pattern. Standard calls still dispatch on their values'
+  types inside the function, as unchecked ones must: binding the
+  checker's overload ahead would need a path per overload for little
+  more.
 - **The checked tree stays private,** as the parsed tree is. A program
   adds one public member: `resultType`, the expression's static type
   (`dyn` when unchecked).
@@ -76,8 +83,8 @@ silent:
 - **Type parameters** unify across a call's arguments and result
   (`(list(A), A) -> bool` for `in`), and a parameter left unbound
   becomes `dyn`. Overload choice keeps every overload that might match;
-  if several do and their results differ, the call's type is their
-  join, and the runtime dispatches.
+  if several do and their results differ, the call's type is `dyn`,
+  as in cel-go, and the runtime dispatches.
 - **Literals:** a list's element type is the join of its elements', a
   map's key and value types likewise, and an empty one has a fresh
   parameter (`[]` is `list(A)` until used). The join of two distinct
@@ -134,33 +141,27 @@ same expression and inputs cost the same in every language.
   exceeded") once over the environment's `costLimit`, so an untrusted
   expression can't run long. Comprehensions check the limit on every
   pass; the existing nesting limit stays.
-- **The model** (built; [cost.temper.md](../src/cost.temper.md) has
-  it in full): literals cost nothing (constant lists and maps are
-  built at compile time); a name, a selection, and a call cost 1 each,
-  operators and host functions included, as does a list or map built
-  at run time; `+` on strings, bytes, or lists adds a tenth of the
-  result's size, `contains`, `startsWith`, and `endsWith` a tenth of
-  both sizes, `in` on a list a tenth of its size, and `matches` a
-  quarter of the string's size times the pattern's, each rounded up;
-  comprehensions cost their parts as they run. Only what runs counts.
-  That's cel-go's shape, from its public descriptions; its exact
-  numbers come later (decision 4). Kubernetes' limits for scale:
-  1,000,000 units per expression, and 10,000,000 per resource or
-  binding.
+- **The model** is cel-go's, with its constants
+  ([cost.temper.md](../src/cost.temper.md) has it in full, and
+  [below](#cel-go-checks) what changed and where Celvet still
+  differs). Kubernetes' limits for scale: 1,000,000 units per
+  expression, and 10,000,000 per resource or binding.
 - **Estimates** track, per node, a range of costs and of sizes, with
   the static type where known: a variable's size comes from its
-  declared `maxSize`, or none for types without size; a
-  comprehension's accumulator is bounded by its range's size, which
-  holds for every macro. Costs saturate at 2,147,483,647, which means
-  unbounded. The least cost assumes no errors and no early exit from
-  a loop whose condition isn't the literal `true`.
+  declared `maxSize`, and its items' from its `itemMaxSize`, or 1 for
+  scalars; a comprehension's accumulator is bounded by its range's
+  size, which holds for every macro. Costs saturate at 2,147,483,647,
+  which means unbounded. The least cost assumes no errors, and that a
+  loop whose condition isn't the literal `true` may stop at once.
 - **Run time:** counting costs nothing without a `costLimit` (one null
   test per node); with one, sizes are measured only for the calls
   above. Past the limit, a flag makes `&&`, `||`, and the macros'
   `@not_strictly_false` stop absorbing, so the error reaches
   `evaluate`.
-- **Host functions** cost 1 per call for now; a declared cost with the
-  implementation can come later.
+- **Host functions** cost their overload's declared `cost` per call
+  (default 1), at run time and in estimates; a variable's declared
+  `itemMaxSize` bounds its items' sizes, as Kubernetes' `maxLength` on
+  a list's items does.
 
 ## Host functions
 
@@ -223,9 +224,89 @@ yet, so compatibility isn't a constraint.
 3. **Host functions:** declarations, with implementations bound by
    overload id at evaluation.
 4. **Cost:** Celvet's own documented model now, aligned with cel-go's
-   numbers later.
+   numbers later. *Aligned* (2026-12-23), below.
 5. **Overload ids:** cel-go's, verbatim.
 6. **Error positions:** offsets plus line and column; a snippet with a
    caret only in formatting.
 7. **Opaque values:** declared types only in phase 3; no runtime
    `CelObject` interface yet.
+
+## cel-go checks
+
+Checked against cel-go's source (2026-12-23), read-only, at
+google/cel-go a492a70 (v0.30.0). That's the last commit there with
+source: later ones (main, at 6d32ef5) only forward to the canonical
+cel.dev/cel-go, at github.com/cel-expr/cel-go, which wasn't read. Files
+cited: `checker/types.go`, `checker/checker.go`, `checker/cost.go`,
+`common/cost.go`, `interpreter/runtimecost.go`, `interpreter/planner.go`,
+`parser/macro.go`, and the cases in `interpreter/runtimecost_test.go`.
+
+**The three checker rules** chosen without the source stand, confirmed
+by the vendored conformance suite rather than by v0.30.0, which does
+otherwise on each. Porting v0.30.0's rules into Celvet fails 12 of the
+suite's `type_deduction` cases (in `dyn_type_parameter_unification`
+and `type_decay`), which v0.30.0 predates:
+
+- **Joins per parameter:** v0.30.0's `mostGeneral` keeps one whole
+  type, the first unless it's more specific somewhere, so it depends
+  on order (`map(dyn, int)` then `map(string, dyn)` gives the second,
+  the other way the first), and it takes all type values as alike.
+  The suite wants `map(dyn, dyn)` either way
+  (`ternary_asymmetric_dyn_maps`), and `type(dyn)` for distinct type
+  values (`type_list_decay`).
+- **`dyn` widens `list(A)`:** in v0.30.0 `dyn` is assignable to
+  anything and binds nothing, so `['a'] + dyn([1])` is `list(string)`;
+  the suite wants `list(dyn)` (`list_concat_dyn_rhs`).
+- **`dyn` never widens a bound parameter:** in v0.30.0, `[dyn(1), x]`,
+  with `x`'s type a parameter bound to `int`, rebinds it to `dyn`; the
+  suite wants it left alone
+  (`dyn_list_join_preserves_bound_type_param`).
+
+**Other checker differences,** small, kept: cel-go checks `&&` and
+`||` arguments one by one ("expected type 'bool' but found 'int'")
+where Celvet reports no matching overload; and comparing type values
+binds their parameters where it can, where cel-go ignores them. A call
+several overloads fit with different results is `dyn` in both (this
+note said "join" before).
+
+**Cost constants,** before and after (sizes in code points, bytes,
+items, or entries; `f` is a tenth; each factor rounded up):
+
+| | Before (Celvet's own) | After (cel-go's) |
+|---|---|---|
+| Scalar literal | 0 | 0 |
+| List literal, map literal | 1 each, 0 when constant | 10 and 30, constant or not |
+| Name, selection, `has()`, index | 1 | 1 |
+| `&&`, `\|\|`, `_?_:_` | 1 | 0 |
+| Other calls | 1 | 1 |
+| `+` on strings or bytes | 1 + result size / 10 | `f` × both sizes |
+| `+` on lists | 1 + result size / 10 | 1 |
+| `==`, `!=`; string or bytes `<`, `<=`, `>`, `>=` | 1 | `f` × the smaller size |
+| `startsWith`, `endsWith` | 1 + both sizes / 10 | `f` × the prefix's size |
+| `contains` | 1 + both sizes / 10 | `f` × string, times `f` × substring |
+| `in` on a list | 1 + size / 10 | the list's size |
+| `matches` | 1 + string × pattern / 4 | `f` × (string + 1), times pattern / 4 |
+| `bytes(s)`, `string(b)` | 1 | `f` × size |
+| A scalar's size | 0 | 1 |
+| Host function | 1 | its declared `cost`, default 1 |
+
+Estimates follow `checker/cost.go` the same way: `&&` and `||` cost
+their left side at least and both at most, `_?_:_` its condition and
+the dearer branch, and a call the range over the overloads it may
+call. Where Celvet still differs:
+
+- cel-go costs a call by the overload the checker fixed, and without
+  one (an unchecked program, `dyn` arguments) as 1; Celvet costs the
+  overload that runs, by its values, checked or not.
+- An estimate's least cost lets a loop stop at once unless its
+  condition is the literal `true`, so it's a true lower bound; cel-go
+  multiplies the least passes by the least per pass.
+- Selecting a field of a `dyn` value costs 1 in estimates, as it does
+  at run time; cel-go's estimate counts 0.
+- `null`, type values, and opaque values have size 1 in estimates, as
+  at run time; cel-go leaves them unknown, so `==` on them is
+  unbounded there.
+- A call whose argument is an error costs 1.
+- cel-go's option to make `has()` free (`PresenceTestHasCost`), its
+  per-overload cost callbacks, and the extensions' costs (phase 4)
+  aren't here; host functions declare a fixed cost instead.

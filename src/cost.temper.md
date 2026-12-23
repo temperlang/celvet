@@ -1,50 +1,96 @@
 # Cost
 
-What evaluating a program costs, in cost units, by
-[Celvet's own model](../docs/checker-design.md#cost) (decision 4): the
-same expression and inputs cost the same in every language. Before a
-program runs, `estimateCost()` gives the least and most it may cost;
-while it runs, with a `costLimit` in its environment, evaluation stops
-with a `CelEvaluationError`, "actual cost limit exceeded", once past
-it, so an untrusted expression can't run long.
+What evaluating a program costs, in cost units, by cel-go's model
+(v0.30.0: `common/cost.go`, `interpreter/runtimecost.go`, and
+`checker/cost.go`): the same expression and inputs cost the same in
+every language, and as in cel-go, but for the differences below.
+Before a program runs, `estimateCost()` gives the least and most it
+may cost; while it runs, with a `costLimit` in its environment,
+evaluation stops with a `CelEvaluationError`, "actual cost limit
+exceeded", once past it, so an untrusted expression can't run long.
 
 ## The model
 
-- A literal costs nothing: constant lists and maps are built once, as
-  the program compiles.
-- A name, a field selection (`has()` too), and a call cost 1 each.
-  Operators are calls (`_+_`, `_[_]`, `_&&_`, `_?_:_`), as are the
-  host's functions; a list or map literal built as it runs costs 1.
-- Some calls cost more by the size of what they traverse or make,
-  sizes in code points, bytes, items, or entries: `+` on strings,
-  bytes, or lists a tenth of the result's size, `contains`,
-  `startsWith`, and `endsWith` a tenth of both sizes together, `in` on
-  a list a tenth of the list's, and `matches` a quarter of the
-  string's size times the pattern's. Each rounds up.
-- A comprehension (the macros) costs its parts as they run: the range,
-  then the condition and step on every pass, then the result.
+- A scalar literal costs nothing. A list literal costs 10 and a map
+  literal 30, as it's built, even when Celvet builds a constant one
+  once, as the program compiles: cel-go builds it every time.
+- A name, a field selection (`has()` too), and an index (`x[i]`)
+  cost 1 each. `&&`, `||`, and `_?_:_` cost nothing themselves, only
+  their arguments that run.
+- Any other call costs 1, a host function's its overload's declared
+  `cost`, except those that traverse strings, bytes, or lists, by
+  their sizes (code points, bytes, items, or entries; 1 for anything
+  else). With a tenth as `f`, and each product rounded up: `+` on
+  strings or bytes `f` of both sizes together; `==`, `!=`, and string
+  or bytes ordering `f` of the smaller size; `startsWith` and
+  `endsWith` `f` of the prefix or suffix; `contains` `f` of the
+  string times `f` of the substring; `bytes(s)` and `string(b)` `f`
+  of the size; `in` on a list the list's size; and `matches` `f` of
+  the string's size plus 1 times a quarter of the pattern's. `+` on
+  lists costs 1.
+- A comprehension (the macros) costs its parts as they run: the range
+  and the accumulator's start, then the condition and step on every
+  pass, then the result.
 
-Only what runs is counted: `false && x` doesn't cost `x`.
+Only what runs is counted: `false && x` doesn't cost `x`. A call
+whose argument is an error costs 1.
+
+Where Celvet differs from cel-go: cel-go costs a call by the overload
+the checker fixed, so without one (an unchecked program, or `dyn`
+arguments) every call costs 1; Celvet costs the overload that runs,
+by its arguments' values, checked or not.
 
     let costUnbounded = 2147483647;
 
     let costExceeded = new CelError("actual cost limit exceeded");
 
-What a call costs beyond its 1, from its arguments and result.
+    let listCreateCost = 10;
+    let mapCreateCost = 30;
+    let traversalFactor = 0.1;
+    let regexFactor = 0.25;
 
-    let extraCost(name: String, args: List<CelValue>, result: CelValue): Int {
-      if (args.length != 2) { return 0; }
-      when (name) {
-        "_+_" -> ceilDiv(valueSize(result).toFloat64(), 10.0);
-        "contains", "startsWith", "endsWith" -> ceilDiv((valueSize(args[0]) + valueSize(args[1])).toFloat64(), 10.0);
-        "@in" -> if (args[1] is CelList) { ceilDiv(valueSize(args[1]).toFloat64(), 10.0) } else { 0 };
-        "matches" -> ceilDiv(valueSize(args[0]).toFloat64() * valueSize(args[1]).toFloat64(), 4.0);
-        else -> 0;
+What a call of standard function `code` costs, from its arguments.
+
+    let callCost(code: Int, args: List<CelValue>): Int {
+      if (args.length == 1) {
+        let a = args[0];
+        return when (code) {
+          fnBytes -> if (a is CelString) { factorCost(valueSize(a), traversalFactor) } else { 1 };
+          fnString -> if (a is CelBytes) { factorCost(valueSize(a), traversalFactor) } else { 1 };
+          else -> 1;
+        };
+      }
+      if (args.length != 2) { return 1; }
+      let a = args[0];
+      let b = args[1];
+      when (code) {
+        fnAdd -> if (isText(a, b)) { factorCost(valueSize(a) + valueSize(b), traversalFactor) } else { 1 };
+        fnEq, fnNe -> factorCost(smaller(valueSize(a), valueSize(b)), traversalFactor);
+        fnLt, fnLe, fnGt, fnGe -> if (isText(a, b)) {
+          factorCost(smaller(valueSize(a), valueSize(b)), traversalFactor)
+        } else { 1 };
+        fnStartsWith, fnEndsWith -> if (a is CelString && b is CelString) { factorCost(valueSize(b), traversalFactor) } else { 1 };
+        fnContains -> if (a is CelString && b is CelString) {
+          timesInt(factorCost(valueSize(a), traversalFactor), factorCost(valueSize(b), traversalFactor))
+        } else { 1 };
+        fnIn -> if (b is CelList) { valueSize(b) } else { 1 };
+        fnMatches -> if (a is CelString && b is CelString) {
+          timesInt(factorCost(valueSize(a) + 1, traversalFactor), factorCost(valueSize(b), regexFactor))
+        } else { 1 };
+        else -> 1;
       }
     }
 
+Whether `a` and `b` are both strings or both bytes.
+
+    let isText(a: CelValue, b: CelValue): Boolean {
+      (a is CelString && b is CelString) || (a is CelBytes && b is CelBytes)
+    }
+
+    let smaller(a: Int, b: Int): Int { if (a < b) { a } else { b } }
+
 A value's size: a string's in code points, bytes', lists', and maps'
-in elements, and 0 for anything else.
+in elements, and 1 for anything else.
 
     let valueSize(v: CelValue): Int {
       when (v) {
@@ -52,17 +98,23 @@ in elements, and 0 for anything else.
         is CelBytes -> v.bytes.length;
         is CelList -> v.items.length;
         is CelMap -> v.length;
-        else -> 0;
+        else -> 1;
       }
     }
 
-`x / d` rounded up, at most `costUnbounded`, which stays unbounded.
+`n * f` rounded up, multiplied in floating point as cel-go does.
 
-    let ceilDiv(x: Float64, d: Float64): Int { ceilDivFloat(x, d).toInt32Unsafe() }
+    let factorCost(n: Int, f: Float64): Int { ceilFloat(n.toFloat64() * f).toInt32Unsafe() }
+
+    let timesInt(a: Int, b: Int): Int { saturate(a.toFloat64() * b.toFloat64()).toInt32Unsafe() }
 
     let unboundedFloat = 2147483647.0;
 
     let saturate(x: Float64): Float64 { if (x >= unboundedFloat) { unboundedFloat } else { x } }
+
+`x` rounded up, at most `unboundedFloat`.
+
+    let ceilFloat(x: Float64): Float64 { if (x >= unboundedFloat) { unboundedFloat } else { saturate(x.ceil()) } }
 
 ## Estimates
 
@@ -84,16 +136,22 @@ The least assumes no errors, which stop evaluation early.
       }
     }
 
-Sizes come from the declarations: a variable of a type without size
-(`int`, `bool`) has none, and one of a string, bytes, list, or map
-type, or `dyn`, has up to its declared `maxSize`, or any size without
-one. Items of a list, and values of a map, have any size unless their
-declared type has none. Results take sizes from their arguments
-(`a + b`) or their types (`size(x)` has none).
+Sizes come from the declarations: a scalar (`int`, `bool`) has size
+1, and a string, bytes, list, map, or `dyn` up to its variable's
+declared `maxSize`, or any size without one; its items (a list's
+elements, a map's keys and values) up to its `itemMaxSize`, unless
+their type is a scalar. Results take sizes from their arguments
+(`a + b`) or their types (`size(x)` is an `int`). As in cel-go, a
+call's cost is the range over the overloads it may call. Unlike
+cel-go, the least cost assumes that a loop whose condition isn't the
+literal `true` may stop at once, so it's a true lower bound; and
+`null`, type values, and opaque values have size 1, as they do at run
+time, where cel-go leaves them unbounded.
 
-A partial estimate: the range of costs, and of sizes, of an expression,
-with its static type where the estimate knows it. Every number is
-saturated at `unboundedFloat`.
+A partial estimate: the range of costs, and of sizes, of an
+expression, with its static type where the estimate knows it, and the
+most its items' sizes can be. Every number is saturated at
+`unboundedFloat`.
 
     class Estimate(
       public minCost: Float64,
@@ -101,6 +159,7 @@ saturated at `unboundedFloat`.
       public minSize: Float64,
       public maxSize: Float64,
       public type: CelTypeSpec?,
+      public itemMaxSize: Float64 = unboundedFloat,
     ) {}
 
     class EstimateScope(
@@ -124,19 +183,85 @@ saturated at `unboundedFloat`.
     let maxOf(a: Float64, b: Float64): Float64 { if (a > b) { a } else { b } }
     let minOf(a: Float64, b: Float64): Float64 { if (a < b) { a } else { b } }
 
-The size range of a value of type `t`: none for types without size,
-any for the rest, and for an unknown type.
+`size * f`, rounded up, as `factorCost` has it.
+
+    let factorFloat(size: Float64, f: Float64): Float64 { if (size >= unboundedFloat) { unboundedFloat } else { ceilFloat(size * f) } }
+
+Whether values of type `t` have size 1: scalars, `null`, type values,
+and opaque values.
+
+    let isScalar(t: CelTypeSpec?): Boolean {
+      t != null && !t.isParameter &&
+        (isOneOf(t.name, ["bool", "int", "uint", "double", "null_type", "type"]) || isOpaque(t))
+    }
+
+The size range of a value of type `t`: 1 for scalars, any for the
+rest, and for an unknown type.
 
     let sizedBy(t: CelTypeSpec?, minCost: Float64, maxCost: Float64): Estimate {
-      let unsized = t != null && !t.isParameter &&
-        (isOneOf(t.name, ["bool", "int", "uint", "double", "null_type", "type"]) || isOpaque(t));
-      new Estimate(minCost, maxCost, 0.0, if (unsized) { 0.0 } else { unboundedFloat }, t)
+      if (isScalar(t)) {
+        new Estimate(minCost, maxCost, 1.0, 1.0, t)
+      } else {
+        new Estimate(minCost, maxCost, 0.0, unboundedFloat, t)
+      }
+    }
+
+An item of what `e` estimates: a list's element, or a map's key
+(`which` 0) or value (1), at most `e`'s `itemMaxSize`.
+
+    let itemOf(e: Estimate, which: Int, minCost: Float64, maxCost: Float64): Estimate {
+      let item = sizedBy(elementType(e.type, which), minCost, maxCost);
+      new Estimate(minCost, maxCost, minOf(item.minSize, e.itemMaxSize), minOf(item.maxSize, e.itemMaxSize), item.type)
+    }
+
+A literal's type, as far as costs need it.
+
+    let literalType(v: CelValue): CelTypeSpec? {
+      when (v) {
+        is CelNull -> CelTypeSpec.nullType;
+        is CelBool -> CelTypeSpec.boolType;
+        is CelInt -> CelTypeSpec.intType;
+        is CelUint -> CelTypeSpec.uintType;
+        is CelDouble -> CelTypeSpec.doubleType;
+        is CelString -> CelTypeSpec.stringType;
+        is CelBytes -> CelTypeSpec.bytesType;
+        is CelList -> CelTypeSpec.listOf(CelTypeSpec.dynType);
+        is CelMap -> CelTypeSpec.mapOf(CelTypeSpec.dynType, CelTypeSpec.dynType);
+        else -> null;
+      }
+    }
+
+    let largestItem(values: List<CelValue>): Float64 {
+      var most = 0.0;
+      for (let v of values) { most = maxOf(most, valueSize(v).toFloat64()); }
+      most
     }
 
     let estimateOf(expr: CelExpr, container: String, declarations: CelDeclarations?): CelCostEstimate {
       let e = new Estimator(container, declarations).estimate(expr, null);
       new CelCostEstimate(e.minCost.toInt32Unsafe(), e.maxCost.toInt32Unsafe())
     }
+
+A range of costs a call may add, beyond its arguments'.
+
+    class CostRange(public min: Float64, public max: Float64) {}
+
+    let fixedCost(n: Float64): CostRange { new CostRange(n, n) }
+
+    let either(a: CostRange, b: CostRange): CostRange { new CostRange(minOf(a.min, b.min), maxOf(a.max, b.max)) }
+
+Whether `t` is known to be one of `names`, or not one of them (both
+false when unknown).
+
+    let isKnown(t: CelTypeSpec?, names: List<String>): Boolean {
+      t != null && !t.isParameter && isOneOf(t.name, names)
+    }
+
+    let isKnownOther(t: CelTypeSpec?, names: List<String>): Boolean {
+      t != null && !t.isParameter && !isDynType(t) && !isOneOf(t.name, names)
+    }
+
+    let textNames = ["string", "bytes"];
 
     class Estimator {
       private container: String;
@@ -160,34 +285,45 @@ any for the rest, and for an unknown type.
       public estimate(e: CelExpr, scope: EstimateScope?): Estimate {
         when (e) {
           is CelLiteral -> do {
-            let size = valueSize(e.value).toFloat64();
-            new Estimate(0.0, 0.0, size, size, null)
+            let v = e.value;
+            let size = valueSize(v).toFloat64();
+            let cost = e.cost.toFloat64();
+            let items = when (v) {
+              is CelList -> largestItem(v.items);
+              is CelMap -> maxOf(largestItem(v.keys), largestItem(v.values));
+              else -> unboundedFloat;
+            };
+            new Estimate(cost, cost, size, size, literalType(v), items)
           }
           is CelIdent -> ident(e.name, scope);
           is CelSelect -> select(e, scope);
           is CelCall -> call(e, scope);
           is CelListExpr -> do {
-            var min = 1.0;
-            var max = 1.0;
+            var min = listCreateCost.toFloat64();
+            var max = min;
+            var items = 0.0;
             for (let item of e.elements) {
               let x = estimate(item, scope);
               min = plusCost(min, x.minCost);
               max = plusCost(max, x.maxCost);
+              items = maxOf(items, x.maxSize);
             }
             let n = e.elements.length.toFloat64();
-            new Estimate(min, max, n, n, null)
+            new Estimate(min, max, n, n, CelTypeSpec.listOf(CelTypeSpec.dynType), items)
           }
           is CelMapExpr -> do {
-            var min = 1.0;
-            var max = 1.0;
+            var min = mapCreateCost.toFloat64();
+            var max = min;
+            var items = 0.0;
             for (var i = 0; i < e.keys.length; i += 1) {
               let k = estimate(e.keys[i], scope);
               let v = estimate(e.values[i], scope);
               min = plusCost(min, plusCost(k.minCost, v.minCost));
               max = plusCost(max, plusCost(k.maxCost, v.maxCost));
+              items = maxOf(items, maxOf(k.maxSize, v.maxSize));
             }
             // Repeated keys make an error, so a map may be smaller.
-            new Estimate(min, max, 0.0, e.keys.length.toFloat64(), null)
+            new Estimate(min, max, 0.0, e.keys.length.toFloat64(), CelTypeSpec.mapOf(CelTypeSpec.dynType, CelTypeSpec.dynType), items)
           }
           is CelComprehension -> comprehension(e, scope);
           else -> new Estimate(0.0, 0.0, 0.0, 0.0, null);
@@ -198,15 +334,19 @@ any for the rest, and for an unknown type.
         if (!startsWithText(name, ".")) {
           let local = findLocalEstimate(scope, name);
           if (local != null) {
-            return new Estimate(1.0, 1.0, local.minSize, local.maxSize, local.type);
+            return new Estimate(1.0, 1.0, local.minSize, local.maxSize, local.type, local.itemMaxSize);
           }
         }
         let v = lookupVariable(name);
         if (v == null) { return sizedBy(null, 1.0, 1.0); }
         let declared = sizedBy(v.type, 1.0, 1.0);
+        if (isScalar(v.type)) { return declared; }
         let bound = v.maxSize;
-        let max = if (bound == null || declared.maxSize == 0.0) { declared.maxSize } else { bound.toFloat64() };
-        new Estimate(1.0, 1.0, 0.0, max, v.type)
+        let items = v.itemMaxSize;
+        new Estimate(
+          1.0, 1.0, 0.0, if (bound == null) { unboundedFloat } else { bound.toFloat64() }, v.type,
+          if (items == null) { unboundedFloat } else { items.toFloat64() },
+        )
       }
 
       private lookupVariable(name: String): CelVariable? {
@@ -221,7 +361,7 @@ any for the rest, and for an unknown type.
       }
 
 A qualified variable (`a.b.c`) costs 1, as one name. Otherwise a map's
-field has its value type.
+field is one of its values.
 
       private select(e: CelSelect, scope: EstimateScope?): Estimate {
         if (!e.testOnly) {
@@ -234,7 +374,7 @@ field has its value type.
         let min = plusCost(1.0, operand.minCost);
         let max = plusCost(1.0, operand.maxCost);
         if (e.testOnly) { return sizedBy(CelTypeSpec.boolType, min, max); }
-        sizedBy(elementType(operand.type, 1), min, max)
+        itemOf(operand, 1, min, max)
       }
 
       private call(e: CelCall, scope: EstimateScope?): Estimate {
@@ -243,8 +383,8 @@ field has its value type.
         if (target != null) { parts.add(estimate(target, scope)); }
         for (let a of e.args) { parts.add(estimate(a, scope)); }
         let args = parts.toList();
-        var min = 1.0;
-        var max = 1.0;
+        var min = 0.0;
+        var max = 0.0;
         for (let a of args) {
           min = plusCost(min, a.minCost);
           max = plusCost(max, a.maxCost);
@@ -252,58 +392,129 @@ field has its value type.
         let name = e.function;
         if (target == null && args.length == 2 && (name == "_&&_" || name == "_||_")) {
           // The right side may not run.
-          return sizedBy(CelTypeSpec.boolType, plusCost(1.0, args[0].minCost), max);
+          return sizedBy(CelTypeSpec.boolType, args[0].minCost, max);
         }
         if (target == null && args.length == 3 && name == "_?_:_") {
           let a = args[1];
           let b = args[2];
-          let c = plusCost(1.0, args[0].minCost);
-          let cMax = plusCost(1.0, args[0].maxCost);
           let type = if (a.type != null && b.type != null && sameType(a.type as CelTypeSpec orelse panic(), b.type as CelTypeSpec orelse panic())) { a.type } else { null };
           return new Estimate(
-            plusCost(c, minOf(a.minCost, b.minCost)), plusCost(cMax, maxOf(a.maxCost, b.maxCost)),
-            minOf(a.minSize, b.minSize), maxOf(a.maxSize, b.maxSize), type,
+            plusCost(args[0].minCost, minOf(a.minCost, b.minCost)), plusCost(args[0].maxCost, maxOf(a.maxCost, b.maxCost)),
+            minOf(a.minSize, b.minSize), maxOf(a.maxSize, b.maxSize), type, maxOf(a.itemMaxSize, b.itemMaxSize),
           );
         }
+        let result = callResult(name, args);
+        let found = either(hostCost(name, target != null, args.length), standardCost(name, args));
+        let own = if (found.min > found.max) { fixedCost(1.0) } else { found };
+        new Estimate(plusCost(min, own.min), plusCost(max, own.max), result.minSize, result.maxSize, result.type, result.itemMaxSize)
+      }
+
+What a standard function costs beyond its arguments, by the overloads
+the arguments' types allow; nothing more for a function the standard
+library doesn't have, so that only the host's costs count.
+
+      private standardCost(name: String, args: List<Estimate>): CostRange {
+        if (!standardOverloads.has(name)) { return new CostRange(unboundedFloat, 0.0); }
+        let one = fixedCost(1.0);
+        if (args.length == 1) {
+          let a = args[0];
+          let converts = (name == "bytes" && !isKnownOther(a.type, ["string"])) ||
+            (name == "string" && !isKnownOther(a.type, ["bytes"]));
+          if (!converts) { return one; }
+          let text = new CostRange(factorFloat(a.minSize, traversalFactor), factorFloat(a.maxSize, traversalFactor));
+          return if (isKnown(a.type, textNames)) { text } else { either(one, text) };
+        }
+        if (args.length != 2) { return one; }
+        let a = args[0];
+        let b = args[1];
+        let smallest = new CostRange(
+          if (minOf(a.maxSize, b.maxSize) > 0.0) { 1.0 } else { 0.0 },
+          factorFloat(minOf(a.maxSize, b.maxSize), traversalFactor),
+        );
+        when (name) {
+          "_+_" -> do {
+            let text = new CostRange(
+              factorFloat(plusCost(a.minSize, b.minSize), traversalFactor),
+              factorFloat(plusCost(a.maxSize, b.maxSize), traversalFactor),
+            );
+            if (isKnown(a.type, textNames) || isKnown(b.type, textNames)) { return text; }
+            if (isKnownOther(a.type, textNames) || isKnownOther(b.type, textNames)) { return one; }
+            either(one, text)
+          }
+          "_==_", "_!=_" -> smallest;
+          "_<_", "_<=_", "_>_", "_>=_" -> do {
+            if (isKnown(a.type, textNames) || isKnown(b.type, textNames)) { return smallest; }
+            if (isKnownOther(a.type, textNames) || isKnownOther(b.type, textNames)) { return one; }
+            either(one, smallest)
+          }
+          "startsWith", "endsWith" -> new CostRange(factorFloat(b.minSize, traversalFactor), factorFloat(b.maxSize, traversalFactor));
+          "contains" -> new CostRange(
+            timesCost(factorFloat(a.minSize, traversalFactor), factorFloat(b.minSize, traversalFactor)),
+            timesCost(factorFloat(a.maxSize, traversalFactor), factorFloat(b.maxSize, traversalFactor)),
+          );
+          "@in" -> do {
+            let list = new CostRange(b.minSize, b.maxSize);
+            if (isKnown(b.type, ["list"])) { return list; }
+            if (isKnown(b.type, ["map"])) { return one; }
+            either(one, list)
+          }
+          "matches" -> new CostRange(
+            timesCost(factorFloat(plusCost(a.minSize, 1.0), traversalFactor), factorFloat(b.minSize, regexFactor)),
+            timesCost(factorFloat(plusCost(a.maxSize, 1.0), traversalFactor), factorFloat(b.maxSize, regexFactor)),
+          );
+          else -> one;
+        }
+      }
+
+The range of the declared costs of the host's overloads of `name`
+that a call like this may use, or an empty range.
+
+      private hostCost(name: String, member: Boolean, arity: Int): CostRange {
+        var range = new CostRange(unboundedFloat, 0.0);
+        for (let o of functions.get(name) orelse []) {
+          if (o.member == member && o.parameters.length == arity) {
+            range = either(range, fixedCost(o.cost.toFloat64()));
+          }
+        }
+        range
+      }
+
+A call's result: its sizes, from its arguments or its type.
+
+      private callResult(name: String, args: List<Estimate>): Estimate {
         if (args.length == 2) {
           let a = args[0];
           let b = args[1];
           when (name) {
             "_+_" -> do {
-              let minSize = plusCost(a.minSize, b.minSize);
-              let maxSize = plusCost(a.maxSize, b.maxSize);
-              let type = if (a.type != null && a.maxSize > 0.0) { a.type } else { b.type };
-              return new Estimate(
-                plusCost(min, ceilDivFloat(minSize, 10.0)), plusCost(max, ceilDivFloat(maxSize, 10.0)),
-                minSize, maxSize, type,
-              );
+              let type = a.type ?? b.type;
+              if (isScalar(type)) { return sizedBy(type, 0.0, 0.0); }
+              return new Estimate(0.0, 0.0, plusCost(a.minSize, b.minSize), plusCost(a.maxSize, b.maxSize), type, maxOf(a.itemMaxSize, b.itemMaxSize));
             }
-            "contains", "startsWith", "endsWith" -> return sizedBy(
-              CelTypeSpec.boolType,
-              plusCost(min, ceilDivFloat(plusCost(a.minSize, b.minSize), 10.0)),
-              plusCost(max, ceilDivFloat(plusCost(a.maxSize, b.maxSize), 10.0)),
-            );
-            "@in" -> do {
-              let isList = b.type == null || (b.type as CelTypeSpec orelse panic()).name != "map";
-              let extraMin = if (isList && b.type != null) { ceilDivFloat(b.minSize, 10.0) } else { 0.0 };
-              let extraMax = if (isList) { ceilDivFloat(b.maxSize, 10.0) } else { 0.0 };
-              return sizedBy(CelTypeSpec.boolType, plusCost(min, extraMin), plusCost(max, extraMax));
-            }
-            "matches" -> return sizedBy(
-              CelTypeSpec.boolType,
-              plusCost(min, ceilDivFloat(timesCost(a.minSize, b.minSize), 4.0)),
-              plusCost(max, ceilDivFloat(timesCost(a.maxSize, b.maxSize), 4.0)),
-            );
-            "_[_]" -> return sizedBy(elementType(a.type, 1), min, max);
+            "_[_]" -> return itemOf(a, 1, 0.0, 0.0);
             else -> do {}
           }
         }
-        if (args.length == 1 && (name == "dyn" || name == "string" || name == "bytes")) {
+        if (args.length == 1) {
           let a = args[0];
-          let maxSize = if (name == "dyn" || a.maxSize > 0.0) { a.maxSize } else { 24.0 };
-          return new Estimate(min, max, if (name == "dyn") { a.minSize } else { 0.0 }, maxSize, if (name == "dyn") { a.type } else { null });
+          when (name) {
+            "dyn" -> return a;
+            "string" -> return if (isKnown(a.type, ["string"])) {
+              a
+            } else if (isKnown(a.type, ["bytes"])) {
+              new Estimate(0.0, 0.0, a.minSize / 4.0, a.maxSize, CelTypeSpec.stringType)
+            } else {
+              new Estimate(0.0, 0.0, 0.0, if (isKnownOther(a.type, textNames)) { 24.0 } else { maxOf(a.maxSize, 24.0) }, CelTypeSpec.stringType)
+            };
+            "bytes" -> return if (isKnown(a.type, ["bytes"])) {
+              a
+            } else {
+              new Estimate(0.0, 0.0, if (isKnown(a.type, ["string"])) { a.minSize } else { 0.0 }, timesCost(a.maxSize, 4.0), CelTypeSpec.bytesType)
+            };
+            else -> do {}
+          }
         }
-        sizedBy(resultType(name), min, max)
+        sizedBy(resultType(name), 0.0, 0.0)
       }
 
 The declared result type of function `name`, if its overloads agree,
@@ -320,18 +531,18 @@ library's from its own.
         first
       }
 
-The range, then the condition and step for each item, then the
-result. The macros' accumulators grow by at most one item a pass, so
-an accumulator's size is bounded by the range's. A pass may stop the
-loop unless the condition is the literal `true`, so the least cost
-counts no passes then.
+The range and the accumulator's start, then the condition and step
+for each item, then the result. The macros' accumulators grow by at
+most one item a pass, so an accumulator's size is bounded by the
+range's. A pass may stop the loop unless the condition is the literal
+`true`, so the least cost counts no passes then.
 
       private comprehension(e: CelComprehension, scope: EstimateScope?): Estimate {
         let range = estimate(e.iterRange, scope);
         let init = estimate(e.accuInit, scope);
         let accu = new Estimate(0.0, 0.0, init.minSize, maxOf(init.maxSize, range.maxSize), init.type);
         let accuScope = new EstimateScope(e.accuVar, accu, scope);
-        let item = sizedBy(elementType(range.type, 0), 0.0, 0.0);
+        let item = itemOf(range, 0, 0.0, 0.0);
         let loopScope = new EstimateScope(e.iterVar, item, accuScope);
         let condition = estimate(e.loopCondition, loopScope);
         let step = estimate(e.loopStep, loopScope);
@@ -344,7 +555,7 @@ counts no passes then.
         let passesMin = if (always) { range.minSize } else { 0.0 };
         let min = plusCost(plusCost(range.minCost, init.minCost), plusCost(timesCost(passesMin, plusCost(condition.minCost, step.minCost)), result.minCost));
         let max = plusCost(plusCost(range.maxCost, init.maxCost), plusCost(timesCost(range.maxSize, plusCost(condition.maxCost, step.maxCost)), result.maxCost));
-        new Estimate(min, max, result.minSize, result.maxSize, result.type)
+        new Estimate(min, max, result.minSize, result.maxSize, result.type, result.itemMaxSize)
       }
     }
 
@@ -356,10 +567,6 @@ The type of a list's items, or of a map's keys (`which` 0) or values
       if (t.name == "list" && t.parameters.length == 1) { return t.parameters[0]; }
       if (t.name == "map" && t.parameters.length == 2) { return t.parameters[which]; }
       null
-    }
-
-    let ceilDivFloat(x: Float64, d: Float64): Float64 {
-      if (x >= unboundedFloat) { unboundedFloat } else { saturate(((x + d - 1.0) / d).floor()) }
     }
 
 ## Tests
@@ -406,34 +613,76 @@ What `source` costs with `costVars()`: the least limit it runs within.
       (CelProgram.compile(source, env) orelse panic()).estimateCost().toString()
     }
 
+The expectations are cel-go's (v0.30.0): many are its own cases from
+`interpreter/runtimecost_test.go`, the rest worked out from its
+model.
+
     test("actual costs") {
+      assert(actualCost("'Hello World!'") == 0);
       assert(actualCost("1 + 2") == 1);
-      assert(actualCost("[1, 2, 3]") == 0);
+      assert(actualCost("[1, 2, 3]") == 10);
+      assert(actualCost("{'a': 1, 'b': 2, 'c': 3}") == 30);
+      assert(actualCost("[[1], [2]]") == 30);
       assert(actualCost("x + 1") == 2);
-      assert(actualCost("[x, x]") == 3);
-      assert(actualCost("s + s") == 5);
-      assert(actualCost("s.contains('abc')") == 4);
+      assert(actualCost("[x, x]") == 12);
+      assert(actualCost("s + s") == 4);
+      assert(actualCost("s.contains('abc')") == 2);
+      assert(actualCost("'abcdefg'.contains(t + s)") == 6);
+      assert(actualCost("t.startsWith(s)") == 3);
       assert(actualCost("m.a") == 2);
-      assert(actualCost("false && x > 1") == 1);
-      assert(actualCost("x > 1 || false") == 3);
-      assert(actualCost("xs.all(i, i > 0)") == 20);
-      assert(actualCost("xs.map(i, i * 2)") == 20);
-      assert(actualCost("'abcd'.matches('b+')") == 3);
+      assert(actualCost("has(m.a)") == 2);
+      assert(actualCost("false && x > 1") == 0);
+      assert(actualCost("x > 1 || false") == 2);
+      assert(actualCost("true ? 1 : 2") == 0);
+      assert(actualCost("false ? false : 1 > 3") == 1);
+      assert(actualCost("2 in [1, 2, 3]") == 13);
+      assert(actualCost("'12345678901234567890' == '123456789012345678901234567890'") == 2);
+      assert(actualCost("'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'") == 3);
+      assert(actualCost("'' == ''") == 0);
+      assert(actualCost("xs == [1, 2, 3]") == 12);
+      assert(actualCost("size('123')") == 1);
+      assert(actualCost("string(1)") == 1);
+      assert(actualCost("bytes(s)") == 2);
+      assert(actualCost("[1, 2, 3].all(i, true)") == 20);
+      assert(actualCost("xs.all(i, i > 0)") == 17);
+      assert(actualCost("xs.map(i, i * 2)") == 54);
+      assert(actualCost("'123'.matches('[0-9]')") == 2);
+      assert(actualCost("'abcd'.matches('b+')") == 1);
     }
 
 Estimates bound the actual cost, exactly where nothing's in doubt.
 
     test("estimated costs") {
       assert(estimated("1 + 2") == "1..1");
+      assert(estimated("[1, 2, 3]") == "10..10");
       assert(estimated("x + 1") == "2..2");
-      assert(estimated("s + s") == "3..7");
-      assert(estimated("t + t") == "3..unbounded");
-      assert(estimated("s.contains('abc')") == "3..5");
+      assert(estimated("x == 1") == "2..2");
+      assert(estimated("s + s") == "2..6");
+      assert(estimated("t + t") == "2..unbounded");
+      assert(estimated("s.contains('abc')") == "1..3");
+      assert(estimated("t.startsWith('ab')") == "2..2");
       assert(estimated("m.a") == "2..2");
-      assert(estimated("false && x > 1") == "1..3");
-      assert(estimated("xs.all(i, i > 0)") == "2..20");
-      assert(estimated("xs.map(i, i * 2)") == "2..20");
-      assert(estimated("x > 1 ? s : 'a'") == "3..4");
+      assert(estimated("false && x > 1") == "0..2");
+      assert(estimated("2 in [1, 2, 3]") == "13..13");
+      assert(estimated("xs == [1, 2, 3]") == "12..12");
+      assert(estimated("'abc' == t") == "2..2");
+      assert(estimated("xs.all(i, i > 0)") == "2..17");
+      assert(estimated("xs.map(i, i * 2)") == "12..54");
+      assert(estimated("x > 1 ? s : 'a'") == "2..3");
+    }
+
+A variable may bound its items' sizes too (`itemMaxSize`): each
+element of a list, and each key and value of a map.
+
+    test("item sizes bound estimates") {
+      let env: CelEnv = { declarations: new CelDeclarations([
+        new CelVariable("names", CelTypeSpec.listOf(CelTypeSpec.stringType), 4, 8),
+        new CelVariable("labels", CelTypeSpec.mapOf(CelTypeSpec.stringType, CelTypeSpec.stringType), 2, 10),
+      ]) };
+      let estimate(source: String): String { (CelProgram.compile(source, env) orelse panic()).estimateCost().toString() }
+      assert(estimate("names.exists(n, n.contains('a'))") == "2..26");
+      assert(estimate("names[0] + names[1]") == "4..6");
+      assert(estimate("labels.all(k, labels[k].contains(k))") == "2..18");
     }
 
 Past the limit, evaluation stops with an error that `||` and `&&`
@@ -447,8 +696,8 @@ can't absorb; without a limit, nothing is counted.
     }
 
     test("cost limits") {
-      assert(limitedRun("xs.all(i, i > 0)", 20) == "true");
-      assert(limitedRun("xs.all(i, i > 0)", 19) == "error: actual cost limit exceeded");
+      assert(limitedRun("xs.all(i, i > 0)", 17) == "true");
+      assert(limitedRun("xs.all(i, i > 0)", 16) == "error: actual cost limit exceeded");
       assert(limitedRun("xs.all(i, i > 0) || true", 10) == "error: actual cost limit exceeded");
       assert(limitedRun("true || xs.all(i, i > 0)", 10) == "true");
       assert(limitedRun("[1, 2, 3, 4, 5, 6, 7, 8].map(i, [i, i].map(j, j * i))", 50) == "error: actual cost limit exceeded");

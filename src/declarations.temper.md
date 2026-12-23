@@ -99,12 +99,15 @@ An opaque type: anything but a parameter, `dyn`, a primitive,
 A variable has a name, which may be qualified (`acme.limit`), and a
 type, and may have a `maxSize`, the most code points, bytes, items, or
 entries its values have, for [cost estimates](cost.temper.md#estimates)
-(as Kubernetes derives from a schema's `maxLength` and `maxItems`).
+(as Kubernetes derives from a schema's `maxLength` and `maxItems`),
+and an `itemMaxSize`, the most each of its items has (a list's
+elements, a map's keys and values).
 
     export class CelVariable(
       public name: String,
       public type: CelTypeSpec,
       public maxSize: Int? = null,
+      public itemMaxSize: Int? = null,
     ) {}
 
 An overload of a function: its id, its parameter types (a receiver's
@@ -112,13 +115,15 @@ first, for a `member` called as `x.f(y)`), and its result type. Type
 parameters in its types are its own, fresh at each call, so
 `(list(A), A) -> bool` relates its arguments without naming any type.
 Ids name an overload across implementations, so the standard library's
-are cel-go's (`add_int64`, `size_string`).
+are cel-go's (`add_int64`, `size_string`). A call to it costs `cost`
+[units](cost.temper.md), beyond its arguments.
 
     export class CelOverload(
       public id: String,
       public parameters: List<CelTypeSpec>,
       public result: CelTypeSpec,
       public member: Boolean = false,
+      public cost: Int = 1,
     ) {}
 
     export class CelFunction(

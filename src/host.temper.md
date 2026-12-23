@@ -173,20 +173,13 @@ The declared function `name` means in `container`, or null.
 
 ## Calling
 
-The overload of `overloads` that `args`' values fit, called with them,
-or null if none fits. A value fits a type when its runtime type is the
-type erased (a list for any `list(T)`), or the type is `dyn` or a
-parameter. No value has an opaque type yet, until host objects come,
-so opaque types are for checking only. The result must fit the
-overload's result type.
+The overload of `overloads` that `args`' values fit, or null if none
+fits. A value fits a type when its runtime type is the type erased (a
+list for any `list(T)`), or the type is `dyn` or a parameter. No value
+has an opaque type yet, until host objects come, so opaque types are
+for checking only.
 
-    let callHost(
-      name: String,
-      overloads: List<CelOverload>,
-      member: Boolean,
-      args: List<CelValue>,
-      impls: Mapped<String, CelImplementation>,
-    ): CelValue? {
+    let hostOverload(overloads: List<CelOverload>, member: Boolean, args: List<CelValue>): CelOverload? {
       for (let o of overloads) {
         if (o.member != member || o.parameters.length != args.length) { continue; }
         var fits = true;
@@ -196,14 +189,20 @@ overload's result type.
             break;
           }
         }
-        if (!fits) { continue; }
-        let impl = impls.get(o.id) orelse null;
-        if (impl == null) { return new CelError("no implementation bound for overload '${o.id}'"); }
-        let result = impl(args);
-        if (result is CelError || valueFits(result, o.result)) { return result; }
-        return new CelError("overload '${o.id}' gave ${typeName(result)}, not ${o.result.toString()}");
+        if (fits) { return o; }
       }
       null
+    }
+
+Overload `o` called with `args`, by its implementation in `impls`. The
+result must fit the overload's result type.
+
+    let callOverload(o: CelOverload, args: List<CelValue>, impls: Mapped<String, CelImplementation>): CelValue {
+      let impl = impls.get(o.id) orelse null;
+      if (impl == null) { return new CelError("no implementation bound for overload '${o.id}'"); }
+      let result = impl(args);
+      if (result is CelError || valueFits(result, o.result)) { return result; }
+      new CelError("overload '${o.id}' gave ${typeName(result)}, not ${o.result.toString()}")
     }
 
     let valueFits(v: CelValue, t: CelTypeSpec): Boolean {
@@ -316,6 +315,33 @@ An implementation's error is a value, as the standard library's are.
     test("host errors are values") {
       assert(hostRun("fails()") == "error: it failed");
       assert(hostRun("fails() || true") == "true");
+    }
+
+An overload may declare what a call to it costs, beyond its
+arguments (1 if not), for [cost](cost.temper.md) limits and estimates.
+
+    test("host functions cost what they declare") {
+      let env: CelEnv = { declarations: new CelDeclarations([new CelVariable("name", tStr)], [
+        new CelFunction("shout", [new CelOverload("shout_string", [tStr], tStr, false, 5)]),
+        new CelFunction("describe", [
+          new CelOverload("describe_int", [tInt], tStr, false, 2),
+          new CelOverload("describe_string", [tStr], tStr, false, 7),
+        ]),
+      ]) };
+      let shout = CelProgram.compile("shout(name)", env) orelse panic();
+      assert(shout.estimateCost().toString() == "6..6");
+      assert((CelProgram.compile("describe(dyn(name))", env) orelse panic()).estimateCost().toString() == "4..9");
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("name", new CelString("ada"));
+      let impls = new MapBuilder<String, CelImplementation>();
+      impls.set("shout_string", fn (args: List<CelValue>): CelValue { new CelString("ada!") });
+      let limited: CelEnv = { declarations: env.declarations, costLimit: 5 };
+      let result = do { CelProgram.compile("shout(name)", limited).evaluate(vars, impls.toMap()).toString() } catch (e) {
+        when (e) { is CelEvaluationError -> e.message; else -> "other"; }
+      };
+      assert(result == "actual cost limit exceeded") { result }
+      let enough: CelEnv = { declarations: env.declarations, costLimit: 6 };
+      assert((CelProgram.compile("shout(name)", enough).evaluate(vars, impls.toMap()) orelse panic()).toString() == "\"ada!\"");
     }
 
 Every overload a program may call needs its implementation, and every

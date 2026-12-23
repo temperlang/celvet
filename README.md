@@ -101,7 +101,8 @@ names through the container, as variables are found. With a
 `costLimit` in the environment, evaluation stops with a
 `CelEvaluationError` once it costs more, and `estimateCost()` gives a
 checked program's least and most cost, from variables' declared
-`maxSize`s ([the model](src/cost.temper.md)). Syntax and check errors
+`maxSize`s and `itemMaxSize`s and overloads' declared `cost`s, in
+cel-go's units ([the model](src/cost.temper.md)). Syntax and check errors
 both carry an offset, line, and column, and `format()` them as cel-go
 does.
 
@@ -204,8 +205,9 @@ Source files in `src/` are literate Markdown: `values.temper.md` has
 the values, equality, and ordering, `numbers.temper.md` checked
 integer arithmetic, `uint`, and number formatting, `ast.temper.md` the
 expression tree, `parser.temper.md` the lexer, parser, and macros,
-`eval.temper.md` the `CelProgram` entry point, evaluation, and name
-resolution, `declarations.temper.md` types and declarations,
+`eval.temper.md` the `CelProgram` entry point and evaluation,
+`plan.temper.md` the plan it evaluates, with names and calls resolved
+once, `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the
 standard library's declarations, and
 `functions.temper.md` the standard functions. Each has tests of its

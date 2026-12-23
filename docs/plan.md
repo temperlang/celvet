@@ -154,8 +154,13 @@ one `matches` case inside `cel.block`), 700 needing protobuf messages,
    *Host functions and cost done* (2026-12-23): implementations bound
    by overload id at evaluation, namespaced names, overlap checks;
    line and column on syntax errors; static cost estimates and a
-   runtime cost limit with Celvet's own model. Next: the planner (names
-   and overloads bound once), cel-go's cost constants, and unknowns.
+   runtime cost limit with Celvet's own model.
+   *Planner and cel-go's costs done* (2026-12-23): names and calls
+   resolved once, as the program compiles; cel-go's cost constants
+   (from its source at v0.30.0), declared costs for host functions,
+   and size bounds on variables' items; the checker's rules checked
+   against cel-go (see [checker-design.md](checker-design.md#cel-go-checks)).
+   Next: unknowns and partial evaluation.
 4. **Extensions and Kubernetes:** cel-go's extensions (strings, math,
    lists, sets, encoders, optionals, bindings, two-variable
    comprehensions, regex; see [below](#the-regex-extension)), then
@@ -235,8 +240,9 @@ be an evaluation error, a documented departure from cel-go.
 3. **Time zones:** host-backed IANA zones with Rust and Lua getting
    only UTC and offsets, or a compact generated zone database in pure
    Temper?
-4. **Cost model:** cel-go-exact costs from the first release (needed
-   for Kubernetes), or a documented model of our own first?
+4. **Cost model:** decided (2026-12-23): cel-go's constants, with
+   the few differences documented in
+   [checker-design.md](checker-design.md#cel-go-checks).
 5. **Double formatting:** keep cel-go's `%g`, or another
    implementation's?
 6. **Oracles:** a Go toolchain for differential tests against cel-go,
