@@ -64,7 +64,8 @@ vendored at a pinned commit:
   `program.evaluate(vars)` gives a value or throws (see question 1).
 - **Declared errors:** Celvet's are under one root, `CelvetError`. The
   parser throws a `CelSyntaxError` (message and offset), which
-  `CelProgram.compile` passes on; the checker's errors will join it.
+  `CelProgram.compile` passes on, as it does the checker's
+  `CelCheckError`, with every type error and its line and column.
   `evaluate` throws a `CelEvaluationError` (message) when the result
   is an error, as cel-go and cel-java do. It has no offset or kind yet:
   messages are Celvet's own, and an offset would mean each error value
@@ -120,11 +121,13 @@ listed by hand in `tests/conformance/skips.toml` (empty now). The goal
 is no backend-specific skips: a case failing in one language and not
 another is a bug.
 
-Today, 1,154 of the suite's 2,923 cases run, and all pass on all seven
-backends. The rest are skipped: 929 cases of extensions (including
-`macros2`, the two-variable comprehensions, and one `matches` case
-inside `cel.block`), 673 needing protobuf messages, 97 timestamps and
-durations, and 70 checker-only.
+Today, 1,175 of the suite's 2,923 cases run, and all pass on all seven
+backends. Each runs both unchecked and type-checked against its
+declarations, except 65 marked to run unchecked only and 21 that only
+check (their deduced types). The rest are skipped: 929 cases of
+extensions (including `macros2`, the two-variable comprehensions, and
+one `matches` case inside `cel.block`), 700 needing protobuf messages,
+97 timestamps and durations, and 22 optional types (phase 4).
 
 ## Phases
 
@@ -142,6 +145,12 @@ durations, and 70 checker-only.
    and planned tree, cel-go's static cost estimates and runtime limits,
    unknowns and partial evaluation. First release, as beta.
    Design: [checker-design.md](checker-design.md).
+   *Checker done* (2026-12-23): declarations, the standard library
+   declared with cel-go's overload ids, gradual typing with type
+   parameters, every error at once with lines and columns, and
+   `resultType`; the suite's 21 checker-only cases that need neither
+   protobuf nor optionals pass. Next: binding host functions at
+   evaluation, the planner, and cost.
 4. **Extensions and Kubernetes:** cel-go's extensions (strings, math,
    lists, sets, encoders, optionals, bindings, two-variable
    comprehensions, regex; see [below](#the-regex-extension)), then

@@ -6,16 +6,16 @@ cel-go, how costs are estimated and limited, and what's left out. The
 semantics come from the vendored
 [language definition](../vendor/cel-spec/doc/langdef.md) ("Gradual
 Type Checking", "Functions", "Performance"); cel-go is the reference
-for anything the language definition leaves open. Open questions are
-at the end.
+for anything the language definition leaves open. Tom's decisions on
+its open questions (2026-12-23) are at the end.
 
 ## Shape
 
 Phases stay compile, then evaluate. `CelProgram.compile(source, env)`
-parses, then checks when the environment declares anything, then
-plans; `evaluate(vars)` runs the plan. An environment with no
-declarations compiles unchecked, as today, so nothing that works now
-breaks (question 1).
+parses, then checks when the environment has declarations (even an
+empty set), then plans; `evaluate(vars)` runs the plan. An environment
+without declarations compiles unchecked, as today, and unchecked
+compiling stays public (decision 1).
 
 - **Checking** gives every node a static type and every call its
   overload. It never changes a result: as the language definition says,
@@ -53,9 +53,9 @@ classes, not bags:
   types, a result type, its type parameters, and whether it's called
   as a receiver (`x.f(y)`). Overloads of one name must not overlap
   after erasure, as the language definition requires; the checker
-  rejects a declaration that does. An overload may carry its
-  implementation, a `fun` interface from argument values to a value
-  (question 3); one without is declared for checking only.
+  rejects a declaration that does. Implementations aren't part of the
+  declaration: they're bound by overload id when the program is
+  evaluated (decision 3), so declarations stay plain data.
 - **The standard library** is declared the same way, built in, so
   `size`, `_+_`, and the rest check exactly as a host's functions do.
 
@@ -95,27 +95,27 @@ silent:
   the same rule.
 - **Names:** resolved as at run time (comprehension variables, then the
   container outward), against declarations; an undeclared name is an
-  error, as in cel-go (question 2).
+  error, as in cel-go (decision 2).
 - **Null:** `null` is assignable to `null_type`, `dyn`, and opaque types
   (the suite's `legacy_nullable_types` case, against an abstract
   parameter), but not to primitives. Wrappers are protobuf-only and out
   of scope.
 - **Overload ids** are cel-go's (`add_int64`, `size_string`,
   `string_to_int64`, …), so declarations, errors, and costs name the
-  same things across implementations (question 5).
+  same things across implementations (decision 5).
 
 ## Errors
 
 Checking reports every error at once: `CelCheckError`, a
-`CelvetError`, holds a list of issues, each a message and an offset in
-code points, sorted by offset, with the first issue's message as its
-own. Messages follow cel-go's wording where it's stable ("undeclared
+`CelvetError`, holds a list of issues, each a message, an offset in
+code points, and a line and column (from 1, columns in code points),
+sorted by offset, with the first issue's message as its own. Messages follow cel-go's wording where it's stable ("undeclared
 reference to 'x'", "found no matching overload for '_+_' applied to
 '(int, string)'"), with types in CEL syntax. Parsing still stops at the
 first syntax error: the checker only runs on a whole tree, and error
-recovery in the parser is separate work. Offsets, not lines and
-columns, as `CelSyntaxError` has; hosts or the playground turn them into
-a pointer (question 6).
+recovery in the parser is separate work. Only formatting (`format()`)
+adds cel-go's snippet: the source line, with a caret under the column
+(decision 6).
 
 ## Cost
 
@@ -137,8 +137,9 @@ same expression and inputs cost the same in every language.
   factor), patterns at 0.25 per code point, list and string
   concatenation by the size made, and comprehensions as their range's
   size times their body's cost. That's cel-go's shape, from its public
-  descriptions; matching its exact numbers needs an oracle (question
-  4). Kubernetes' limits for scale: 1,000,000 units per expression, and
+  descriptions; matching its exact numbers needs an oracle, so
+  Celvet's own documented model comes first, aligned with cel-go later
+  (decision 4). Kubernetes' limits for scale: 1,000,000 units per expression, and
   10,000,000 per resource or binding.
 - **Host functions** give their own cost, a constant by default, with
   an optional estimate and runtime cost alongside the implementation.
@@ -176,23 +177,21 @@ and not another is a bug, as now.
   limit (hosts differ on threads and interrupts).
 - Several syntax errors at once (parser recovery).
 
-## Open questions
+## Decisions
 
-1. **When to check:** whenever the environment declares anything (this
-   note), or only when it asks (`check: true`)? And should unchecked
-   compiling stay public once checking exists?
-2. **Undeclared names when checking:** an error, as in cel-go (this
-   note), or `dyn`, so a partly declared environment still compiles?
-3. **Host functions in phase 3:** ship implementations with the
-   declarations (cel-go's way, this note), bind them at `evaluate`, or
-   declare-only in phase 3 and add implementations later?
-4. **Cost parity:** exact cel-go numbers, which Kubernetes rules depend
-   on, need an oracle: a Go toolchain running cel-go (not reachable
-   from here today), or costs Kubernetes publishes in its tests. Or
-   Celvet's own documented model first (the plan's question 4)?
-5. **Overload ids:** adopt cel-go's names verbatim as public API?
-6. **Error positions:** offsets only, or also lines and columns, and a
-   cel-go-style message with the source line and a caret?
-7. **Opaque values at run time:** a `CelObject` interface for host
-   values of declared opaque types in phase 3, or declared types only,
-   with values left to timestamps and durations in phase 2?
+Tom's answers to the open questions (2026-12-23). There are no users
+yet, so compatibility isn't a constraint.
+
+1. **When to check:** whenever the environment has declarations
+   (`declarations`, even an empty set). Unchecked compiling, with no
+   declarations, stays public.
+2. **Undeclared names when checking:** an error, as in cel-go.
+3. **Host functions:** declarations, with implementations bound by
+   overload id at evaluation.
+4. **Cost:** Celvet's own documented model now, aligned with cel-go's
+   numbers later.
+5. **Overload ids:** cel-go's, verbatim.
+6. **Error positions:** offsets plus line and column; a snippet with a
+   caret only in formatting.
+7. **Opaque values:** declared types only in phase 3; no runtime
+   `CelObject` interface yet.

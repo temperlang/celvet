@@ -9,6 +9,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "bool",
    "expect": {
     "value": "true"
    }
@@ -19,6 +22,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "int",
    "expect": {
     "value": "42"
    }
@@ -29,6 +35,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "uint",
    "expect": {
     "value": "42u"
    }
@@ -39,6 +48,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "double",
    "expect": {
     "value": "0.1"
    }
@@ -49,6 +61,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "string",
    "expect": {
     "value": "\"test\""
    }
@@ -59,6 +74,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "bytes",
    "expect": {
     "value": "b\"test\""
    }
@@ -69,6 +87,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "null_type",
    "expect": {
     "value": "null"
    }
@@ -79,6 +100,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(int)",
    "expect": {
     "value": "[1]"
    }
@@ -89,6 +113,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "map(string, int)",
    "expect": {
     "value": "{\"abc\": 123}"
    }
@@ -99,6 +126,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto3",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -107,6 +137,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto3",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "int",
    "expect": {
     "value": "1"
    },
@@ -118,6 +151,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto3",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(int)",
    "expect": {
     "value": "[]"
    },
@@ -129,6 +165,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto3",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "map(bool, int)",
    "expect": {
     "value": "{}"
    },
@@ -140,6 +179,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto3",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "int",
    "expect": {
     "value": "0"
    },
@@ -151,6 +193,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto3",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(int)",
    "expect": {
     "value": "[]"
    },
@@ -162,6 +207,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto3",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "map(int, int)",
    "expect": {
     "value": "{}"
    },
@@ -173,6 +221,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "string",
    "expect": {
     "value": "\"foo\""
    }
@@ -183,6 +234,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "int",
    "expect": {
     "value": "123"
    }
@@ -193,6 +247,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "bool",
    "expect": {
     "value": "true"
    }
@@ -203,10 +260,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;fn;fn_string_int;global;string;string;int"
+   ],
+   "check": "checked",
+   "type": "string",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/list_parameter",
@@ -214,10 +275,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(list(list(list(list(dyn)))))",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/list_parameter_order_independent",
@@ -225,10 +288,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(list(list(list(list(dyn)))))",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/comprehension_type_var_aliasing",
@@ -236,10 +301,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "flexible_type_parameter_assignment/overload_type_var_aliasing",
@@ -247,10 +312,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "flexible_type_parameter_assignment/unconstrained_type_var_as_dyn",
@@ -258,10 +323,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/list_parameters_do_not_unify",
@@ -269,10 +336,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "flexible_type_parameter_assignment/optional_none",
@@ -280,10 +347,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(optional_type(int))",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "flexible_type_parameter_assignment/optional_none_2",
@@ -291,10 +361,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(optional_type(int))",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "flexible_type_parameter_assignment/optional_dyn_promotion",
@@ -302,10 +375,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(optional_type(dyn))",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "flexible_type_parameter_assignment/optional_dyn_promotion_2",
@@ -313,10 +389,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(optional_type(dyn))",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "flexible_type_parameter_assignment/optional_in_ternary",
@@ -324,10 +403,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "optional_type(dyn)",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "wrappers/wrapper_promotion",
@@ -335,10 +417,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_promotion_2",
@@ -346,10 +428,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_dyn_promotion",
@@ -357,10 +439,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_dyn_promotion_2",
@@ -368,10 +450,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_primitive_assignable",
@@ -379,10 +461,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_null_assignable",
@@ -390,10 +472,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_ternary_parameter_assignment",
@@ -401,10 +483,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_ternary_parameter_assignment_2",
@@ -412,10 +494,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_ternary_parameter_assignment_3",
@@ -423,10 +505,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_ternary_parameter_assignment_4",
@@ -434,10 +516,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_promotion_3_elements",
@@ -445,10 +527,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_promotion_3_elements_2",
@@ -456,10 +538,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_3_elements_order_sensitive",
@@ -467,10 +549,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_nested_list_promotion_3_elements",
@@ -478,10 +560,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "wrappers/wrapper_nested_list_promotion_3_elements_2",
@@ -489,10 +571,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "type_parameters/multiple_parameters_generality",
@@ -500,10 +582,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;tuple;tuple_T_U_V;global;tuple(T, U, V);T;U;V"
+   ],
+   "check": "checked",
+   "type": "tuple(dyn, dyn, dyn)",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters/multiple_parameters_generality_2",
@@ -511,10 +597,15 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;tuple;tuple_T_U_V;global;tuple(T, U, V);T;U;V",
+    "fun;sort;sort_tuple_T_T_T;global;tuple(T, T, T);tuple(T, T, T)"
+   ],
+   "check": "checked",
+   "type": "tuple(dyn, dyn, dyn)",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters/multiple_parameters_parameterized_ovl",
@@ -522,10 +613,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;tuple;tuple_T_U_V;global;tuple(T, U, V);T;U;V"
+   ],
+   "check": "checked",
+   "type": "bool",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters/multiple_parameters_parameterized_ovl_2",
@@ -533,10 +628,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;tuple;tuple_T_U_V;global;tuple(T, U, V);T;U;V"
+   ],
+   "check": "checked",
+   "type": "bool",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "legacy_nullable_types/null_assignable_to_message_parameter_candidate",
@@ -544,6 +643,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -552,6 +654,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -560,6 +665,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -568,10 +676,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "optional_type(int)",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "type_parameters_in_type_type/type_param_in_type_type_int",
@@ -579,10 +690,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;cast;cast_val_to_type;global;T;dyn;type(T)"
+   ],
+   "check": "checked",
+   "type": "int",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters_in_type_type/type_param_in_type_type_string",
@@ -590,10 +705,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;cast;cast_val_to_type;global;T;dyn;type(T)"
+   ],
+   "check": "checked",
+   "type": "string",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters_in_type_type/composite_type_param_in_type_type",
@@ -601,10 +720,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;first_elem_type;first_elem_type_list;global;T;dyn;type(list(T))"
+   ],
+   "check": "checked",
+   "type": "int",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters_in_type_type/nested_type_param_in_type_type",
@@ -612,10 +735,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;unwrap_type;unwrap_type_t;global;type(T);type(type(T))"
+   ],
+   "check": "checked",
+   "type": "type(int)",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters_in_type_type/type_map_erasure_comparison",
@@ -623,10 +750,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "bool",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters_in_type_type/type_list_erasure_comparison",
@@ -634,10 +763,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "bool",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "type_parameters_in_type_type/type_comparison_different_types_inequality",
@@ -645,6 +776,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "bool",
    "expect": {
     "value": "true"
    }
@@ -655,6 +789,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "bool",
    "expect": {
     "value": "false"
    }
@@ -665,10 +802,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(list(dyn))",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "empty_range_nested_comprehensions/empty_map_range_nested_comprehension",
@@ -676,10 +815,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(list(dyn))",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "empty_range_nested_comprehensions/empty_range_nested_comprehension_before_constraint",
@@ -687,6 +828,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "bool",
    "expect": {
     "value": "true"
    }
@@ -697,10 +841,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(list(bool))",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "empty_range_nested_comprehensions/empty_range_nested_comprehension_equality",
@@ -708,6 +854,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "bool",
    "expect": {
     "value": "false"
    }
@@ -718,6 +867,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(type(dyn))",
    "expect": {
     "value": "[int, bool, double]"
    }
@@ -728,6 +880,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "type(dyn)",
    "expect": {
     "value": "int"
    }
@@ -738,6 +893,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(type(dyn))",
    "expect": {
     "value": "[list, int]"
    }
@@ -748,6 +906,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(type(dyn))",
    "expect": {
     "value": "[int, list]"
    }
@@ -758,6 +919,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(list(type(dyn)))",
    "expect": {
     "value": "[[int], [uint]]"
    }
@@ -768,6 +932,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(list(type(dyn)))",
    "expect": {
     "value": "[[int], [list]]"
    }
@@ -778,10 +945,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_nested_or_value_index",
@@ -789,10 +959,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_or_value_map_index",
@@ -800,10 +973,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_or_value_optional_index",
@@ -811,10 +987,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_or_value_optindex",
@@ -822,10 +1001,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "optional_type(dyn)",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/list_concat_dyn_rhs",
@@ -833,6 +1015,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(dyn)",
    "expect": {
     "value": "[\"a\", 1]"
    }
@@ -843,6 +1028,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "list(dyn)",
    "expect": {
     "value": "[1, \"a\"]"
    }
@@ -853,10 +1041,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "int",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/ternary_asymmetric_dyn_maps",
@@ -864,6 +1055,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "map(dyn, dyn)",
    "expect": {
     "value": "{\"b\": \"c\"}"
    }
@@ -874,6 +1068,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "map(dyn, dyn)",
    "expect": {
     "value": "{\"b\": \"c\"}"
    }
@@ -884,10 +1081,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "string",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_none_optmap_or_value",
@@ -895,10 +1095,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_of_optmap_or_value",
@@ -906,10 +1109,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/optional_none_optflatmap_or_value",
@@ -917,10 +1123,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "string",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_of_optflatmap_or_value",
@@ -928,10 +1137,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_nested_optflatmap_or_value",
@@ -939,10 +1151,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/list_three_asymmetric_dyn_maps",
@@ -950,10 +1165,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(map(dyn, dyn))",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_or",
@@ -961,10 +1178,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "optional_type(dyn)",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/optional_or_dyn",
@@ -972,10 +1192,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "optional_type(dyn)",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/optional_none_or_dyn",
@@ -983,10 +1206,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "optional_type(dyn)",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_value",
@@ -994,10 +1220,13 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
    },
-   "skip": "check only: needs the type checker (phase 3)"
+   "skip": "optional types: phase 4"
   },
   {
    "name": "dyn_type_parameter_unification/type_param_in_type_type_dyn_arg",
@@ -1005,10 +1234,14 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [
+    "fun;first_elem_type;first_elem_type_list;global;T;dyn;type(list(T))"
+   ],
+   "check": "checked",
+   "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_upcast_preserves_bound_type_param",
@@ -1016,10 +1249,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(list(int))",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_list_join_preserves_bound_type_param",
@@ -1027,10 +1262,12 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "checked",
+   "type": "list(int)",
    "expect": {
     "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   }
   },
   {
    "name": "any/any_list_homogeneous",
@@ -1038,10 +1275,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_ternary_homogeneous",
@@ -1049,10 +1286,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_list_mixed_int",
@@ -1060,10 +1297,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_list_mixed_int_reverse",
@@ -1071,10 +1308,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_list_mixed_dyn",
@@ -1082,10 +1319,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_list_mixed_dyn_reverse",
@@ -1093,10 +1330,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_ternary_mixed_int",
@@ -1104,10 +1341,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_ternary_mixed_int_reverse",
@@ -1115,10 +1352,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "any/any_optional_or_value",
@@ -1126,10 +1363,10 @@
    "macros": true,
    "container": "",
    "bindings": {},
-   "expect": {
-    "check": true
-   },
-   "skip": "check only: needs the type checker (phase 3)"
+   "decls": [],
+   "check": "checked",
+   "type": "",
+   "skip": "protobuf messages: out of scope"
   }
  ]
 }

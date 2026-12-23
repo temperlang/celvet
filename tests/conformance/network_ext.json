@@ -9,6 +9,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"192.168.0.1\""
    },
@@ -20,6 +23,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "IP Address '192.168.0.1.0' parse error during conversion from string"
@@ -33,6 +39,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -44,6 +53,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -55,6 +67,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -66,6 +81,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "IP Address '127.0.0.1.0' parse error during conversion from string"
@@ -79,6 +97,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -90,6 +111,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"2001:db8::68\""
    },
@@ -101,6 +125,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "IP Address '2001:db8:::68' parse error"
@@ -114,6 +141,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "IP Address with zone value is not allowed"
@@ -127,6 +157,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "IPv4-mapped IPv6 address is not allowed"
@@ -140,6 +173,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"192.168.0.1\""
    },
@@ -151,6 +187,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -162,6 +201,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "found no matching overload for 'isIP' applied to '(net.CIDR)'"
@@ -175,6 +217,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "4"
    },
@@ -186,6 +231,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -197,6 +245,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -208,6 +259,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -219,6 +273,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -230,6 +287,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -241,6 +301,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -252,6 +315,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -263,6 +329,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -274,6 +343,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -285,6 +357,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -296,6 +371,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -307,6 +385,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -318,6 +399,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "IPv4-mapped IPv6 address is not allowed"
@@ -331,6 +415,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -342,6 +429,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "6"
    },
@@ -353,6 +443,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -364,6 +457,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -375,6 +471,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -386,6 +485,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -397,6 +499,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -408,6 +513,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -419,6 +527,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -430,6 +541,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -441,6 +555,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -452,6 +569,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -463,6 +583,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -474,6 +597,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "network address parse error during conversion from string"
@@ -487,6 +613,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "CIDR with zone value is not allowed"
@@ -500,6 +629,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "IPv4-mapped IPv6 address is not allowed"
@@ -513,6 +645,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -524,6 +659,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -535,6 +673,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -546,6 +687,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -557,6 +701,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -568,6 +715,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -579,6 +729,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -590,6 +743,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -601,6 +757,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -612,6 +771,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -623,6 +785,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -634,6 +799,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -645,6 +813,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -656,6 +827,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -667,6 +841,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -678,6 +855,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -689,6 +869,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -700,6 +883,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "24"
    },
@@ -711,6 +897,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"2001:db8::/32\""
    },
@@ -722,6 +911,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -733,6 +925,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -744,6 +939,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -755,6 +953,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "32"
    },
@@ -766,6 +967,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"192.168.0.0/24\""
    },
@@ -777,6 +981,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },

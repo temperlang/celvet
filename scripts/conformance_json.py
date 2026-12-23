@@ -17,7 +17,17 @@ reads them with Celvet's own parser and compares values exactly:
 
     {"name": "section/test", "expr": "1 + 2", "macros": true,
      "container": "", "bindings": {"x": "[1, 2u]"},
+     "decls": ["var;x;list(dyn)"], "check": "both", "type": "int",
      "expect": {"value": "3"}}
+
+`decls` are the case's declarations for the type checker (its
+`type_env`), each a string of fields split by `;`, with types in CEL's
+type syntax: `var;name;type` for a variable, and
+`fun;name;overload id;global or member;result type;parameter types...`
+for an overload. `check` says how the case runs: `both`, checked and
+unchecked; `unchecked` only (`disable_check`); or `checked` only
+(`check_only`, or no expected value), checking without evaluating.
+`type` is the checker's expected result type (`deduced_type`), or empty.
 
 `expect` is `{"value": ...}` or `{"error": [messages]}` (the harness
 checks only that the result is an error, since the messages are each
@@ -45,7 +55,7 @@ EXTENSIONS = {
 REASONS = {
     "extension": "extension library: phase 4",
     "proto": "protobuf messages: out of scope",
-    "check": "check only: needs the type checker (phase 3)",
+    "optional": "optional types: phase 4",
     "unknown": "unknowns: phase 3",
     "time": "timestamps and durations: phase 2",
 }
@@ -276,11 +286,63 @@ def cel_value(v: Message) -> str:
     raise ValueError(f"unknown value kind {kind}")
 
 
+# ---------------------------------------------------------- CEL types
+
+PRIMITIVES = {"BOOL": "bool", "INT64": "int", "UINT64": "uint", "DOUBLE": "double",
+              "STRING": "string", "BYTES": "bytes"}
+
+
+def cel_type(t: Message) -> str:
+    """A cel.expr.Type in CEL's type syntax: `map(string, list(int))`."""
+    if not t.fields:
+        return "dyn"
+    (kind, val), = t.fields
+    if kind == "dyn":
+        return "dyn"
+    if kind == "null":
+        return "null_type"
+    if kind == "primitive":
+        return PRIMITIVES[val]
+    if kind == "list_type":
+        return f"list({cel_type(val.get('elem_type'))})"
+    if kind == "map_type":
+        return f"map({cel_type(val.get('key_type'))}, {cel_type(val.get('value_type'))})"
+    if kind == "type":
+        return f"type({cel_type(val)})" if val.fields else "type"
+    if kind == "type_param":
+        return val.decode()
+    if kind == "abstract_type":
+        params = [cel_type(x) for x in val.all("parameter_types")]
+        name = val.get("name").decode()
+        return f"{name}({', '.join(params)})" if params else name
+    if (kind == "well_known" and val in ("TIMESTAMP", "DURATION")
+            or kind == "message_type" and val in (b"google.protobuf.Timestamp", b"google.protobuf.Duration")):
+        raise Unsupported("time")
+    if kind in ("message_type", "wrapper", "well_known"):
+        raise Unsupported("proto")
+    raise ValueError(f"unknown type kind {kind}")
+
+
+def cel_decls(env: Message) -> list[str]:
+    """A cel.expr.Decl as the harness's declaration strings."""
+    name = env.get("name").decode()
+    if env.has("ident"):
+        return [f"var;{name};{cel_type(env.get('ident').get('type'))}"]
+    out = []
+    for o in env.get("function").all("overloads"):
+        member = "member" if o.get("is_instance_function") == "true" else "global"
+        params = [cel_type(x) for x in o.all("params")]
+        out.append(";".join(["fun", name, o.get("overload_id").decode(), member,
+                             cel_type(o.get("result_type"))] + params))
+    return out
+
+
 # ---------------------------------------------------------------- skips
 
 PROTO_EXPR = re.compile(
     r"\bTestAllTypes\b|\bNestedTestAllTypes\b|\bGlobalEnum\b|\bNestedEnum\b|google\.protobuf\."
     r"|\bproto[23]?\.|\.Value\{|\b[A-Z]\w*\s*\{")
+OPTIONAL_EXPR = re.compile(r"\boptional\.|\[\?|\.\?")
 TIME_EXPR = re.compile(
     r"\btimestamp\(|\bduration\(|\bget(FullYear|Month|DayOfYear|DayOfMonth|Date|DayOfWeek"
     r"|Hours|Minutes|Seconds|Milliseconds)\(")
@@ -290,8 +352,6 @@ def skip_reason(suite: str, test: Message) -> str | None:
     """Why Celvet can't run a case yet, from its contents, or None."""
     if suite in EXTENSIONS:
         return "extension"
-    if test.get("check_only") == "true":
-        return "check"
     if test.has("unknown") or test.has("any_unknowns"):
         return "unknown"
     expr = test.get("expr", b"").decode()
@@ -300,6 +360,8 @@ def skip_reason(suite: str, test: Message) -> str | None:
         return "proto"
     if TIME_EXPR.search(expr):
         return "time"
+    if OPTIONAL_EXPR.search(expr):
+        return "optional"
     return None
 
 
@@ -313,9 +375,19 @@ def convert_case(suite: str, section: str, test: Message, manual: dict[str, str]
         "macros": test.get("disable_macros") != "true",
         "container": test.get("container", b"").decode(),
         "bindings": {},
+        "decls": [],
+        "check": "unchecked" if test.get("disable_check") == "true" else "both",
+        "type": "",
     }
+    if test.get("check_only") == "true":
+        case["check"] = "checked"
     reason = skip_reason(suite, test)
     try:
+        for env in test.all("type_env"):
+            case["decls"] += cel_decls(env)
+        typed = test.get("typed_result")
+        if typed and typed.has("deduced_type"):
+            case["type"] = cel_type(typed.get("deduced_type"))
         for binding in test.all("bindings"):
             value = binding.get("value")
             if value.has("value"):
@@ -344,7 +416,7 @@ def convert_case(suite: str, section: str, test: Message, manual: dict[str, str]
     except Unsupported as e:
         reason = reason or e.args[0]
     if "expect" in case and "check" in case["expect"]:
-        reason = reason or "check"
+        case["check"] = "checked"
     if reason:
         case["skip"] = REASONS[reason]
     elif f"{suite}/{name}" in manual:

@@ -9,6 +9,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "0"
    }
@@ -19,6 +22,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "0u"
    }
@@ -29,6 +35,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "0u"
    }
@@ -39,6 +48,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "0.0"
    }
@@ -49,6 +61,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "0.0"
    }
@@ -59,6 +74,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"\""
    }
@@ -69,6 +87,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"\""
    }
@@ -79,6 +100,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"\""
    }
@@ -89,6 +113,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "b\"\""
    }
@@ -99,6 +126,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -109,6 +139,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "null"
    }
@@ -119,6 +152,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[]"
    }
@@ -129,6 +165,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{}"
    }
@@ -139,6 +178,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"\""
    }
@@ -149,6 +191,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"\""
    }
@@ -159,6 +204,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "42"
    }
@@ -169,6 +217,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "123456789u"
    }
@@ -179,6 +230,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "123456789u"
    }
@@ -189,6 +243,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "-9223372036854775808"
    }
@@ -199,6 +256,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "-23.0"
    }
@@ -209,6 +269,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"!\""
    }
@@ -219,6 +282,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"'\""
    }
@@ -229,6 +295,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "b\"\\xc3\\xbf\""
    }
@@ -239,6 +308,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "b\"\\x00\\xff\""
    }
@@ -249,6 +321,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[-1]"
    }
@@ -259,6 +334,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{\"k\": \"v\"}"
    }
@@ -269,6 +347,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -279,6 +360,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1431655765"
    }
@@ -289,6 +373,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "-1431655765"
    }
@@ -299,6 +386,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1431655765u"
    }
@@ -309,6 +399,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1431655765u"
    }
@@ -319,6 +412,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"✌\""
    }
@@ -329,6 +425,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"🐱\""
    }
@@ -339,6 +438,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"\\u0007\\u0008\\u000c\\n\\r\\t\\u000b\\\"'\\\\\""
    }
@@ -351,6 +453,11 @@
    "bindings": {
     "x": "123"
    },
+   "decls": [
+    "var;x;int"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "123"
    }
@@ -361,6 +468,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "undeclared reference to 'x' (in container '')"
@@ -373,6 +483,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -383,6 +496,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "2"
    }
@@ -393,6 +509,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unbound function"
@@ -407,6 +526,11 @@
    "bindings": {
     "false": "true"
    },
+   "decls": [
+    "var;false;bool"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -419,6 +543,11 @@
    "bindings": {
     "true": "false"
    },
+   "decls": [
+    "var;true;bool"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -431,6 +560,11 @@
    "bindings": {
     "null": "true"
    },
+   "decls": [
+    "var;null;bool"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "null"
    }

@@ -1,0 +1,138 @@
+# The standard library's declarations
+
+CEL's standard functions and operators, declared for the
+[checker](checker.temper.md) as a host declares its own, with cel-go's
+overload ids. Timestamps and durations aren't here yet (phase 2).
+Ordering is declared across `int`, `uint`, and `double`, as cel-go
+declares it, since they compare at run time; `==` is `(A, A) -> bool`,
+so `1 == 1u` doesn't check, though it evaluates to `true`.
+
+    let tA = CelTypeSpec.param("A");
+    let tB = CelTypeSpec.param("B");
+    let tBool = CelTypeSpec.boolType;
+    let tInt = CelTypeSpec.intType;
+    let tUint = CelTypeSpec.uintType;
+    let tDouble = CelTypeSpec.doubleType;
+    let tString = CelTypeSpec.stringType;
+    let tBytes = CelTypeSpec.bytesType;
+    let tDyn = CelTypeSpec.dynType;
+    let listOfA = CelTypeSpec.listOf(tA);
+    let mapOfAB = CelTypeSpec.mapOf(tA, tB);
+
+    let ov(id: String, parameters: List<CelTypeSpec>, result: CelTypeSpec): CelOverload {
+      new CelOverload(id, parameters, result)
+    }
+
+    let member(id: String, parameters: List<CelTypeSpec>, result: CelTypeSpec): CelOverload {
+      new CelOverload(id, parameters, result, true)
+    }
+
+Arithmetic on each of `types`, named `prefix_int64` and so on.
+
+    let numeric(prefix: String, types: List<CelTypeSpec>): List<CelOverload> {
+      types.map { (t: CelTypeSpec): CelOverload => ov("${prefix}_${idName(t)}", [t, t], t) }
+    }
+
+cel-go's names for types in overload ids.
+
+    let idName(t: CelTypeSpec): String {
+      when (t.name) {
+        "int" -> "int64";
+        "uint" -> "uint64";
+        else -> t.name;
+      }
+    }
+
+An ordering, `prefix_int64` and the rest within a type, and across the
+number types, `prefix_int64_double` and the rest.
+
+    let ordering(prefix: String): List<CelOverload> {
+      let out = new ListBuilder<CelOverload>();
+      for (let t of [tBool, tInt, tUint, tDouble, tString, tBytes]) {
+        out.add(ov("${prefix}_${idName(t)}", [t, t], tBool));
+      }
+      let numbers = [tInt, tUint, tDouble];
+      for (let a of numbers) {
+        for (let b of numbers) {
+          if (a.name != b.name) {
+            out.add(ov("${prefix}_${idName(a)}_${idName(b)}", [a, b], tBool));
+          }
+        }
+      }
+      out.toList()
+    }
+
+Conversions to `to`, from each of `from`, as `from_to_to`.
+
+    let conversions(to: CelTypeSpec, from: List<CelTypeSpec>): List<CelOverload> {
+      from.map { (t: CelTypeSpec): CelOverload => ov("${idName(t)}_to_${idName(to)}", [t], to) }
+    }
+
+    let fun(name: String, overloads: List<CelOverload>): CelFunction { new CelFunction(name, overloads) }
+
+    let standardFunctions: List<CelFunction> = [
+      fun("!_", [ov("logical_not", [tBool], tBool)]),
+      fun("-_", [ov("negate_int64", [tInt], tInt), ov("negate_double", [tDouble], tDouble)]),
+      fun("_&&_", [ov("logical_and", [tBool, tBool], tBool)]),
+      fun("_||_", [ov("logical_or", [tBool, tBool], tBool)]),
+      fun("_?_:_", [ov("conditional", [tBool, tA, tA], tA)]),
+      fun("@not_strictly_false", [ov("not_strictly_false", [tBool], tBool)]),
+      fun("_==_", [ov("equals", [tA, tA], tBool)]),
+      fun("_!=_", [ov("not_equals", [tA, tA], tBool)]),
+      fun("_<_", ordering("less")),
+      fun("_<=_", ordering("less_equals")),
+      fun("_>_", ordering("greater")),
+      fun("_>=_", ordering("greater_equals")),
+      fun("_+_", [
+        ov("add_int64", [tInt, tInt], tInt),
+        ov("add_uint64", [tUint, tUint], tUint),
+        ov("add_double", [tDouble, tDouble], tDouble),
+        ov("add_string", [tString, tString], tString),
+        ov("add_bytes", [tBytes, tBytes], tBytes),
+        ov("add_list", [listOfA, listOfA], listOfA),
+      ]),
+      fun("_-_", numeric("subtract", [tInt, tUint, tDouble])),
+      fun("_*_", numeric("multiply", [tInt, tUint, tDouble])),
+      fun("_/_", numeric("divide", [tInt, tUint, tDouble])),
+      fun("_%_", numeric("modulo", [tInt, tUint])),
+      fun("_[_]", [ov("index_list", [listOfA, tInt], tA), ov("index_map", [mapOfAB, tA], tB)]),
+      fun("@in", [ov("in_list", [tA, listOfA], tBool), ov("in_map", [tA, mapOfAB], tBool)]),
+      fun("size", [
+        ov("size_string", [tString], tInt),
+        ov("size_bytes", [tBytes], tInt),
+        ov("size_list", [listOfA], tInt),
+        ov("size_map", [mapOfAB], tInt),
+        member("string_size", [tString], tInt),
+        member("bytes_size", [tBytes], tInt),
+        member("list_size", [listOfA], tInt),
+        member("map_size", [mapOfAB], tInt),
+      ]),
+      fun("int", conversions(tInt, [tInt, tUint, tDouble, tString])),
+      fun("uint", conversions(tUint, [tUint, tInt, tDouble, tString])),
+      fun("double", conversions(tDouble, [tDouble, tInt, tUint, tString])),
+      fun("string", conversions(tString, [tString, tBool, tInt, tUint, tDouble, tBytes])),
+      fun("bytes", conversions(tBytes, [tBytes, tString])),
+      fun("bool", conversions(tBool, [tBool, tString])),
+      fun("dyn", [ov("to_dyn", [tA], tDyn)]),
+      fun("type", [ov("type", [tA], CelTypeSpec.typeOf(tA))]),
+      fun("contains", [member("contains_string", [tString, tString], tBool)]),
+      fun("startsWith", [member("starts_with_string", [tString, tString], tBool)]),
+      fun("endsWith", [member("ends_with_string", [tString, tString], tBool)]),
+      fun("matches", [ov("matches", [tString, tString], tBool), member("matches_string", [tString, tString], tBool)]),
+    ];
+
+Type names are variables whose values are types: `int` is the
+`type(int)` value. `list` and `map` are any list's and map's.
+
+    let standardVariables: List<CelVariable> = [
+      new CelVariable("bool", CelTypeSpec.typeOf(tBool)),
+      new CelVariable("bytes", CelTypeSpec.typeOf(tBytes)),
+      new CelVariable("double", CelTypeSpec.typeOf(tDouble)),
+      new CelVariable("int", CelTypeSpec.typeOf(tInt)),
+      new CelVariable("list", CelTypeSpec.typeOf(CelTypeSpec.listOf(tDyn))),
+      new CelVariable("map", CelTypeSpec.typeOf(CelTypeSpec.mapOf(tDyn, tDyn))),
+      new CelVariable("null_type", CelTypeSpec.typeOf(CelTypeSpec.nullType)),
+      new CelVariable("string", CelTypeSpec.typeOf(tString)),
+      new CelVariable("type", CelTypeSpec.typeOf(CelTypeSpec.typeType)),
+      new CelVariable("uint", CelTypeSpec.typeOf(tUint)),
+    ];

@@ -9,6 +9,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -20,6 +23,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -31,6 +37,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "42"
    },
@@ -42,6 +51,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -53,6 +65,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -64,6 +79,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -75,6 +93,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -86,6 +107,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -99,6 +123,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -110,6 +137,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -123,6 +153,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -134,6 +167,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"subvalue\""
    },
@@ -145,6 +181,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"\""
    },
@@ -156,6 +195,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -167,6 +209,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "43"
    },
@@ -178,6 +223,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -189,6 +237,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -200,6 +251,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -211,6 +265,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -222,6 +279,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -233,6 +293,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -244,6 +307,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"goodbye\""
    },
@@ -255,6 +321,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"goodbye\""
    },
@@ -266,6 +335,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"default value\""
    },
@@ -277,6 +349,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"goodbye\""
    },
@@ -288,6 +363,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"default value\""
    },
@@ -299,6 +377,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"list-value\""
    },
@@ -310,6 +391,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"goodbye\""
    },
@@ -321,6 +405,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"default value\""
    },
@@ -332,6 +419,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -343,6 +433,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -356,6 +449,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "7"
    },
@@ -367,6 +463,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{\"nested_map\": {\"map\": {\"dashed-index\": \"goodbye\"}}}"
    },
@@ -378,6 +477,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{\"singleton\": true}"
    },
@@ -389,6 +491,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[42]"
    },
@@ -400,6 +505,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[]"
    },
@@ -411,6 +519,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -422,6 +533,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -433,6 +547,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -444,6 +561,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{}"
    },
@@ -455,6 +575,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{}"
    },
@@ -466,6 +589,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{\"hello\": \"world\"}"
    },
@@ -477,6 +603,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[\"greetings\", \"world\"]"
    },
@@ -488,6 +617,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -499,6 +631,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -510,6 +645,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -521,6 +659,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -532,6 +673,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[\"foo\"]"
    },
@@ -543,6 +687,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[\"foo\"]"
    },
@@ -554,6 +701,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"foo\""
    },
@@ -565,6 +715,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -576,6 +729,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -587,6 +743,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -598,6 +757,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"foo\""
    },
@@ -609,6 +771,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"foo\""
    },
@@ -620,6 +785,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1"
    },
@@ -631,6 +799,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "3.0"
    },
@@ -642,6 +813,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "2.0"
    },
@@ -653,6 +827,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1.0"
    },
@@ -664,6 +841,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -675,6 +855,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -686,6 +869,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -697,6 +883,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -708,6 +897,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -719,6 +911,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -730,6 +925,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -741,6 +939,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -752,6 +953,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -763,6 +967,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -774,6 +981,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -785,6 +995,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -796,6 +1009,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -807,6 +1023,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -818,6 +1037,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -829,6 +1051,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -840,6 +1065,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -851,6 +1079,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -862,6 +1093,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -873,6 +1107,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -884,6 +1121,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -895,6 +1135,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -906,6 +1149,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -917,6 +1163,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -928,6 +1177,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -939,6 +1191,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -950,6 +1205,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -961,6 +1219,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -972,6 +1233,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -983,6 +1247,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -994,6 +1261,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1005,6 +1275,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1016,6 +1289,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1027,6 +1303,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1038,6 +1317,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1049,6 +1331,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1060,6 +1345,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1071,6 +1359,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1082,6 +1373,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1093,6 +1387,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1104,6 +1401,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1115,6 +1415,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"foo\""
    },
@@ -1126,6 +1429,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1137,6 +1443,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"a\""
    },
@@ -1148,6 +1457,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "2"
    },
@@ -1159,6 +1471,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1170,6 +1485,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "3"
    },
@@ -1181,6 +1499,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"1\""
    },
@@ -1192,6 +1513,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"1\""
    },
@@ -1203,6 +1527,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1"
    },
@@ -1214,6 +1541,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"1\""
    },
@@ -1225,6 +1555,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1"
    },
@@ -1236,6 +1569,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1"
    },

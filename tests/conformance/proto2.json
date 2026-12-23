@@ -9,6 +9,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -17,6 +20,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -25,6 +31,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -36,6 +45,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -47,6 +59,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -58,6 +73,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -69,6 +87,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -77,6 +98,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -85,6 +109,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -96,6 +123,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -107,6 +137,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -118,6 +151,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -129,6 +165,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -137,6 +176,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -145,6 +187,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -153,6 +198,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -161,6 +209,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -169,6 +220,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -177,6 +231,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -185,6 +242,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -193,6 +253,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -204,6 +267,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -215,6 +281,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -226,6 +295,9 @@
    "macros": true,
    "container": "google.protobuf",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -237,6 +309,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -245,6 +320,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -253,6 +331,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -261,6 +342,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -269,6 +353,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -277,6 +364,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -285,6 +375,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -293,6 +386,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -301,6 +397,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -309,6 +408,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -317,6 +419,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -325,6 +430,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -333,6 +441,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -341,6 +452,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -349,6 +463,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -357,6 +474,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -365,6 +485,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -373,6 +496,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -381,6 +507,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -389,6 +518,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -397,6 +529,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "-32"
    },
@@ -408,6 +543,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "0u"
    },
@@ -419,6 +557,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -427,6 +568,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "0"
    },
@@ -438,6 +582,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "null"
    },
@@ -449,6 +596,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[]"
    },
@@ -460,6 +610,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[]"
    },
@@ -471,6 +624,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[]"
    },
@@ -482,6 +638,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{}"
    },
@@ -493,6 +652,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "no_such_field"
@@ -506,6 +668,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -517,6 +682,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -528,6 +696,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -539,6 +710,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -550,6 +724,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -561,6 +738,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -572,6 +752,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -583,6 +766,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -594,6 +780,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -605,6 +794,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -616,6 +808,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -627,6 +822,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -638,6 +836,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -649,6 +850,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -660,6 +864,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -671,6 +878,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -682,6 +892,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -693,6 +906,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -704,6 +920,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -715,6 +934,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -726,6 +948,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -737,6 +962,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -748,6 +976,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -759,6 +990,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -770,6 +1004,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -781,6 +1018,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "null"
    },
@@ -792,6 +1032,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "null"
    },
@@ -803,6 +1046,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -814,6 +1060,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -825,6 +1074,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -836,6 +1088,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -847,6 +1102,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -858,6 +1116,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -869,6 +1130,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -880,6 +1144,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -891,6 +1158,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -902,6 +1172,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -913,6 +1186,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -924,6 +1200,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -935,6 +1214,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unsupported field type"
@@ -948,6 +1230,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unsupported field type"
@@ -961,6 +1246,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unsupported field type"
@@ -974,6 +1262,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unsupported field type"
@@ -987,6 +1278,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unsupported field type"
@@ -1000,6 +1294,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    },
@@ -1011,6 +1308,9 @@
    "macros": true,
    "container": "cel.expr.conformance.proto2",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    },
@@ -1022,6 +1322,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1030,6 +1333,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1038,6 +1344,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1046,6 +1355,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1054,6 +1366,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1062,6 +1377,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1070,6 +1388,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1078,6 +1399,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1086,6 +1410,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1094,6 +1421,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1102,6 +1432,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1110,6 +1443,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1118,6 +1454,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1126,6 +1465,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1134,6 +1476,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1142,6 +1487,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1150,6 +1498,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -1158,6 +1509,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "skip": "protobuf messages: out of scope"
   }
  ]

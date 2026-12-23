@@ -18,9 +18,9 @@ by hand.
     }
 
     let plumbingCases0(cases: ListBuilder<ConformanceCase>): Void {
-      cases.add(new ConformanceCase("min/min_program", "17", true, "", [], false, "17"));
-      cases.add(new ConformanceCase("eval_results/error_result", "1 / 0", true, "", [], true, ""));
-      cases.add(new ConformanceCase("eval_results/eval_map_results", "{\u{22}k1\u{22}:\u{22}v1\u{22},\u{22}k\u{22}:\u{22}v\u{22}}", true, "", [], false, "{\u{22}k\u{22}: \u{22}v\u{22}, \u{22}k1\u{22}: \u{22}v1\u{22}}"));
-      cases.add(new ConformanceCase("check_inputs/skip_check", "[17, 'pancakes']", true, "", [], false, "[17, \u{22}pancakes\u{22}]"));
-      cases.add(new ConformanceCase("eval_inputs/one_ignored_value_arg", "'foo'", true, "", ["x", "17"], false, "\u{22}foo\u{22}"));
+      cases.add({ name: "min/min_program", expr: "17", expected: "17" });
+      cases.add({ name: "eval_results/error_result", expr: "1 / 0", expectError: true });
+      cases.add({ name: "eval_results/eval_map_results", expr: "{\u{22}k1\u{22}:\u{22}v1\u{22},\u{22}k\u{22}:\u{22}v\u{22}}", expected: "{\u{22}k\u{22}: \u{22}v\u{22}, \u{22}k1\u{22}: \u{22}v1\u{22}}" });
+      cases.add({ name: "check_inputs/skip_check", expr: "[17, 'pancakes']", expected: "[17, \u{22}pancakes\u{22}]", check: "unchecked" });
+      cases.add({ name: "eval_inputs/one_ignored_value_arg", expr: "'foo'", bindings: ["x", "17"], expected: "\u{22}foo\u{22}" });
     }

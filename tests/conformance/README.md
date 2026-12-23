@@ -14,7 +14,11 @@ something Celvet doesn't have yet (the phases are in docs/plan.md) or
 won't have (protobuf messages); the converter finds those from each
 case's contents. Cases Celvet should pass but doesn't yet are listed by
 hand, with reasons, in `skips.toml`. Every case not skipped runs on
-every backend; none is skipped for one backend only.
+every backend; none is skipped for one backend only. Each runs
+unchecked and type-checked against its `type_env`, as the JSON's
+`check` says (`disable_check` cases unchecked only, `check_only` ones
+checked only), and checked, its result type must be its
+`deduced_type`.
 
 <!-- table -->
 | Suite | Cases | Run | Skipped |
@@ -49,8 +53,8 @@ every backend; none is skipped for one backend only.
 | string | 51 | 51 |  |
 | string_ext | 216 | 0 | extension library: phase 4 (216) |
 | timestamps | 94 | 0 | protobuf messages: out of scope (2); timestamps and durations: phase 2 (92) |
-| type_deduction | 106 | 26 | check only: needs the type checker (phase 3) (70); protobuf messages: out of scope (10) |
+| type_deduction | 106 | 47 | optional types: phase 4 (22); protobuf messages: out of scope (37) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 1154 | 1769 |
+| **all** | 2923 | 1175 | 1748 |
 <!-- /table -->

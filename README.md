@@ -15,9 +15,10 @@ semantics: 64-bit integers whose overflow is an error, `uint`, IEEE
 doubles, numbers equal across types, commutative `&&` and `||` that
 absorb errors, strings, bytes, lists, maps, `in`, field selection,
 `has`, the comprehension macros, the type conversions, and `matches`
-with RE2 patterns. All 1,154 conformance cases in reach pass on all
+with RE2 patterns. All 1,175 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). Timestamps and durations come
-next; the type checker, cost limits, and partial evaluation after. It stays beta
+next; the type checker is in (phase 3), with cost limits and partial
+evaluation to come. It stays beta
 until Temper's translations reach 1.0, and the API will change.
 
 ## Example
@@ -53,13 +54,31 @@ let noVars = new Map<String, CelValue>([]);
 CelProgram.compile("x + 1", { container: "com.example" }) orelse panic();
 
 // Syntax errors throw: "1 +" gives CelSyntaxError("unexpected end of input", 3).
+
+// With declarations, programs are type-checked as they compile.
+let env: CelEnv = {
+  declarations: new CelDeclarations([
+    new CelVariable("user", CelTypeSpec.mapOf(CelTypeSpec.stringType, CelTypeSpec.dynType)),
+    new CelVariable("limit", CelTypeSpec.intType),
+  ]),
+};
+(CelProgram.compile("limit * 2", env) orelse panic()).resultType;  // int
+// "limit + 'a'" throws a CelCheckError, with every issue, each at its
+// offset, line, and column: found no matching overload for '_+_'
+// applied to '(int, string)'.
 ```
 
 `CelProgram.compile(source, env)` gives the program, or throws a
-`CelvetError`: for now a `CelSyntaxError`, the first syntax error with
-its offset in code points. The environment, a `CelEnv`, is optional:
-its `container` is the namespace names resolve in, and `macros: false`
-leaves `has`, `all`, and the other macros as plain calls. `evaluate`
+`CelvetError`: a `CelSyntaxError`, the first syntax error with its
+offset in code points, or a `CelCheckError`, every type error, when
+the environment has declarations; its `format()` shows each under its
+source line, as cel-go does. The environment, a `CelEnv`, is optional:
+its `container` is the namespace names resolve in, `macros: false`
+leaves `has`, `all`, and the other macros as plain calls, and
+`declarations` (a `CelDeclarations` of `CelVariable`s and
+`CelFunction`s with `CelOverload`s, typed by `CelTypeSpec`s) turns on
+the type checker: names must be declared, and a program's
+`resultType` is its static type (`dyn` when unchecked). `evaluate`
 gives a `CelValue`, or throws a `CelEvaluationError`, also a
 `CelvetError`, with the message of the error the expression ended in,
 as cel-go and cel-java do. Within the expression, errors stay values,
@@ -118,9 +137,12 @@ turns that into one Temper test per suite, run on every backend. Cases
 Celvet can't run yet are skipped with their reasons, counted in
 [tests/conformance/README.md](tests/conformance/README.md): extensions,
 protobuf messages (out of scope), timestamps and durations, and cases
-that only test the type checker. Hand-written tests in
+that need optional types. Every other case runs both unchecked and
+type-checked against its declarations, comparing the checker's result
+type with the suite's where it gives one. Hand-written tests in
 `src/eval-tests.temper.md` cover the rest: edges of integer and double
-arithmetic, syntax errors, and conversions.
+arithmetic, syntax errors, and conversions; the checker's and the
+declarations' sit beside their code.
 
 ## Development
 
@@ -163,7 +185,9 @@ the values, equality, and ordering, `numbers.temper.md` checked
 integer arithmetic, `uint`, and number formatting, `ast.temper.md` the
 expression tree, `parser.temper.md` the lexer, parser, and macros,
 `eval.temper.md` the `CelProgram` entry point, evaluation, and name
-resolution, and
+resolution, `declarations.temper.md` types and declarations,
+`checker.temper.md` the type checker, `standard.temper.md` the
+standard library's declarations, and
 `functions.temper.md` the standard functions.
 `conformance.temper.md` runs the generated `conformance-*.temper.md`
 tests.

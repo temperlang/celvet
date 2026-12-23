@@ -135,7 +135,7 @@ fn main() {
 
     println!();
     println!("== Names in a container");
-    run("limit * 2", &variables(vec![("acme.limit", int(10))]), Some(CelEnv::new(Some("acme"), None)));
+    run("limit * 2", &variables(vec![("acme.limit", int(10))]), Some(CelEnv::new(Some("acme"), None, None)));
 
     println!();
     println!("== An access policy, compiled once");

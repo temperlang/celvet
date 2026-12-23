@@ -9,6 +9,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -19,6 +22,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"happy\""
    }
@@ -29,6 +35,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "100u"
    }
@@ -39,6 +48,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "5"
    }
@@ -49,6 +61,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1"
    }
@@ -59,6 +74,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "3.0"
    }
@@ -69,6 +87,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -81,6 +102,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "2.0"
    }
@@ -91,6 +115,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1.0"
    }
@@ -103,6 +130,11 @@
    "bindings": {
     "x": "{\"name\": 1024}"
    },
+   "decls": [
+    "var;x;map(string, int)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1024"
    }
@@ -113,6 +145,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -125,6 +160,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -137,6 +175,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -147,6 +188,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -157,6 +201,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -169,6 +216,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -181,6 +231,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -193,6 +246,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -203,6 +259,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -213,6 +272,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key"
@@ -227,6 +289,11 @@
    "bindings": {
     "x": "{\"holiday\": \"field\"}"
    },
+   "decls": [
+    "var;x;map(string, string)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key: 'name'"
@@ -241,6 +308,11 @@
    "bindings": {
     "x": "{\"holiday\": \"field\"}"
    },
+   "decls": [
+    "var;x;map(string, string)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key: 'name'"
@@ -255,6 +327,11 @@
    "bindings": {
     "x": "{\"holiday\": \"field\"}"
    },
+   "decls": [
+    "var;x;map(string, string)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -267,6 +344,11 @@
    "bindings": {
     "x": "{\"holiday\": \"field\"}"
    },
+   "decls": [
+    "var;x;map(string, string)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -279,6 +361,11 @@
    "bindings": {
     "x": "{\"holiday\": \"field\"}"
    },
+   "decls": [
+    "var;x;map(string, string)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "no such key: 'name'"
@@ -291,6 +378,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "null"
    }
@@ -301,6 +391,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -311,6 +404,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"x\""
    }
@@ -321,6 +417,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "15.15"
    }
@@ -331,6 +430,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1u"
    }
@@ -341,6 +443,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "1"
    }
@@ -351,6 +456,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "b\"\""
    }
@@ -361,6 +469,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "[1]"
    }
@@ -371,6 +482,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{\"k\": \"v\"}"
    }
@@ -381,6 +495,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{\"k\": \"v\"}"
    }
@@ -391,6 +508,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -401,6 +521,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -411,6 +534,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -421,6 +547,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -431,6 +560,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -441,6 +573,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "32"
    }
@@ -451,6 +586,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -461,6 +599,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -471,6 +612,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -483,6 +627,11 @@
    "bindings": {
     "a.b.c": "\"yeah\""
    },
+   "decls": [
+    "var;a.b.c;string"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"yeah\""
    }
@@ -495,6 +644,11 @@
    "bindings": {
     "a.b": "{\"c\": \"yeah\"}"
    },
+   "decls": [
+    "var;a.b;map(string, string)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"yeah\""
    }
@@ -508,6 +662,12 @@
     "a.b.c": "\"yeah\"",
     "a.b": "{\"c\": \"oops\"}"
    },
+   "decls": [
+    "var;a.b.c;string",
+    "var;a.b;map(string, string)"
+   ],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "value": "\"yeah\""
    }
@@ -520,6 +680,11 @@
    "bindings": {
     "a.b": "[\"pancakes\"]"
    },
+   "decls": [
+    "var;a.b;list(string)"
+   ],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "type 'list_type:<elem_type:<primitive:STRING > > ' does not support field selection"
@@ -534,6 +699,11 @@
    "bindings": {
     "a": "15"
    },
+   "decls": [
+    "var;a;int"
+   ],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "type 'int64_type' does not support field selection"
@@ -549,6 +719,12 @@
     "a.b.c": "\"yeah\"",
     "a.b": "{\"c\": \"oops\"}"
    },
+   "decls": [
+    "var;a.b.c;string",
+    "var;a.b;map(string, string)"
+   ],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"yeah\""
    }
@@ -559,6 +735,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unsupported key type"
@@ -571,6 +750,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "error": [
      "unsupported key type"
@@ -583,6 +765,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "Failed with repeated key"
@@ -595,6 +780,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "Failed with repeated key"
@@ -607,6 +795,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -617,6 +808,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -627,6 +821,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -637,6 +834,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }
@@ -647,6 +847,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "true"
    }
@@ -657,6 +860,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "false"
    }

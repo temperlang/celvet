@@ -18,18 +18,18 @@ by hand.
     }
 
     let namespaceCases0(cases: ListBuilder<ConformanceCase>): Void {
-      cases.add(new ConformanceCase("qualified/self_eval_qualified_lookup", "x.y", true, "", ["x.y", "true"], false, "true"));
-      cases.add(new ConformanceCase("namespace/self_eval_container_lookup", "y", true, "x", ["x.y", "true", "y", "\u{22}false\u{22}"], false, "true"));
-      cases.add(new ConformanceCase("namespace/self_eval_container_lookup_unchecked", "y", true, "x", ["x.y", "true", "y", "false"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/basic", "y", true, "com.example", ["com.example.y", "true", "y", "\u{22}string\u{22}"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/disambiguation", ".y", true, "com.example", ["com.example.y", "\u{22}com.example.y\u{22}", "y", "\u{22}y\u{22}"], false, "\u{22}y\u{22}"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing", "[0].exists(y, y == 0)", true, "com.example", ["com.example.y", "42"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_disambiguation", "['compre'].exists(y, .y == 'y')", true, "com.example", ["y", "\u{22}y\u{22}"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_parse_only", "[0].exists(y, y == 0)", true, "com.example", ["com.example.y", "42"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_selector", "[{'z': 0}].exists(y, y.z == 0)", true, "", ["y.z", "42"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_selector_parse_only", "[{'z': 0}].exists(y, y.z == 0)", true, "", ["y.z", "42"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_namespaced_selector", "[{'z': 0}].exists(y, y.z == 0)", true, "com.example", ["com.example.y.z", "42"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_namespaced_selector_parse_only", "[{'z': 0}].exists(y, y.z == 0)", true, "com.example", ["com.example.y.z", "42"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_namespaced_selector_disambiguation", "[{'z': 'compre'}].exists(y, .y.z == 'y.z')", true, "com.example", ["com.example.y.z", "\u{22}com.example.y.z\u{22}", "y.z", "\u{22}y.z\u{22}"], false, "true"));
-      cases.add(new ConformanceCase("namespace_shadowing/comprehension_shadowing_nesting", "[1].exists(y, [0].exists(y, y == 0))", true, "com.example", ["com.example.y", "42", "y", "42"], false, "true"));
+      cases.add({ name: "qualified/self_eval_qualified_lookup", expr: "x.y", bindings: ["x.y", "true"], decls: ["var;x.y;bool"] });
+      cases.add({ name: "namespace/self_eval_container_lookup", expr: "y", container: "x", bindings: ["x.y", "true", "y", "\u{22}false\u{22}"], decls: ["var;x.y;bool", "var;y;string"] });
+      cases.add({ name: "namespace/self_eval_container_lookup_unchecked", expr: "y", container: "x", bindings: ["x.y", "true", "y", "false"], decls: ["var;x.y;bool", "var;y;bool"], check: "unchecked" });
+      cases.add({ name: "namespace_shadowing/basic", expr: "y", container: "com.example", bindings: ["com.example.y", "true", "y", "\u{22}string\u{22}"], decls: ["var;com.example.y;bool", "var;y;string"] });
+      cases.add({ name: "namespace_shadowing/disambiguation", expr: ".y", container: "com.example", bindings: ["com.example.y", "\u{22}com.example.y\u{22}", "y", "\u{22}y\u{22}"], expected: "\u{22}y\u{22}", decls: ["var;com.example.y;string", "var;y;string"] });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing", expr: "[0].exists(y, y == 0)", container: "com.example", bindings: ["com.example.y", "42"], decls: ["var;com.example.y;int"] });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_disambiguation", expr: "['compre'].exists(y, .y == 'y')", container: "com.example", bindings: ["y", "\u{22}y\u{22}"], decls: ["var;y;string"] });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_parse_only", expr: "[0].exists(y, y == 0)", container: "com.example", bindings: ["com.example.y", "42"], decls: ["var;com.example.y;int"], check: "unchecked" });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_selector", expr: "[{'z': 0}].exists(y, y.z == 0)", bindings: ["y.z", "42"], decls: ["var;y.z;int"] });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_selector_parse_only", expr: "[{'z': 0}].exists(y, y.z == 0)", bindings: ["y.z", "42"], decls: ["var;y.z;int"], check: "unchecked" });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_namespaced_selector", expr: "[{'z': 0}].exists(y, y.z == 0)", container: "com.example", bindings: ["com.example.y.z", "42"], decls: ["var;com.example.y.z;int"] });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_namespaced_selector_parse_only", expr: "[{'z': 0}].exists(y, y.z == 0)", container: "com.example", bindings: ["com.example.y.z", "42"], decls: ["var;com.example.y.z;int"], check: "unchecked" });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_namespaced_selector_disambiguation", expr: "[{'z': 'compre'}].exists(y, .y.z == 'y.z')", container: "com.example", bindings: ["com.example.y.z", "\u{22}com.example.y.z\u{22}", "y.z", "\u{22}y.z\u{22}"], decls: ["var;com.example.y.z;string", "var;y.z;string"] });
+      cases.add({ name: "namespace_shadowing/comprehension_shadowing_nesting", expr: "[1].exists(y, [0].exists(y, y == 0))", container: "com.example", bindings: ["com.example.y", "42", "y", "42"], decls: ["var;com.example.y;int", "var;y;int"] });
     }

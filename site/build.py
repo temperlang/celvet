@@ -98,7 +98,7 @@ SKIPS = {
     "extension library: phase 4": "use CEL&#8217;s extension libraries (strings, math, sets, and more), which are planned",
     "protobuf messages: out of scope": "need protobuf messages, which Celvet leaves out on purpose",
     "timestamps and durations: phase 2": "use timestamps and durations, which come next",
-    "check only: needs the type checker (phase 3)": "test only the type checker, which comes after",
+    "optional types: phase 4": "use optional types, an extension that&#8217;s planned",
 }
 
 # The library's entry points, by the import map's names, from which the

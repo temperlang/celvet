@@ -9,6 +9,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "17"
    }
@@ -19,6 +22,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "error": [
      "foo"
@@ -31,6 +37,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "{\"k\": \"v\", \"k1\": \"v1\"}"
    }
@@ -41,6 +50,9 @@
    "macros": true,
    "container": "",
    "bindings": {},
+   "decls": [],
+   "check": "unchecked",
+   "type": "",
    "expect": {
     "value": "[17, \"pancakes\"]"
    }
@@ -53,6 +65,9 @@
    "bindings": {
     "x": "17"
    },
+   "decls": [],
+   "check": "both",
+   "type": "",
    "expect": {
     "value": "\"foo\""
    }

@@ -2,20 +2,23 @@
 
 A compiled expression is a `CelProgram`, evaluated against variables as
 many times as needed. `CelProgram.compile` parses the source in an
-environment, and throws a `CelvetError` when it isn't valid: for now
-always a `CelSyntaxError`, the first one, with its offset. (No type
-checker yet: errors of type show when the program runs.)
+environment, and throws a `CelvetError` when it isn't valid: a
+`CelSyntaxError`, the first one, with its offset, or, when the
+environment has declarations, a `CelCheckError` with every type error
+the [checker](checker.temper.md) finds. Without declarations, the
+program isn't checked, and errors of type show when it runs.
 
 An environment, `CelEnv`, says how to compile: the `container` that
 names resolve in (a dotted namespace, such as `com.example`), and
 whether `has`, `all`, `exists`, `exists_one`, `map`, and `filter`
-expand as `macros` or stay plain calls. It's a property bag, written
-`{ container: "com.example" }`; the type checker will add declarations
-to it.
+expand as `macros` or stay plain calls, and the
+[`declarations`](declarations.temper.md) to check against, if any. It's
+a property bag, written `{ container: "com.example" }`.
 
     export class CelEnv(
       public container: String = "",
       public macros: Boolean = true,
+      public declarations: CelDeclarations? = null,
     ) {}
 
     let defaultEnv = new CelEnv();
@@ -45,15 +48,24 @@ keeps them private, it could take the parsed tree.
       public source: String;
       /** The environment it was compiled in. */
       public env: CelEnv;
+      /** The expression's static type: `dyn` when it wasn't checked. */
+      public resultType: CelTypeSpec;
       private expr: CelExpr;
       private patterns: Map<String, Pattern>;
 
       private constructor(source: String, env: CelEnv): Void throws CelvetError {
         let expr = try new Parser(source, env.macros).parseAll();
+        let declarations = env.declarations;
+        let resultType = if (declarations == null) {
+          CelTypeSpec.dynType
+        } else {
+          try checkExpr(source, expr, env.container, declarations)
+        };
         let patterns = new MapBuilder<String, Pattern>();
         literalPatterns(expr, patterns);
         this.source = source;
         this.env = env;
+        this.resultType = resultType;
         this.expr = expr;
         this.patterns = patterns.toMap();
       }

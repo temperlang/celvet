@@ -35,23 +35,36 @@ def camel(suite: str) -> str:
     return first + "".join(w.capitalize() for w in rest)
 
 
+def temper_strings(items: list[str]) -> str:
+    return "[" + ", ".join(temper_string(s) for s in items) + "]"
+
+
 def case_call(case: dict) -> str:
+    """The case as an object literal, leaving out properties that have
+    their defaults (see ConformanceCase in src/conformance.temper.md)."""
     bindings = []
     for name, value in case["bindings"].items():
         bindings += [name, value]
     expect = case["expect"]
-    error = "error" in expect
-    expected = "" if error else expect["value"]
-    args = [
-        temper_string(case["name"]),
-        temper_string(case["expr"]),
-        "true" if case["macros"] else "false",
-        temper_string(case["container"]),
-        "[" + ", ".join(temper_string(b) for b in bindings) + "]",
-        "true" if error else "false",
-        temper_string(expected),
-    ]
-    return f"      cases.add(new ConformanceCase({', '.join(args)}));"
+    props = [("name", temper_string(case["name"])), ("expr", temper_string(case["expr"]))]
+    if not case["macros"]:
+        props.append(("macros", "false"))
+    if case["container"]:
+        props.append(("container", temper_string(case["container"])))
+    if bindings:
+        props.append(("bindings", temper_strings(bindings)))
+    if "error" in expect:
+        props.append(("expectError", "true"))
+    if expect.get("value", "true") != "true":
+        props.append(("expected", temper_string(expect["value"])))
+    if case["decls"]:
+        props.append(("decls", temper_strings(case["decls"])))
+    if case["check"] != "both":
+        props.append(("check", temper_string(case["check"])))
+    if case["type"]:
+        props.append(("type", temper_string(case["type"])))
+    body = ", ".join(f"{k}: {v}" for k, v in props)
+    return f"      cases.add({{ {body} }});"
 
 
 def write_suite(data: dict) -> tuple[int, Counter] | None:
