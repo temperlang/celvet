@@ -21,6 +21,8 @@ import celvet.CelValue;
 import celvet.CelVariable;
 import celvet.CelvetGlobal;
 import java.util.LinkedHashMap;
+import temper.std.json.JsonGlobal;
+import temper.std.json.JsonTextProducer;
 import java.util.List;
 import java.util.Map;
 
@@ -113,6 +115,29 @@ public class Tour {
         run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
         run("name.matches('(?i)^ADA$')", ada);
         run("name.matches('[')", ada);
+
+        System.out.println();
+        System.out.println("== Timestamps and durations");
+        run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada);
+        run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", ada);
+        run("duration('1h') - duration('90m') < duration('0')", ada);
+        run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada);
+
+        System.out.println();
+        System.out.println("== JSON in and out");
+        // Plain JSON, read with Temper's std/json, as a variable, and a
+        // result back as JSON text.
+        try {
+            var order = CelvetGlobal.celFromJson(JsonGlobal.parseJson("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}"));
+            System.out.println(order);
+            var summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}");
+            System.out.println("> " + summary.getSource());
+            var out = new JsonTextProducer();
+            CelvetGlobal.celToJson(summary.evaluate(Map.of("order", order))).produce(out);
+            System.out.println(out.toJsonString());
+        } catch (Exception error) {
+            throw new RuntimeException(error);
+        }
 
         System.out.println();
         System.out.println("== Names in a container");

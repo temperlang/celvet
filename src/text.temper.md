@@ -17,6 +17,8 @@ for them.
 - Bytes as `b"…"`: printable ASCII as it is, `\`, `"`, newlines,
   returns, and tabs escaped, and every other octet as `\x`.
 - Lists as `[a, b]`, and maps as `{k: v}`, in their order.
+- Timestamps and durations as conversions from their text,
+  `timestamp("2009-02-13T23:31:30Z")` and `duration("1.5s")`.
 - Types by name (`int`, `null_type`), and errors as
   `<error: message>`.
 
@@ -59,6 +61,16 @@ for them.
           out.append("}");
         }
         is CelType -> out.append(v.name);
+        is CelTimestamp -> do {
+          out.append("timestamp(\"");
+          out.append(timestampText(v));
+          out.append("\")");
+        }
+        is CelDuration -> do {
+          out.append("duration(\"");
+          out.append(durationText(v));
+          out.append("\")");
+        }
         is CelError -> do {
           out.append("<error: ");
           out.append(v.message);

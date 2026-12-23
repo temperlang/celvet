@@ -2,7 +2,7 @@
 
 CEL's standard functions and operators, declared for the
 [checker](checker.temper.md) as a host declares its own, with cel-go's
-overload ids. Timestamps and durations aren't here yet (phase 2).
+overload ids.
 Ordering is declared across `int`, `uint`, and `double`, as cel-go
 declares it, since they compare at run time; `==` is `(A, A) -> bool`,
 so `1 == 1u` doesn't check, though it evaluates to `true`.
@@ -16,6 +16,8 @@ so `1 == 1u` doesn't check, though it evaluates to `true`.
     let tString = CelTypeSpec.stringType;
     let tBytes = CelTypeSpec.bytesType;
     let tDyn = CelTypeSpec.dynType;
+    let tTimestamp = CelTypeSpec.timestampType;
+    let tDuration = CelTypeSpec.durationType;
     let listOfA = CelTypeSpec.listOf(tA);
     let mapOfAB = CelTypeSpec.mapOf(tA, tB);
 
@@ -39,6 +41,8 @@ cel-go's names for types in overload ids.
       when (t.name) {
         "int" -> "int64";
         "uint" -> "uint64";
+        "google.protobuf.Timestamp" -> "timestamp";
+        "google.protobuf.Duration" -> "duration";
         else -> t.name;
       }
     }
@@ -48,7 +52,7 @@ number types, `prefix_int64_double` and the rest.
 
     let ordering(prefix: String): List<CelOverload> {
       let out = new ListBuilder<CelOverload>();
-      for (let t of [tBool, tInt, tUint, tDouble, tString, tBytes]) {
+      for (let t of [tBool, tInt, tUint, tDouble, tString, tBytes, tTimestamp, tDuration]) {
         out.add(ov("${prefix}_${idName(t)}", [t, t], tBool));
       }
       let numbers = [tInt, tUint, tDouble];
@@ -62,6 +66,16 @@ number types, `prefix_int64_double` and the rest.
       out.toList()
     }
 
+Subtraction of numbers, and of timestamps and durations.
+
+    let subtraction(): List<CelOverload> {
+      let out = numeric("subtract", [tInt, tUint, tDouble]).toListBuilder();
+      out.add(ov("subtract_timestamp_timestamp", [tTimestamp, tTimestamp], tDuration));
+      out.add(ov("subtract_timestamp_duration", [tTimestamp, tDuration], tTimestamp));
+      out.add(ov("subtract_duration_duration", [tDuration, tDuration], tDuration));
+      out.toList()
+    }
+
 Conversions to `to`, from each of `from`, as `from_to_to`.
 
     let conversions(to: CelTypeSpec, from: List<CelTypeSpec>): List<CelOverload> {
@@ -72,7 +86,7 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
 
     let standardFunctions: List<CelFunction> = [
       fun("!_", [ov("logical_not", [tBool], tBool)]),
-      fun("-_", [ov("negate_int64", [tInt], tInt), ov("negate_double", [tDouble], tDouble)]),
+      fun("-_", [ov("negate_int64", [tInt], tInt), ov("negate_double", [tDouble], tDouble), ov("negate_duration", [tDuration], tDuration)]),
       fun("_&&_", [ov("logical_and", [tBool, tBool], tBool)]),
       fun("_||_", [ov("logical_or", [tBool, tBool], tBool)]),
       fun("_?_:_", [ov("conditional", [tBool, tA, tA], tA)]),
@@ -90,8 +104,11 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
         ov("add_string", [tString, tString], tString),
         ov("add_bytes", [tBytes, tBytes], tBytes),
         ov("add_list", [listOfA, listOfA], listOfA),
+        ov("add_timestamp_duration", [tTimestamp, tDuration], tTimestamp),
+        ov("add_duration_timestamp", [tDuration, tTimestamp], tTimestamp),
+        ov("add_duration_duration", [tDuration, tDuration], tDuration),
       ]),
-      fun("_-_", numeric("subtract", [tInt, tUint, tDouble])),
+      fun("_-_", subtraction()),
       fun("_*_", numeric("multiply", [tInt, tUint, tDouble])),
       fun("_/_", numeric("divide", [tInt, tUint, tDouble])),
       fun("_%_", numeric("modulo", [tInt, tUint])),
@@ -107,10 +124,10 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
         member("list_size", [listOfA], tInt),
         member("map_size", [mapOfAB], tInt),
       ]),
-      fun("int", conversions(tInt, [tInt, tUint, tDouble, tString])),
+      fun("int", conversions(tInt, [tInt, tUint, tDouble, tString, tTimestamp, tDuration])),
       fun("uint", conversions(tUint, [tUint, tInt, tDouble, tString])),
       fun("double", conversions(tDouble, [tDouble, tInt, tUint, tString])),
-      fun("string", conversions(tString, [tString, tBool, tInt, tUint, tDouble, tBytes])),
+      fun("string", conversions(tString, [tString, tBool, tInt, tUint, tDouble, tBytes, tTimestamp, tDuration])),
       fun("bytes", conversions(tBytes, [tBytes, tString])),
       fun("bool", conversions(tBool, [tBool, tString])),
       fun("dyn", [ov("to_dyn", [tA], tDyn)]),
@@ -119,7 +136,41 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
       fun("startsWith", [member("starts_with_string", [tString, tString], tBool)]),
       fun("endsWith", [member("ends_with_string", [tString, tString], tBool)]),
       fun("matches", [ov("matches", [tString, tString], tBool), member("matches_string", [tString, tString], tBool)]),
+      fun("timestamp", [
+        ov("timestamp_to_timestamp", [tTimestamp], tTimestamp),
+        ov("int64_to_timestamp", [tInt], tTimestamp),
+        ov("string_to_timestamp", [tString], tTimestamp),
+      ]),
+      fun("duration", [
+        ov("duration_to_duration", [tDuration], tDuration),
+        ov("string_to_duration", [tString], tDuration),
+      ]),
+      fun("getFullYear", timestampParts("timestamp_to_year")),
+      fun("getMonth", timestampParts("timestamp_to_month")),
+      fun("getDayOfYear", timestampParts("timestamp_to_day_of_year")),
+      fun("getDayOfMonth", timestampParts("timestamp_to_day_of_month")),
+      fun("getDate", timestampParts("timestamp_to_day_of_month_1_based")),
+      fun("getDayOfWeek", timestampParts("timestamp_to_day_of_week")),
+      fun("getHours", timeParts("timestamp_to_hours", "duration_to_hours")),
+      fun("getMinutes", timeParts("timestamp_to_minutes", "duration_to_minutes")),
+      fun("getSeconds", timeParts("timestamp_to_seconds", "duration_to_seconds")),
+      fun("getMilliseconds", timeParts("timestamp_to_milliseconds", "duration_to_milliseconds")),
     ];
+
+A timestamp accessor's two overloads, in UTC and with a time zone
+(`id_with_tz`, but for cel-go's `timestamp_to_seconds_tz`), and with
+a duration's too.
+
+    let timestampParts(id: String): List<CelOverload> {
+      let zoned = if (id == "timestamp_to_seconds") { "timestamp_to_seconds_tz" } else { "${id}_with_tz" };
+      [member(id, [tTimestamp], tInt), member(zoned, [tTimestamp, tString], tInt)]
+    }
+
+    let timeParts(id: String, durationId: String): List<CelOverload> {
+      let out = timestampParts(id).toListBuilder();
+      out.add(member(durationId, [tDuration], tInt));
+      out.toList()
+    }
 
 Type names are variables whose values are types: `int` is the
 `type(int)` value. `list` and `map` are any list's and map's.
@@ -135,4 +186,6 @@ Type names are variables whose values are types: `int` is the
       new CelVariable("string", CelTypeSpec.typeOf(tString)),
       new CelVariable("type", CelTypeSpec.typeOf(CelTypeSpec.typeType)),
       new CelVariable("uint", CelTypeSpec.typeOf(tUint)),
+      new CelVariable("google.protobuf.Timestamp", CelTypeSpec.typeOf(tTimestamp)),
+      new CelVariable("google.protobuf.Duration", CelTypeSpec.typeOf(tDuration)),
     ];

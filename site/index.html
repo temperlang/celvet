@@ -6,12 +6,13 @@
   <title>Celvet: CEL, the same in every language</title>
   <meta name="description" content="One CEL (Common Expression Language) implementation, identical in C++, C#, Java, JavaScript, Lua, Python, and Rust, checked against CEL's conformance suite on every one. Try it live in your browser.">
   <link rel="stylesheet" href="style.css">
-  <!-- Celvet, the regex parser, std/regex, and Temper's runtime, for the playground. -->
+  <!-- Celvet, the regex parser, std/json and std/regex, and Temper's runtime, for the playground. -->
   <script type="importmap">
     {
       "imports": {
         "celvet": "./lib/celvet/index.js",
         "@temperlang/core": "./lib/temper-core/index.js",
+        "@temperlang/std/json": "./lib/std/json.js",
         "@temperlang/std/regex": "./lib/std/regex.js",
         "temper-regex-parser/re2": "./lib/temper-regex-parser/re2.js",
         "temper-regex-parser/shared": "./lib/temper-regex-parser/shared.js"

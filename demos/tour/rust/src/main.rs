@@ -8,10 +8,11 @@ use std::sync::Arc;
 
 use celvet::builders::{CelDeclarationsBuilder, CelEnvBuilder, CelFunctionBuilder, CelOverloadBuilder, CelVariableBuilder};
 use celvet::{
-    cel_null, cel_string_list, cel_string_map, CelBool, CelDouble, CelEnv, CelImplementation, CelInt,
+    cel_from_json, cel_null, cel_string_list, cel_string_map, cel_to_json, CelBool, CelDouble, CelEnv, CelImplementation, CelInt,
     CelProgram, CelString, CelTypeSpec, CelValue, CelvetError,
 };
 use temper_core::{cast, Map, Mapped};
+use temper_std::json::{parse_json, JsonProducer, JsonSyntaxTreeTrait, JsonTextProducer};
 
 fn str(value: &str) -> CelValue {
     CelValue::new(CelString::new(value))
@@ -133,6 +134,28 @@ fn main() {
     run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", &ada, None);
     run("name.matches('(?i)^ADA$')", &ada, None);
     run("name.matches('[')", &ada, None);
+
+    println!();
+    println!("== Timestamps and durations");
+    run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", &ada, None);
+    run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", &ada, None);
+    run("duration('1h') - duration('90m') < duration('0')", &ada, None);
+    run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", &ada, None);
+
+    println!();
+    println!("== JSON in and out");
+    // Plain JSON, read with Temper's std/json, as a variable, and a
+    // result back as JSON text.
+    let tree = parse_json(r#"{"id": 7, "items": ["tea", "cake"], "paid": true}"#).expect("it's JSON");
+    let order = cel_from_json(tree).expect("it fits CEL");
+    println!("{}", order.to_string());
+    let summary = CelProgram::compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}", None)
+        .expect("it compiles");
+    println!("> {}", summary.source());
+    let result = summary.evaluate(variables(vec![("order", order)]), None).expect("it evaluates");
+    let out = JsonTextProducer::new(None);
+    cel_to_json(result).expect("it's JSON").produce(JsonProducer::new(out.clone()));
+    println!("{}", out.to_json_string().expect("it's whole"));
 
     println!();
     println!("== Names in a container");

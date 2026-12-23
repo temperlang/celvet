@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using Celvet;
+using TemperLang.Std.Json;
 
 var ada = new Dictionary<string, ICelValue>
 {
@@ -58,6 +59,25 @@ Cel.Run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada);
 Cel.Run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
 Cel.Run("name.matches('(?i)^ADA$')", ada);
 Cel.Run("name.matches('[')", ada);
+
+Console.WriteLine();
+Console.WriteLine("== Timestamps and durations");
+Cel.Run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada);
+Cel.Run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", ada);
+Cel.Run("duration('1h') - duration('90m') < duration('0')", ada);
+Cel.Run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada);
+
+Console.WriteLine();
+Console.WriteLine("== JSON in and out");
+// Plain JSON, read with Temper's std/json, as a variable, and a result
+// back as JSON text.
+var order = CelvetGlobal.CelFromJson(JsonGlobal.ParseJson("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}"));
+Console.WriteLine(order);
+var summary = CelProgram.Compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}");
+Console.WriteLine($"> {summary.Source}");
+var output = new JsonTextProducer();
+CelvetGlobal.CelToJson(summary.Evaluate(new Dictionary<string, ICelValue> { ["order"] = order })).Produce(output);
+Console.WriteLine(output.ToJsonString());
 
 Console.WriteLine();
 Console.WriteLine("== Names in a container");

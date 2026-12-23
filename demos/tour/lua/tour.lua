@@ -11,6 +11,8 @@ local CelInt, CelProgram, CelString, CelSyntaxError = celvet.CelInt, celvet.CelP
 local celStringList, celStringMap = celvet.celStringList, celvet.celStringMap
 local CelDeclarations, CelFunction, CelOverload = celvet.CelDeclarations, celvet.CelFunction, celvet.CelOverload
 local CelTypeSpec, CelVariable = celvet.CelTypeSpec, celvet.CelVariable
+local celFromJson, celToJson = celvet.celFromJson, celvet.celToJson
+local json = require("std/json")
 local is = temper.instance_of
 
 -- A Temper map, which keeps its order, from keys and values in turn:
@@ -113,6 +115,25 @@ run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada)
 run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada)
 run("name.matches('(?i)^ADA$')", ada)
 run("name.matches('[')", ada)
+
+print()
+print("== Timestamps and durations")
+run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada)
+run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", ada)
+run("duration('1h') - duration('90m') < duration('0')", ada)
+run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada)
+
+print()
+print("== JSON in and out")
+-- Plain JSON, read with Temper's std/json, as a variable, and a result
+-- back as JSON text.
+local order = celFromJson(json.parseJson('{"id": 7, "items": ["tea", "cake"], "paid": true}'))
+print(tostring(order))
+local summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}")
+print("> " .. summary.source)
+local out = json.JsonTextProducer()
+celToJson(summary:evaluate({ order = order })):produce(out)
+print(out:toJsonString())
 
 print()
 print("== Names in a container")

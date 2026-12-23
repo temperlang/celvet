@@ -1107,8 +1107,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "eq_literal/not_eq_dyn_int_null",
@@ -1201,8 +1200,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "eq_literal/not_eq_list_elem_null",

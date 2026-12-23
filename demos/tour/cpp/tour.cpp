@@ -145,6 +145,27 @@ int main() {
   run("name.matches('(?i)^ADA$')", ada);
   run("name.matches('[')", ada);
 
+  std::cout << "\n== Timestamps and durations\n";
+  run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada);
+  run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", ada);
+  run("duration('1h') - duration('90m') < duration('0')", ada);
+  run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada);
+
+  std::cout << "\n== JSON in and out\n";
+  {
+    // Plain JSON, read with Temper's std/json, as a variable, and a
+    // result back as JSON text.
+    auto tree = temper_std::parseJson(Str(R"({"id": 7, "items": ["tea", "cake"], "paid": true})")).value();
+    auto order = celvet::celFromJson(tree).value();
+    std::cout << order->toString().str() << "\n";
+    auto summary = celvet::CelProgram::compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}", nullptr).value();
+    std::cout << "> " << summary->get_source().str() << "\n";
+    auto result = summary->evaluate(variables({{"order", order}})).value();
+    auto out = temper_std::JsonTextProducer::make();
+    celvet::celToJson(result).value()->produce(out);
+    std::cout << out->toJsonString().value().str() << "\n";
+  }
+
   std::cout << "\n== Names in a container\n";
   run("limit * 2", variables({{"acme.limit", celvet::CelInt::make(10)}}), celvet::CelEnv::make(Str("acme")));
 

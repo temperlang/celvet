@@ -225,6 +225,8 @@ A literal's type, as far as costs need it.
         is CelDouble -> CelTypeSpec.doubleType;
         is CelString -> CelTypeSpec.stringType;
         is CelBytes -> CelTypeSpec.bytesType;
+        is CelTimestamp -> CelTypeSpec.timestampType;
+        is CelDuration -> CelTypeSpec.durationType;
         is CelList -> CelTypeSpec.listOf(CelTypeSpec.dynType);
         is CelMap -> CelTypeSpec.mapOf(CelTypeSpec.dynType, CelTypeSpec.dynType);
         else -> null;

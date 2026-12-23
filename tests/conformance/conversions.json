@@ -542,8 +542,7 @@
    "type": "",
    "expect": {
     "value": "1095379199"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "string/int",
@@ -1428,8 +1427,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "identity/timestamp",
@@ -1442,8 +1440,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   }
  ]
 }

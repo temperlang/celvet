@@ -18,10 +18,13 @@ import {
   CelSyntaxError,
   CelTypeSpec,
   CelVariable,
+  celFromJson,
   celNull,
   celStringList,
   celStringMap,
+  celToJson,
 } from "celvet";
+import { JsonTextProducer, parseJson } from "@temperlang/std/json";
 
 // snippet: run
 // Compiles and evaluates `source`, printing the result or the error.
@@ -130,6 +133,25 @@ run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada);
 run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
 run("name.matches('(?i)^ADA$')", ada);
 run("name.matches('[')", ada);
+
+console.log();
+console.log("== Timestamps and durations");
+run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada);
+run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", ada);
+run("duration('1h') - duration('90m') < duration('0')", ada);
+run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada);
+
+console.log();
+console.log("== JSON in and out");
+// Plain JSON, read with Temper's std/json, as a variable, and a result
+// back as JSON text.
+const order = celFromJson(parseJson('{"id": 7, "items": ["tea", "cake"], "paid": true}'));
+console.log(String(order));
+const summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}");
+console.log(`> ${summary.source}`);
+const out = new JsonTextProducer();
+celToJson(summary.evaluate(new Map([["order", order]]))).produce(out);
+console.log(out.toJsonString());
 
 console.log();
 console.log("== Names in a container");

@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "1234567890"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_conversions/toString_timestamp",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "\"2009-02-13T23:31:30Z\""
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_conversions/toString_timestamp_nanos",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "\"9999-12-31T23:59:59.999999999Z\""
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_conversions/toType_timestamp",
@@ -54,7 +51,9 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "timestamps and durations: phase 2"
+   "expect": {
+    "value": "google.protobuf.Timestamp"
+   }
   },
   {
    "name": "timestamp_conversions/type_comparison",
@@ -67,8 +66,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "protobuf messages: out of scope"
+   }
   },
   {
    "name": "duration_conversions/toString_duration",
@@ -81,8 +79,7 @@
    "type": "",
    "expect": {
     "value": "\"1000000s\""
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_conversions/toString_duration_max",
@@ -95,8 +92,7 @@
    "type": "",
    "expect": {
     "value": "\"315576000000.999999999s\""
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_conversions/toString_duration_min",
@@ -109,8 +105,7 @@
    "type": "",
    "expect": {
     "value": "\"-315576000000.999999999s\""
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_conversions/from_string_max",
@@ -121,7 +116,9 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "timestamps and durations: phase 2"
+   "expect": {
+    "value": "duration(\"315576000000.999999999s\")"
+   }
   },
   {
    "name": "duration_conversions/from_string_min",
@@ -132,7 +129,9 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "timestamps and durations: phase 2"
+   "expect": {
+    "value": "duration(\"-315576000000.999999999s\")"
+   }
   },
   {
    "name": "duration_conversions/toType_duration",
@@ -143,7 +142,9 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "timestamps and durations: phase 2"
+   "expect": {
+    "value": "google.protobuf.Duration"
+   }
   },
   {
    "name": "duration_conversions/type_comparison",
@@ -156,8 +157,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "protobuf messages: out of scope"
+   }
   },
   {
    "name": "timestamp_selectors/getDate",
@@ -170,8 +170,7 @@
    "type": "",
    "expect": {
     "value": "13"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getDayOfMonth",
@@ -184,8 +183,7 @@
    "type": "",
    "expect": {
     "value": "12"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getDayOfWeek",
@@ -198,8 +196,7 @@
    "type": "",
    "expect": {
     "value": "5"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getDayOfYear",
@@ -212,8 +209,7 @@
    "type": "",
    "expect": {
     "value": "43"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getFullYear",
@@ -226,8 +222,7 @@
    "type": "",
    "expect": {
     "value": "2009"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getHours",
@@ -240,8 +235,7 @@
    "type": "",
    "expect": {
     "value": "23"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getMilliseconds",
@@ -254,8 +248,7 @@
    "type": "",
    "expect": {
     "value": "123"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getMinutes",
@@ -268,8 +261,7 @@
    "type": "",
    "expect": {
     "value": "31"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getMonth",
@@ -282,8 +274,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors/getSeconds",
@@ -296,8 +287,7 @@
    "type": "",
    "expect": {
     "value": "30"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors_tz/getDate",
@@ -311,7 +301,7 @@
    "expect": {
     "value": "14"
    },
-   "skip": "timestamps and durations: phase 2"
+   "skip": "IANA time zones: not yet"
   },
   {
    "name": "timestamp_selectors_tz/getDayOfMonth_name_pos",
@@ -325,7 +315,7 @@
    "expect": {
     "value": "12"
    },
-   "skip": "timestamps and durations: phase 2"
+   "skip": "IANA time zones: not yet"
   },
   {
    "name": "timestamp_selectors_tz/getDayOfMonth_numerical_pos",
@@ -338,8 +328,7 @@
    "type": "",
    "expect": {
     "value": "13"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors_tz/getDayOfMonth_numerical_neg",
@@ -352,8 +341,7 @@
    "type": "",
    "expect": {
     "value": "11"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors_tz/getDayOfMonth_name_neg",
@@ -367,7 +355,7 @@
    "expect": {
     "value": "11"
    },
-   "skip": "timestamps and durations: phase 2"
+   "skip": "IANA time zones: not yet"
   },
   {
    "name": "timestamp_selectors_tz/getDayOfWeek",
@@ -380,8 +368,7 @@
    "type": "",
    "expect": {
     "value": "5"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors_tz/getDayOfYear",
@@ -395,7 +382,7 @@
    "expect": {
     "value": "43"
    },
-   "skip": "timestamps and durations: phase 2"
+   "skip": "IANA time zones: not yet"
   },
   {
    "name": "timestamp_selectors_tz/getFullYear",
@@ -408,8 +395,7 @@
    "type": "",
    "expect": {
     "value": "2009"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors_tz/getHours",
@@ -422,8 +408,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors_tz/getMinutes",
@@ -437,7 +422,7 @@
    "expect": {
     "value": "16"
    },
-   "skip": "timestamps and durations: phase 2"
+   "skip": "IANA time zones: not yet"
   },
   {
    "name": "timestamp_selectors_tz/getMonth",
@@ -450,8 +435,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_selectors_tz/getSeconds",
@@ -464,8 +448,7 @@
    "type": "",
    "expect": {
     "value": "30"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_equality/eq_same",
@@ -478,8 +461,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_equality/eq_diff",
@@ -492,8 +474,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_equality/neq_same",
@@ -506,8 +487,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_equality/neq_diff",
@@ -520,8 +500,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_equality/eq_same",
@@ -534,8 +513,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_equality/eq_diff",
@@ -548,8 +526,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_equality/neq_same",
@@ -562,8 +539,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_equality/neq_diff",
@@ -576,8 +552,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/add_duration_to_time",
@@ -590,8 +565,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/add_time_to_duration",
@@ -604,8 +578,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/add_duration_to_duration",
@@ -618,8 +591,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/add_time_to_duration_nanos_negative",
@@ -632,8 +604,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/add_time_to_duration_nanos_positive",
@@ -646,8 +617,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/subtract_duration_from_time",
@@ -660,8 +630,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/subtract_time_from_time",
@@ -674,8 +643,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/subtract_duration_from_duration",
@@ -688,8 +656,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/add_max_duration_to_min_time",
@@ -702,8 +669,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/subtract_max_duration_from_max_time",
@@ -716,8 +682,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/add_duration_to_duration_max",
@@ -730,8 +695,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_arithmetic/subtract_duration_from_duration_min",
@@ -744,8 +708,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/leq_timestamp_true",
@@ -758,8 +721,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/leq_timestamp_false",
@@ -772,8 +734,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/leq_duration_true",
@@ -786,8 +747,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/leq_duration_false",
@@ -800,8 +760,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/less_timestamp_true",
@@ -814,8 +773,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/less_duration_true",
@@ -828,8 +786,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/geq_timestamp_true",
@@ -842,8 +799,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/geq_timestamp_false",
@@ -856,8 +812,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/geq_duration_true",
@@ -870,8 +825,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/geq_duration_false",
@@ -884,8 +838,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/greater_timestamp_true",
@@ -898,8 +851,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "comparisons/greater_duration_true",
@@ -912,8 +864,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_converters/get_hours",
@@ -926,19 +877,24 @@
    "type": "",
    "expect": {
     "value": "2"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_converters/get_milliseconds",
    "expr": "x.getMilliseconds()",
    "macros": true,
    "container": "",
-   "bindings": {},
-   "decls": [],
+   "bindings": {
+    "x": "duration(\"123.321456789s\")"
+   },
+   "decls": [
+    "var;x;google.protobuf.Duration"
+   ],
    "check": "both",
    "type": "",
-   "skip": "timestamps and durations: phase 2"
+   "expect": {
+    "value": "321"
+   }
   },
   {
    "name": "duration_converters/get_minutes",
@@ -951,8 +907,7 @@
    "type": "",
    "expect": {
     "value": "62"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_converters/get_seconds",
@@ -965,8 +920,7 @@
    "type": "",
    "expect": {
     "value": "3730"
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/from_string_under",
@@ -981,8 +935,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/from_int_under",
@@ -997,8 +950,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/from_string_over",
@@ -1013,8 +965,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/from_int_over",
@@ -1029,8 +980,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/add_duration_under",
@@ -1045,8 +995,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/add_duration_over",
@@ -1061,8 +1010,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/add_duration_nanos_over",
@@ -1077,8 +1025,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/add_duration_nanos_under",
@@ -1093,8 +1040,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "timestamp_range/sub_time_duration_over",
@@ -1105,7 +1051,9 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "timestamps and durations: phase 2"
+   "expect": {
+    "value": "duration(\"315537897599s\")"
+   }
   },
   {
    "name": "timestamp_range/sub_time_duration_under",
@@ -1116,7 +1064,9 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "timestamps and durations: phase 2"
+   "expect": {
+    "value": "duration(\"-315537897599s\")"
+   }
   },
   {
    "name": "duration_range/from_string_under",
@@ -1131,8 +1081,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/from_string_over",
@@ -1147,8 +1096,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/from_string_under_boundary",
@@ -1163,8 +1111,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/from_string_over_boundary",
@@ -1179,8 +1126,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/from_string_nanos_under_boundary",
@@ -1195,8 +1141,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/from_string_nanos_over_boundary",
@@ -1211,8 +1156,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/add_under",
@@ -1227,8 +1171,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/add_over",
@@ -1243,8 +1186,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/add_nanos_under",
@@ -1259,8 +1201,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/add_nanos_over",
@@ -1275,8 +1216,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/sub_under",
@@ -1291,8 +1231,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/sub_over",
@@ -1307,8 +1246,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/sub_nanos_under",
@@ -1323,8 +1261,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   },
   {
    "name": "duration_range/sub_nanos_over",
@@ -1339,8 +1276,7 @@
     "error": [
      "range"
     ]
-   },
-   "skip": "timestamps and durations: phase 2"
+   }
   }
  ]
 }

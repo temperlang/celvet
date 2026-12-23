@@ -243,14 +243,18 @@ A name no variable has: a type, for a type's name, or an error.
 
 ### Field selection
 
-A dotted name that's a variable is that variable. Otherwise the
-operand is evaluated and its field selected, which only maps have:
-`m.f` is `m['f']`, and `has(m.f)` whether that key is there.
+A dotted name that's a variable is that variable, and one that's a
+type's name (`google.protobuf.Timestamp`) its type, when no variable
+has it. Otherwise the operand is evaluated and its field selected,
+which only maps have: `m.f` is `m['f']`, and `has(m.f)` whether that
+key is there.
 
       private select(p: PSelect, scope: Scope?): CelValue {
         if (!p.names.isEmpty) {
           let found = global(p.names);
           if (found != null) { return found; }
+          let name = p.names[p.names.length - 1];
+          if (isTypeName(name)) { return new CelType(name); }
         }
         let operand = eval(p.operand, scope);
         when (operand) {

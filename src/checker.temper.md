@@ -183,6 +183,8 @@ literals' would be.
           is CelDouble -> CelTypeSpec.doubleType;
           is CelString -> CelTypeSpec.stringType;
           is CelBytes -> CelTypeSpec.bytesType;
+          is CelTimestamp -> CelTypeSpec.timestampType;
+          is CelDuration -> CelTypeSpec.durationType;
           is CelList -> do {
             var element: CelTypeSpec? = null;
             for (let item of v.items) { element = join(element, valueType(item)); }

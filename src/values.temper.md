@@ -1,7 +1,8 @@
 # Values
 
 Every CEL value is a `CelValue`: null, a bool, an int, a uint, a
-double, a string, bytes, a list, a map, or a type. Evaluation errors
+double, a string, bytes, a list, a map, a type, or a
+[timestamp or duration](time.temper.md). Evaluation errors
 are values too (`CelError`), as CEL treats them: `&&`, `||`, and the
 macros built on them may absorb an error from one side, and everything
 else passes the first error on.
@@ -128,7 +129,8 @@ strings, from a host's list.
     }
 
 A type, by its CEL name: `int`, `uint`, `double`, `bool`, `string`,
-`bytes`, `list`, `map`, `null_type`, or `type`.
+`bytes`, `list`, `map`, `null_type`, `type`,
+`google.protobuf.Timestamp`, or `google.protobuf.Duration`.
 
     export class CelType(public name: String) extends CelValue {
       public toString(): String { celText(this) }
@@ -195,13 +197,18 @@ Each value's type, as `type(x)` gives it.
         is CelList -> "list";
         is CelMap -> "map";
         is CelType -> "type";
+        is CelTimestamp -> timestampTypeName;
+        is CelDuration -> durationTypeName;
         else -> "error";
       }
     }
 
 The names that mean types where no variable has them.
 
-    let typeNames = ["bool", "bytes", "double", "int", "list", "map", "null_type", "string", "type", "uint"];
+    let typeNames = [
+      "bool", "bytes", "double", "int", "list", "map", "null_type", "string", "type", "uint",
+      timestampTypeName, durationTypeName,
+    ];
 
     let isTypeName(name: String): Boolean {
       for (let t of typeNames) {
@@ -226,6 +233,7 @@ types never equal. (Errors are handled before this, by the caller.)
         is CelString -> b is CelString && a.value == (b as CelString).value orelse false;
         is CelBytes -> b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0;
         is CelType -> b is CelType && a.name == (b as CelType).name orelse false;
+        is CelTimestamp, is CelDuration -> compareTime(a, b) == 0;
         is CelList -> do {
           if (!(b is CelList)) { return false; }
           let other = (b as CelList) orelse panic();

@@ -26,8 +26,8 @@ checked only), and checked, its result type must be its
 | basic | 42 | 42 |  |
 | bindings_ext | 8 | 0 | extension library: phase 4 (8) |
 | block_ext | 37 | 0 | extension library: phase 4 (37) |
-| comparisons | 524 | 450 | protobuf messages: out of scope (72); timestamps and durations: phase 2 (2) |
-| conversions | 109 | 106 | timestamps and durations: phase 2 (3) |
+| comparisons | 524 | 452 | protobuf messages: out of scope (72) |
+| conversions | 109 | 109 |  |
 | dynamic | 226 | 0 | protobuf messages: out of scope (226) |
 | encoders_ext | 4 | 0 | extension library: phase 4 (4) |
 | enums | 39 | 0 | protobuf messages: out of scope (39) |
@@ -52,9 +52,9 @@ checked only), and checked, its result type must be its
 | sets_ext | 112 | 0 | extension library: phase 4 (112) |
 | string | 51 | 51 |  |
 | string_ext | 216 | 0 | extension library: phase 4 (216) |
-| timestamps | 94 | 0 | protobuf messages: out of scope (2); timestamps and durations: phase 2 (92) |
+| timestamps | 94 | 89 | IANA time zones: not yet (5) |
 | type_deduction | 106 | 47 | optional types: phase 4 (22); protobuf messages: out of scope (37) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 1175 | 1748 |
+| **all** | 2923 | 1269 | 1654 |
 <!-- /table -->

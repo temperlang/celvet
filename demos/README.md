@@ -15,6 +15,10 @@ or the error:
 - `has()`, the macros (`all`, `exists`, `exists_one`, `map`, and
   `filter`), string functions, conversions, and `matches` with RE2
   patterns;
+- timestamps and durations, with arithmetic, a fixed-offset time
+  zone, and their text;
+- JSON in and out: plain JSON text, read with Temper's `std/json`,
+  as a variable, and a result back as JSON text;
 - names resolved in a container, given in a `CelEnv`;
 - a host function, `acme.greet`, declared and checked, with its
   result type and cost estimate, and its implementation bound by

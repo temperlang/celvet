@@ -44,6 +44,10 @@ name, whether it's a parameter, and its parameters are the same.
       public static dynType: CelTypeSpec = doPure { new CelTypeSpec("dyn", [], false) }
       /** `type`, the type of any type value. */
       public static typeType: CelTypeSpec = doPure { new CelTypeSpec("type", [], false) }
+      /** `google.protobuf.Timestamp`, an opaque type. */
+      public static timestampType: CelTypeSpec = doPure { new CelTypeSpec("google.protobuf.Timestamp", [], false) }
+      /** `google.protobuf.Duration`, an opaque type. */
+      public static durationType: CelTypeSpec = doPure { new CelTypeSpec("google.protobuf.Duration", [], false) }
 
       public static listOf(element: CelTypeSpec): CelTypeSpec { new CelTypeSpec("list", [element], false) }
       public static mapOf(key: CelTypeSpec, value: CelTypeSpec): CelTypeSpec { new CelTypeSpec("map", [key, value], false) }

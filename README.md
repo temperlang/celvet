@@ -9,16 +9,19 @@ means exactly the same in C++, C#, Java, JavaScript, Lua, Python, and
 Rust, with no protobuf dependency, checked against CEL's own
 conformance suite on every one.
 
-**Status: early, phase 1 of [the plan](docs/plan.md).** The full
-grammar parses, macros included, and expressions evaluate with CEL's
+**Status: early; see [the plan](docs/plan.md).** The full grammar
+parses, macros included, and expressions evaluate with CEL's
 semantics: 64-bit integers whose overflow is an error, `uint`, IEEE
 doubles, numbers equal across types, commutative `&&` and `||` that
 absorb errors, strings, bytes, lists, maps, `in`, field selection,
-`has`, the comprehension macros, the type conversions, and `matches`
-with RE2 patterns. All 1,175 conformance cases in reach pass on all
-seven languages (see [Tests](#tests)). Timestamps and durations come
-next; the type checker, host functions, and cost limits are in
-(phase 3), with partial evaluation to come. It stays beta until Temper's translations reach 1.0, and the API will change.
+`has`, the comprehension macros, the type conversions, `matches`
+with RE2 patterns, and timestamps and durations to the nanosecond,
+in UTC or fixed offsets (IANA time-zone names not yet). Values go to
+and from JSON. All 1,269 conformance cases in reach pass on all
+seven languages (see [Tests](#tests)). The type checker, host
+functions, and cost limits are in, with partial evaluation to come.
+It stays beta until Temper's translations reach 1.0, and the API
+will change.
 
 ## Example
 
@@ -53,6 +56,17 @@ let noVars = new Map<String, CelValue>([]);
 CelProgram.compile("x + 1", { container: "com.example" }) orelse panic();
 
 // Syntax errors throw: "1 +" gives CelSyntaxError("unexpected end of input", 3).
+
+// Timestamps and durations, to the nanosecond.
+(CelProgram.compile("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')") orelse panic())
+  .evaluate(noVars);  // timestamp("2009-02-14T01:01:30Z")
+
+// Plain JSON in, as variables, and results out (std/json's trees).
+let data = new MapBuilder<String, CelValue>();
+data.set("user", celFromJson(parseJson("{\"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
+(CelProgram.compile("user.age >= 18 && 'admin' in user.roles") orelse panic())
+  .evaluate(data);  // CelBool(true)
+celToJson(new CelList([new CelInt(1i64), new CelBytes([255])]));  // [1,"/w=="]
 
 // With declarations, programs are type-checked as they compile.
 let env: CelEnv = {
@@ -89,8 +103,15 @@ to the same value (errors aside): `"Ada"`, `36`, `36.0`, `1u`,
 show values that way too (`str` in Python, `tostring` in Lua,
 `ToString` in C#), so none needs a formatter of its own. Hosts make
 variables from their own data with the value classes
-(`new CelString("Ada")`), `celStringList` from a list of strings, and
-`celStringMap` from a map with string keys, in the map's order.
+(`new CelString("Ada")`), `celStringList` from a list of strings,
+`celStringMap` from a map with string keys, in the map's order, and
+`celFromJson` from `std/json`'s tree of any JSON (every number a
+`double`, as JSON's are, so `user.age >= 18` works and `user.age + 1`
+needs `int(user.age)`). `celToJson` gives a value back as JSON, by
+protobuf's mapping: integers past ±2^53 as strings, NaN and the
+infinities as `"NaN"` and the rest, bytes as base64, and timestamps
+and durations as their text; types, errors, and maps with keys other
+than strings throw ([details](src/json.temper.md)).
 
 A host adds functions by declaring them (a `CelFunction` named, say,
 `acme.greet`, with `CelOverload`s, each with an id) and passing their
@@ -143,8 +164,9 @@ on seven typical workloads giving the same results
 - **Rust:** compiles about as fast as cel-rust (1.9 times faster to
   1.2 times as long); cel-rust evaluates up to 25 times faster.
 
-Celvet has no type checker yet, so it's compared with each library's
-unchecked programs (and cel-java's checked ones too). Timings are from
+These numbers predate Celvet's checker and planner, so they compare
+each library's unchecked programs (and cel-java's checked ones too);
+docs/benchmarks.md has the planner's later gains. Timings are from
 one shared, noisy machine; ratios are ranges over workloads and
 rounds.
 
@@ -158,8 +180,8 @@ reads its textproto files, with a small reader of its own, into JSON in
 turns that into one Temper test per suite, run on every backend. Cases
 Celvet can't run yet are skipped with their reasons, counted in
 [tests/conformance/README.md](tests/conformance/README.md): extensions,
-protobuf messages (out of scope), timestamps and durations, and cases
-that need optional types. Every other case runs both unchecked and
+protobuf messages (out of scope), cases that need optional types,
+and five that need IANA time-zone names. Every other case runs both unchecked and
 type-checked against its declarations, comparing the checker's result
 type with the suite's where it gives one. Hand-written tests cover the
 rest: edges of integer and double arithmetic, syntax errors, and
@@ -207,7 +229,9 @@ integer arithmetic, `uint`, and number formatting, `ast.temper.md` the
 expression tree, `parser.temper.md` the lexer, parser, and macros,
 `eval.temper.md` the `CelProgram` entry point and evaluation,
 `plan.temper.md` the plan it evaluates, with names and calls resolved
-once, `declarations.temper.md` types and declarations,
+once, `time.temper.md` timestamps, durations, and time zones,
+`json.temper.md` JSON in and out,
+`declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the
 standard library's declarations, and
 `functions.temper.md` the standard functions. Each has tests of its

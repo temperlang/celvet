@@ -8,3 +8,4 @@ publish = false
 # Built by `temper build` at the repo's top.
 celvet = { path = "../../../temper.out/rust/celvet" }
 temper-core = { path = "../../../temper.out/rust/temper-core" }
+temper-std = { path = "../../../temper.out/rust/std" }

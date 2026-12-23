@@ -18,6 +18,7 @@ the program.
           fnNegate -> when (a) {
             is CelInt -> negateInt(a.value);
             is CelDouble -> new CelDouble(-a.value);
+            is CelDuration -> negateDuration(a);
             else -> noOverload(name, args);
           };
           fnSize -> size(a);
@@ -29,7 +30,13 @@ the program.
           fnBool -> toBool(a);
           fnDyn -> a;
           fnType -> new CelType(typeName(a));
-          else -> unknownFunction(code, name, args);
+          fnTimestamp -> toTimestamp(a);
+          fnDuration -> toDuration(a);
+          else -> if (code >= fnGetFullYear && code <= fnGetMilliseconds) {
+            timePart(code, name, args)
+          } else {
+            unknownFunction(code, name, args)
+          };
         };
       }
       if (n == 2) {
@@ -48,7 +55,11 @@ the program.
           fnIn -> contains(b, a);
           fnContains, fnStartsWith, fnEndsWith -> stringTest(name, a, b);
           fnMatches -> matches(a, b, pattern);
-          else -> unknownFunction(code, name, args);
+          else -> if (code >= fnGetFullYear && code <= fnGetMilliseconds) {
+            timePart(code, name, args)
+          } else {
+            unknownFunction(code, name, args)
+          };
         };
       }
       unknownFunction(code, name, args)
@@ -94,6 +105,19 @@ looks up once, so calls aren't chosen by name as they run.
     let fnStartsWith = 26;
     let fnEndsWith = 27;
     let fnMatches = 28;
+    let fnTimestamp = 29;
+    let fnDuration = 30;
+    // The time accessors, from fnGetFullYear to fnGetMilliseconds.
+    let fnGetFullYear = 31;
+    let fnGetMonth = 32;
+    let fnGetDayOfYear = 33;
+    let fnGetDayOfMonth = 34;
+    let fnGetDate = 35;
+    let fnGetDayOfWeek = 36;
+    let fnGetHours = 37;
+    let fnGetMinutes = 38;
+    let fnGetSeconds = 39;
+    let fnGetMilliseconds = 40;
 
     let functionCodes: Map<String, Int> = doPure {
       let codes = new MapBuilder<String, Int>();
@@ -125,6 +149,18 @@ looks up once, so calls aren't chosen by name as they run.
       codes.set("startsWith", fnStartsWith);
       codes.set("endsWith", fnEndsWith);
       codes.set("matches", fnMatches);
+      codes.set("timestamp", fnTimestamp);
+      codes.set("duration", fnDuration);
+      codes.set("getFullYear", fnGetFullYear);
+      codes.set("getMonth", fnGetMonth);
+      codes.set("getDayOfYear", fnGetDayOfYear);
+      codes.set("getDayOfMonth", fnGetDayOfMonth);
+      codes.set("getDate", fnGetDate);
+      codes.set("getDayOfWeek", fnGetDayOfWeek);
+      codes.set("getHours", fnGetHours);
+      codes.set("getMinutes", fnGetMinutes);
+      codes.set("getSeconds", fnGetSeconds);
+      codes.set("getMilliseconds", fnGetMilliseconds);
       codes.toMap()
     }
 
@@ -173,7 +209,8 @@ program; any other is compiled as it's used.
 ## Arithmetic
 
 Both operands must have the same type: `1 + 1u` has no overload.
-`+` also joins strings, bytes, and lists.
+`+` also joins strings, bytes, and lists, and with `-` works on
+[timestamps and durations](time.temper.md#arithmetic).
 
     let add(a: CelValue, b: CelValue): CelValue {
       when (a) {
@@ -233,14 +270,15 @@ Both operands must have the same type: `1 + 1u` has no overload.
           };
           else -> noOverload(name, [a, b]);
         };
+        is CelTimestamp, is CelDuration -> timeArithmetic(name, a, b);
         else -> noOverload(name, [a, b]);
       }
     }
 
 ## Comparison
 
-`<` and the rest order numbers across types, and strings, bytes, and
-bools each among themselves. `ifLess` and `ifMore` say whether the
+`<` and the rest order numbers across types, and strings, bytes,
+bools, timestamps, and durations each among themselves. `ifLess` and `ifMore` say whether the
 operator holds when `a` comes first or second (`<=` holds for -1 and
 0, so it passes -1 and 0); NaN makes every ordering false.
 
@@ -261,7 +299,7 @@ operator holds when `a` comes first or second (`<=` holds for -1 and
             is CelBool -> if (a.value == b.value) { 0 } else if (a.value) { 1 } else { -1 };
             else -> 3;
           };
-          else -> 3;
+          else -> compareTime(a, b);
         }
       };
       if (c == 3) { return noOverload(name, [a, b]); }
@@ -346,8 +384,9 @@ Sizes: a string's in code points, bytes', lists', and maps' in elements.
 ## Conversions
 
 `int(x)`: from `uint` and `double` when in range (a double truncates
-toward zero, and must be strictly inside the range), and from decimal
-text with an optional sign.
+toward zero, and must be strictly inside the range), from decimal
+text with an optional sign, and from
+[timestamps and durations](time.temper.md#conversions).
 
     let toInt(a: CelValue): CelValue {
       when (a) {
@@ -357,6 +396,8 @@ text with an optional sign.
           let v = checkedDoubleToInt(a.value);
           if (v == null) { rangeError("int") } else { new CelInt(v) }
         }
+        is CelTimestamp -> timestampToInt(a);
+        is CelDuration -> durationToInt(a);
         is CelString -> do {
           let text = a.value;
           let negative = startsWithText(text, "-");
@@ -406,6 +447,8 @@ text with an optional sign.
         is CelInt -> new CelString(a.value.toString());
         is CelUint -> new CelString(uintToString(a.bits));
         is CelDouble -> new CelString(formatDouble(a.value));
+        is CelTimestamp -> new CelString(timestampText(a));
+        is CelDuration -> new CelString(durationText(a));
         is CelBytes -> do {
           let v = utf8Decode(a.bytes);
           if (v == null) { new CelError("invalid UTF-8 in bytes") } else { new CelString(v) }

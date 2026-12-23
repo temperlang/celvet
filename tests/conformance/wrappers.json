@@ -488,6 +488,9 @@
    "decls": [],
    "check": "both",
    "type": "",
+   "expect": {
+    "value": "duration(\"315576000000.999999999s\")"
+   },
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -499,6 +502,9 @@
    "decls": [],
    "check": "both",
    "type": "",
+   "expect": {
+    "value": "duration(\"-315576000000.999999999s\")"
+   },
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -620,6 +626,9 @@
    "decls": [],
    "check": "both",
    "type": "",
+   "expect": {
+    "value": "timestamp(\"9999-12-31T23:59:59.999999999Z\")"
+   },
    "skip": "protobuf messages: out of scope"
   },
   {
@@ -631,6 +640,9 @@
    "decls": [],
    "check": "both",
    "type": "",
+   "expect": {
+    "value": "timestamp(\"0001-01-01T00:00:00Z\")"
+   },
    "skip": "protobuf messages: out of scope"
   },
   {

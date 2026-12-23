@@ -2,8 +2,8 @@
 
 Celvet implements Google's Common Expression Language (CEL) in pure
 Temper: one source, the same behavior in C++, C#, Java, JavaScript,
-Lua, Python, and Rust. Phase 1 is built, and `matches` from phase 2;
-the rest is a plan, and open to change.
+Lua, Python, and Rust. Phase 1 is built, phase 2 but for IANA time
+zones, and most of phase 3; the rest is a plan, and open to change.
 
 ## Why
 
@@ -52,13 +52,14 @@ vendored at a pinned commit:
 
 - **Values** are a sealed `CelValue`: `CelNull`, `CelBool`, `CelInt`,
   `CelUint`, `CelDouble`, `CelString`, `CelBytes`, `CelList`, `CelMap`,
-  `CelType`, and `CelError`. Errors are values inside the evaluator,
+  `CelType`, `CelTimestamp`, `CelDuration`, and `CelError`. Errors are values inside the evaluator,
   which is what CEL's absorption rules want; one left at the end is
   thrown (see declared errors). Each value's `toString()` is CEL text
   that evaluates back to it (`36.0`, `1u`, `b"\xff"`,
   `double("NaN")`), so hosts print values without a formatter.
   `celStringList` and `celStringMap` make values from a host's list of
-  strings and map with string keys (see question 2).
+  strings and map with string keys, and `celFromJson` and `celToJson`
+  convert to and from `std/json`'s trees (see question 2).
 - **Entry points** are class statics, with no top-level functions:
   `CelProgram.compile(source, env)` gives a program or throws, and
   `program.evaluate(vars)` gives a value or throws (see question 1).
@@ -105,6 +106,23 @@ vendored at a pinned commit:
   (`\pL`, `\p{Greek}`), and `(?i)` on letters past ASCII. Groups don't
   capture. RE2's limits apply: repeat counts up to 1000, and patterns
   up to 1000 code points and classes once repeats are expanded.
+- **Time:** a timestamp is seconds since the epoch and nanos, a
+  duration seconds and nanos of one sign, as their protobuf messages
+  are, with the calendar written here (proleptic Gregorian, Howard
+  Hinnant's day algorithms), no host clock or time library. Text is
+  RFC 3339 as cel-go's strict reader takes it, and Go's duration
+  syntax, with fractions exact to the nanosecond (Go rounds through
+  doubles). Time zones are `UTC` and fixed offsets; IANA names are an
+  error until question 3 is settled. A duration's
+  `getMilliseconds()` is the part under a second, as the language
+  definition and the suite say (cel-go gives all of it), and
+  `int(duration)` is nanoseconds, as in cel-go.
+- **JSON:** `celFromJson` reads `std/json`'s tree as CEL's JSON values
+  (`google.protobuf.Value`: numbers are doubles), and `celToJson`
+  writes protobuf's JSON mapping (integers past ±2^53 as strings, NaN
+  and the infinities as strings, bytes as base64, timestamps and
+  durations as text). Lossy by design; see
+  [json.temper.md](../src/json.temper.md).
 - **Protobuf messages** are out of scope. Message literals parse, and
   evaluate to an error. A later object interface (`CelObjectType` and
   `CelObject`, declared fields for the checker, host lookups) gives
@@ -122,13 +140,13 @@ listed by hand in `tests/conformance/skips.toml` (empty now). The goal
 is no backend-specific skips: a case failing in one language and not
 another is a bug.
 
-Today, 1,175 of the suite's 2,923 cases run, and all pass on all seven
+Today, 1,269 of the suite's 2,923 cases run, and all pass on all seven
 backends. Each runs both unchecked and type-checked against its
-declarations, except 65 marked to run unchecked only and 21 that only
-check (their deduced types). The rest are skipped: 929 cases of
+declarations, except 65 marked to run unchecked only and 21 that
+only check (their deduced types). The rest are skipped: 929 cases of
 extensions (including `macros2`, the two-variable comprehensions, and
-one `matches` case inside `cel.block`), 700 needing protobuf messages,
-97 timestamps and durations, and 22 optional types (phase 4).
+one `matches` case inside `cel.block`), 698 needing protobuf messages,
+22 optional types (phase 4), and 5 IANA time zones (question 3).
 
 ## Phases
 
@@ -142,6 +160,12 @@ one `matches` case inside `cel.block`), 700 needing protobuf messages,
    *`matches` done* (2026-12-18): the suite's 9 cases pass on all seven
    backends, with Temper's regex-consistency fixes and, on Lua, the
    regex engine's regenerated runtime.
+   *Timestamps, durations, and JSON done* (2026-12-23): RFC 3339 and
+   Go duration text, arithmetic, comparisons, accessors in UTC and
+   fixed offsets, conversions, range errors, the checker's
+   declarations with cel-go's overload ids and costs; JSON in and out
+   through `std/json`. The suite's 94 time cases run but for 5 with
+   IANA names. Left: IANA time zones (question 3).
 3. **Checker, planner, and cost:** declarations, overloads, a checked
    and planned tree, cel-go's static cost estimates and runtime limits,
    unknowns and partial evaluation. First release, as beta.
@@ -234,12 +258,21 @@ be an evaluation error, a documented departure from cel-go.
 2. **Host helpers:** decided (2026-12-23): pure generated API only.
    Values print as CEL text, and `celStringList` and `celStringMap`
    take a host's own list and map, typed, so every language has them
-   alike. Converting arbitrary native data (a Python dict of anything)
-   would need type tests on generic lists and maps, which Temper
-   doesn't have, so it waits for JSON in and out (phase 2).
-3. **Time zones:** host-backed IANA zones with Rust and Lua getting
-   only UTC and offsets, or a compact generated zone database in pure
-   Temper?
+   alike. Arbitrary native data (a Python dict of anything) goes
+   through JSON: `celFromJson` takes `std/json`'s tree, which every
+   host can parse its JSON text into, and `celToJson` gives one back.
+3. **Time zones:** UTC and fixed offsets work, in pure Temper; IANA
+   names are an error. A pure fallback is the rule, so the choice is
+   a compact zone database generated from tzdata into Temper (every
+   zone's transitions and its closing POSIX rule; a few hundred
+   kilobytes of source in full, much less from 1970 or for a chosen
+   set of zones), maybe with host-backed zones where a host has them
+   (Python's `zoneinfo`, Java's `java.time`, .NET's
+   `TimeZoneInfo`, JavaScript's `Intl`), which would also follow host
+   updates. The suite needs only five zones (`Australia/Sydney`,
+   `US/Central`, `America/St_Johns`, `Asia/Kathmandu`, and 2009's
+   rules), but carrying only those would be a test fixture, not
+   support.
 4. **Cost model:** decided (2026-12-23): cel-go's constants, with
    the few differences documented in
    [checker-design.md](checker-design.md#cel-go-checks).

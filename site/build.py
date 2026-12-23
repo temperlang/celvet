@@ -97,8 +97,8 @@ PLAY_FIRST = CHIPS[0][1]
 SKIPS = {
     "extension library: phase 4": "use CEL&#8217;s extension libraries (strings, math, sets, and more), which are planned",
     "protobuf messages: out of scope": "need protobuf messages, which Celvet leaves out on purpose",
-    "timestamps and durations: phase 2": "use timestamps and durations, which come next",
     "optional types: phase 4": "use optional types, an extension that&#8217;s planned",
+    "IANA time zones: not yet": "use IANA time-zone names, such as <code>US/Central</code>, which need a zone database",
 }
 
 # The library's entry points, by the import map's names, from which the
@@ -106,6 +106,7 @@ SKIPS = {
 IMPORTS = {
     "celvet": "celvet/index.js",
     "@temperlang/core": "temper-core/index.js",
+    "@temperlang/std/json": "std/json.js",
     "@temperlang/std/regex": "std/regex.js",
     "temper-regex-parser/re2": "temper-regex-parser/re2.js",
     "temper-regex-parser/shared": "temper-regex-parser/shared.js",
@@ -659,7 +660,7 @@ def main():
     raw, gz = sizes([OUT / "index.html", OUT / "style.css", OUT / "app.js", OUT / "playground.js"])
     print(f"The page, with its style and scripts: {raw} bytes, {gz} gzipped")
     raw, gz = sizes(lib)
-    print(f"Celvet, the regex parser, std/regex, and Temper's JS runtime, loaded for the playground: {raw} bytes, {gz} gzipped")
+    print(f"Celvet, the regex parser, std/json and std/regex, and Temper's JS runtime, loaded for the playground: {raw} bytes, {gz} gzipped")
     print(f"Built {rel(OUT)}")
 
 

@@ -2,3 +2,13 @@
 # with the reason. Keys are "section/test", as in the JSON files.
 # scripts/conformance_json.py marks these skipped, and fails if one
 # names a case that doesn't exist.
+
+[timestamps]
+# IANA time-zone names need the time-zone database, which Celvet doesn't
+# have in pure Temper yet (docs/plan.md, open question 3); UTC and fixed
+# offsets work.
+"timestamp_selectors_tz/getDate" = "IANA time zones: not yet"
+"timestamp_selectors_tz/getDayOfMonth_name_pos" = "IANA time zones: not yet"
+"timestamp_selectors_tz/getDayOfMonth_name_neg" = "IANA time zones: not yet"
+"timestamp_selectors_tz/getDayOfYear" = "IANA time zones: not yet"
+"timestamp_selectors_tz/getMinutes" = "IANA time zones: not yet"

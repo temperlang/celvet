@@ -23,10 +23,13 @@ from celvet import (
     CelTypeSpec,
     CelValue,
     CelVariable,
+    cel_from_json,
     cel_null,
     cel_string_list,
     cel_string_map,
+    cel_to_json,
 )
+from temper_std.json import JsonTextProducer, parse_json
 
 
 # snippet: run
@@ -119,6 +122,25 @@ run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada)
 run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada)
 run("name.matches('(?i)^ADA$')", ada)
 run("name.matches('[')", ada)
+
+print()
+print("== Timestamps and durations")
+run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada)
+run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", ada)
+run("duration('1h') - duration('90m') < duration('0')", ada)
+run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada)
+
+print()
+print("== JSON in and out")
+# Plain JSON, read with Temper's std/json, as a variable, and a result
+# back as JSON text.
+order = cel_from_json(parse_json('{"id": 7, "items": ["tea", "cake"], "paid": true}'))
+print(order)
+summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}")
+print(f"> {summary.source}")
+out = JsonTextProducer()
+cel_to_json(summary.evaluate({"order": order})).produce(out)
+print(out.to_json_string())
 
 print()
 print("== Names in a container")

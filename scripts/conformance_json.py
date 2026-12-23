@@ -36,6 +36,7 @@ implementation's own). A case Celvet can't run yet, or won't, has a
 (`skip_reason`) or listed by hand in tests/conformance/skips.toml.
 """
 
+import datetime
 import json
 import math
 import re
@@ -57,8 +58,9 @@ REASONS = {
     "proto": "protobuf messages: out of scope",
     "optional": "optional types: phase 4",
     "unknown": "unknowns: phase 3",
-    "time": "timestamps and durations: phase 2",
 }
+
+TIME_TYPES = ("google.protobuf.Timestamp", "google.protobuf.Duration")
 
 
 # ---------------------------------------------------------------- textproto
@@ -276,14 +278,30 @@ def cel_value(v: Message) -> str:
         return "{" + ", ".join(entries) + "}"
     if kind == "type_value":
         name = val.decode()
-        if name.startswith("google.protobuf.") and name.endswith(("Timestamp", "Duration")):
-            raise Unsupported("time")
-        if "." in name:
+        if "." in name and name not in TIME_TYPES:
             raise Unsupported("proto")
         return name
-    if kind in ("object_value", "enum_value"):
+    if kind == "object_value":
+        return cel_time(val)
+    if kind == "enum_value":
         raise Unsupported("proto")
     raise ValueError(f"unknown value kind {kind}")
+
+
+def cel_time(v: Message) -> str:
+    """A google.protobuf.Timestamp or Duration message as CEL text."""
+    (name, msg), = v.fields
+    seconds, nanos = int(msg.get("seconds", "0")), int(msg.get("nanos", "0"))
+    if name == "type.googleapis.com/google.protobuf.Duration":
+        sign = "-" if seconds < 0 or nanos < 0 else ""
+        frac = f".{abs(nanos):09d}".rstrip("0") if nanos else ""
+        return f'duration("{sign}{abs(seconds)}{frac}s")'
+    if name == "type.googleapis.com/google.protobuf.Timestamp":
+        t = datetime.datetime(1970, 1, 1) + datetime.timedelta(seconds=seconds)
+        frac = f".{nanos:09d}".rstrip("0") if nanos else ""
+        return (f'timestamp("{t.year:04d}-{t.month:02d}-{t.day:02d}'
+                f'T{t.hour:02d}:{t.minute:02d}:{t.second:02d}{frac}Z")')
+    raise Unsupported("proto")
 
 
 # ---------------------------------------------------------- CEL types
@@ -315,9 +333,10 @@ def cel_type(t: Message) -> str:
         params = [cel_type(x) for x in val.all("parameter_types")]
         name = val.get("name").decode()
         return f"{name}({', '.join(params)})" if params else name
-    if (kind == "well_known" and val in ("TIMESTAMP", "DURATION")
-            or kind == "message_type" and val in (b"google.protobuf.Timestamp", b"google.protobuf.Duration")):
-        raise Unsupported("time")
+    if kind == "well_known" and val in ("TIMESTAMP", "DURATION"):
+        return f"google.protobuf.{val.capitalize()}"
+    if kind == "message_type" and val.decode() in TIME_TYPES:
+        return val.decode()
     if kind in ("message_type", "wrapper", "well_known"):
         raise Unsupported("proto")
     raise ValueError(f"unknown type kind {kind}")
@@ -340,12 +359,10 @@ def cel_decls(env: Message) -> list[str]:
 # ---------------------------------------------------------------- skips
 
 PROTO_EXPR = re.compile(
-    r"\bTestAllTypes\b|\bNestedTestAllTypes\b|\bGlobalEnum\b|\bNestedEnum\b|google\.protobuf\."
+    r"\bTestAllTypes\b|\bNestedTestAllTypes\b|\bGlobalEnum\b|\bNestedEnum\b"
+    r"|google\.protobuf\.(?!(?:Timestamp|Duration)\b)"
     r"|\bproto[23]?\.|\.Value\{|\b[A-Z]\w*\s*\{")
 OPTIONAL_EXPR = re.compile(r"\boptional\.|\[\?|\.\?")
-TIME_EXPR = re.compile(
-    r"\btimestamp\(|\bduration\(|\bget(FullYear|Month|DayOfYear|DayOfMonth|Date|DayOfWeek"
-    r"|Hours|Minutes|Seconds|Milliseconds)\(")
 
 
 def skip_reason(suite: str, test: Message) -> str | None:
@@ -358,8 +375,6 @@ def skip_reason(suite: str, test: Message) -> str | None:
     container = test.get("container", b"").decode()
     if PROTO_EXPR.search(expr) or "proto" in container:
         return "proto"
-    if TIME_EXPR.search(expr):
-        return "time"
     if OPTIONAL_EXPR.search(expr):
         return "optional"
     return None

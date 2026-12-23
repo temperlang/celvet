@@ -64,6 +64,21 @@ true
 > name.matches('[')
 error: invalid regular expression: at position 1: missing ']'
 
+== Timestamps and durations
+> timestamp('2009-02-13T23:31:30Z') + duration('1h30m')
+timestamp("2009-02-14T01:01:30Z")
+> timestamp('2009-02-13T23:31:30Z').getHours('+05:30')
+5
+> duration('1h') - duration('90m') < duration('0')
+true
+> string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))
+"2009-02-13T23:31:30Z 60.001s"
+
+== JSON in and out
+{"id": 7.0, "items": ["tea", "cake"], "paid": true}
+> {'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}
+{"id":7,"count":2,"at":"2009-02-13T23:31:30Z"}
+
 == Names in a container
 > limit * 2
 20
