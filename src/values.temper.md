@@ -6,12 +6,23 @@ are values too (`CelError`), as CEL treats them: `&&`, `||`, and the
 macros built on them may absorb an error from one side, and everything
 else passes the first error on.
 
-    export sealed interface CelValue {}
+Each value's `toString()` is [CEL text](text.temper.md) for it: CEL
+source that compiles and evaluates back to the same value (an error
+excepted). It's what hosts show it by, too: Python's `str`, Lua's
+`tostring`, and C#'s, Java's, and JavaScript's own `toString`.
 
-    export class CelNull extends CelValue {}
+    export sealed interface CelValue {
+      toString(): String;
+    }
+
+    export class CelNull extends CelValue {
+      public toString(): String { celText(this) }
+    }
     export let celNull = new CelNull();
 
-    export class CelBool(public value: Boolean) extends CelValue {}
+    export class CelBool(public value: Boolean) extends CelValue {
+      public toString(): String { celText(this) }
+    }
     export let celTrue = new CelBool(true);
     export let celFalse = new CelBool(false);
     export let celBool(value: Boolean): CelBool {
@@ -20,25 +31,37 @@ else passes the first error on.
 
 `int` is a signed 64-bit integer.
 
-    export class CelInt(public value: Int64) extends CelValue {}
+    export class CelInt(public value: Int64) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
 `uint` is an unsigned 64-bit integer. Temper has no unsigned type, so
 its 64 bits are held in an `Int64`: values from 2^63 up read as
 negative there. [Numbers](numbers.temper.md) compares, divides, and
 formats them as unsigned.
 
-    export class CelUint(public bits: Int64) extends CelValue {}
+    export class CelUint(public bits: Int64) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
-    export class CelDouble(public value: Float64) extends CelValue {}
+    export class CelDouble(public value: Float64) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
-    export class CelString(public value: String) extends CelValue {}
+    export class CelString(public value: String) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
 `bytes` are octets, each an `Int` from 0 to 255. (An interim type, until
 Temper has bytes of its own, RFC 663.)
 
-    export class CelBytes(public bytes: List<Int>) extends CelValue {}
+    export class CelBytes(public bytes: List<Int>) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
-    export class CelList(public items: List<CelValue>) extends CelValue {}
+    export class CelList(public items: List<CelValue>) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
 A map keeps its entries in the order given, and an index from each
 key's [`mapKey`](#map-keys) to its position, so `1`, `1u`, and `1.0`
@@ -59,6 +82,8 @@ The value for `key`, or null when the map has no such key.
         let i = index.getOr(k, -1);
         if (i < 0) { null } else { values[i] }
       }
+
+      public toString(): String { celText(this) }
     }
 
 A map from keys and values, or an error when a key isn't an `int`,
@@ -77,6 +102,27 @@ A map from keys and values, or an error when a key isn't an `int`,
       new CelMap(keys, values, index.toMap())
     }
 
+A map with string keys, from a host's map (a Python `dict`, a
+JavaScript `Map`, a Java `Map`, …), in its order, and a list of
+strings, from a host's list.
+
+    export let celStringMap(entries: Mapped<String, CelValue>): CelMap {
+      let keys = new ListBuilder<CelValue>();
+      let values = new ListBuilder<CelValue>();
+      let index = new MapBuilder<String, Int>();
+      for (let entry of entries.toList()) {
+        let k = new CelString(entry.key);
+        index.set(mapKey(k) ?? "", keys.length);
+        keys.add(k);
+        values.add(entry.value);
+      }
+      new CelMap(keys.toList(), values.toList(), index.toMap())
+    }
+
+    export let celStringList(items: List<String>): CelList {
+      new CelList(items.map { (item: String): CelValue => new CelString(item) })
+    }
+
     let isKeyType(v: CelValue): Boolean {
       v is CelInt || v is CelUint || v is CelBool || v is CelString
     }
@@ -84,11 +130,15 @@ A map from keys and values, or an error when a key isn't an `int`,
 A type, by its CEL name: `int`, `uint`, `double`, `bool`, `string`,
 `bytes`, `list`, `map`, `null_type`, or `type`.
 
-    export class CelType(public name: String) extends CelValue {}
+    export class CelType(public name: String) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
 An error, with a message saying what went wrong.
 
-    export class CelError(public message: String) extends CelValue {}
+    export class CelError(public message: String) extends CelValue {
+      public toString(): String { celText(this) }
+    }
 
 ## Map keys
 

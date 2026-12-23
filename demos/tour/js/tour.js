@@ -10,67 +10,13 @@ import {
   CelEnv,
   CelEvaluationError,
   CelInt,
-  CelList,
-  CelMap,
-  CelNull,
   CelProgram,
   CelString,
   CelSyntaxError,
-  CelType,
-  CelUint,
-  celMapOf,
   celNull,
-  typeName,
-  uintToString,
+  celStringList,
+  celStringMap,
 } from "celvet";
-
-// JavaScript data as a CEL value. CEL ints are 64-bit, so they come
-// from bigints, and other numbers are doubles.
-function cel(value) {
-  switch (typeof value) {
-    case "boolean":
-      return new CelBool(value);
-    case "bigint":
-      return new CelInt(value);
-    case "number":
-      return new CelDouble(value);
-    case "string":
-      return new CelString(value);
-  }
-  if (value === null) {
-    return celNull;
-  }
-  if (Array.isArray(value)) {
-    return new CelList(value.map(cel));
-  }
-  const entries = Object.entries(value);
-  return celMapOf(
-    entries.map(([key]) => new CelString(key)),
-    entries.map(([, item]) => cel(item)),
-  );
-}
-
-// JavaScript data as CEL variables, by name.
-function variables(values) {
-  return new Map(Object.entries(values).map(([name, value]) => [name, cel(value)]));
-}
-
-// A CEL value as CEL text.
-function show(value) {
-  if (value instanceof CelNull) return "null";
-  if (value instanceof CelBool || value instanceof CelInt || value instanceof CelDouble) {
-    return String(value.value);
-  }
-  if (value instanceof CelUint) return `${uintToString(value.bits)}u`;
-  if (value instanceof CelString) return `"${value.value}"`;
-  if (value instanceof CelType) return value.name;
-  if (value instanceof CelList) return `[${value.items.map(show).join(", ")}]`;
-  if (value instanceof CelMap) {
-    const entries = value.keys.map((key, i) => `${show(key)}: ${show(value.values[i])}`);
-    return `{${entries.join(", ")}}`;
-  }
-  return `<${typeName(value)}>`;
-}
 
 // snippet: run
 // Compiles and evaluates `source`, printing the result or the error.
@@ -78,7 +24,7 @@ function run(source, vars, env) {
   console.log(`> ${source}`);
   try {
     const program = CelProgram.compile(source, env);
-    console.log(show(program.evaluate(vars)));
+    console.log(String(program.evaluate(vars)));
   } catch (error) {
     if (error instanceof CelSyntaxError) {
       console.log(`syntax error at ${error.offset}: ${error.message}`);
@@ -91,15 +37,54 @@ function run(source, vars, env) {
 }
 // end snippet
 
-const ada = variables({
-  name: "Ada",
-  age: 36n,
-  score: 4.5,
-  admin: true,
-  manager: null,
-  tags: ["math", "engines"],
-  langs: { en: "native", fr: "fluent" },
-});
+// A user of the policy, and a request to check against it.
+class User {
+  constructor(name, roles) {
+    this.name = name;
+    this.roles = roles;
+  }
+}
+
+class Request {
+  constructor(method, path, user = null, owner = null) {
+    this.method = method;
+    this.path = path;
+    this.user = user;
+    this.owner = owner;
+  }
+
+  // The request as a CEL map, without the fields it lacks.
+  toCel() {
+    const entries = new Map([
+      ["method", new CelString(this.method)],
+      ["path", new CelString(this.path)],
+    ]);
+    if (this.user) {
+      const user = new Map([
+        ["name", new CelString(this.user.name)],
+        ["roles", celStringList(this.user.roles)],
+      ]);
+      entries.set("user", celStringMap(user));
+    }
+    if (this.owner) {
+      entries.set("owner", new CelString(this.owner));
+    }
+    return celStringMap(entries);
+  }
+}
+
+// Variables are CEL values by name, in a Map: Celvet's types, and its
+// maps and lists made from JavaScript's. CEL ints are 64-bit, so they
+// come from bigints.
+const ada = new Map([
+  ["name", new CelString("Ada")],
+  ["age", new CelInt(36n)],
+  ["score", new CelDouble(4.5)],
+  ["admin", new CelBool(true)],
+  ["manager", celNull],
+  ["tags", celStringList(["math", "engines"])],
+  ["langs", celStringMap(new Map([["en", new CelString("native")], ["fr", new CelString("fluent")]]))],
+]);
 
 console.log("== Variables of every kind");
 run("name + ' Lovelace'", ada);
@@ -143,7 +128,7 @@ run("name.matches('[')", ada);
 
 console.log();
 console.log("== Names in a container");
-run("limit * 2", variables({ "acme.limit": 10n }), CelEnv.new({ container: "acme" }));
+run("limit * 2", new Map([["acme.limit", new CelInt(10n)]]), CelEnv.new({ container: "acme" }));
 
 console.log();
 console.log("== An access policy, compiled once");
@@ -158,20 +143,20 @@ const policy = CelProgram.compile(`has(request.user) && (
 // end snippet
 console.log(policy.source);
 // snippet: policy
-const reader = { name: "alice", roles: ["reader"] };
+const reader = new User("alice", ["reader"]);
 const requests = [
-  { method: "GET", path: "/docs/intro", user: reader },
-  { method: "DELETE", path: "/docs/intro", user: reader },
-  { method: "DELETE", path: "/docs/intro", user: { name: "carol", roles: ["admin"] } },
-  { method: "PUT", path: "/docs/alice-notes", user: reader, owner: "alice" },
-  { method: "PUT", path: "/docs/plan", user: reader },
-  { method: "GET", path: "/docs/intro" },
+  new Request("GET", "/docs/intro", reader),
+  new Request("DELETE", "/docs/intro", reader),
+  new Request("DELETE", "/docs/intro", new User("carol", ["admin"])),
+  new Request("PUT", "/docs/alice-notes", reader, "alice"),
+  new Request("PUT", "/docs/plan", reader),
+  new Request("GET", "/docs/intro"),
 ];
 for (const request of requests) {
   const label = `${request.method} ${request.path} by ${request.user?.name ?? "nobody"}`;
   // Fail closed: a rule that can't decide denies.
   try {
-    const allowed = policy.evaluate(variables({ request }));
+    const allowed = policy.evaluate(new Map([["request", request.toCel()]]));
     console.log(`${label}: ${allowed instanceof CelBool && allowed.value ? "allow" : "deny"}`);
   } catch (error) {
     if (!(error instanceof CelEvaluationError)) throw error;

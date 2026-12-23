@@ -9,60 +9,23 @@ import celvet.CelDouble;
 import celvet.CelEnv;
 import celvet.CelEvaluationException;
 import celvet.CelInt;
-import celvet.CelList;
-import celvet.CelMap;
-import celvet.CelNull;
 import celvet.CelProgram;
 import celvet.CelString;
 import celvet.CelSyntaxException;
-import celvet.CelType;
-import celvet.CelUint;
 import celvet.CelValue;
 import celvet.CelvetGlobal;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class Tour {
-    /** A map with string keys, in order. */
-    static CelValue map(Map<String, CelValue> entries) {
-        List<CelValue> keys = entries.keySet().stream().<CelValue>map(CelString::new).toList();
-        return CelvetGlobal.celMapOf(keys, new ArrayList<>(entries.values()));
-    }
-
-    /** A list of strings. */
-    static CelValue strings(List<String> items) {
-        return new CelList(items.stream().<CelValue>map(CelString::new).toList());
-    }
-
-    /** A CEL value as CEL text. */
-    static String show(CelValue value) {
-        return switch (value) {
-            case CelNull n -> "null";
-            case CelBool b -> String.valueOf(b.isValue());
-            case CelInt n -> String.valueOf(n.getValue());
-            case CelUint n -> CelvetGlobal.uintToString(n.getBits()) + "u";
-            case CelDouble x -> String.valueOf(x.getValue());
-            case CelString s -> "\"" + s.getValue() + "\"";
-            case CelType t -> t.getName();
-            case CelList l -> l.getItems().stream().map(Tour::show).collect(Collectors.joining(", ", "[", "]"));
-            case CelMap m -> IntStream.range(0, m.getLength())
-                .mapToObj(i -> show(m.getKeys().get(i)) + ": " + show(m.getValues().get(i)))
-                .collect(Collectors.joining(", ", "{", "}"));
-            default -> "<" + CelvetGlobal.typeName(value) + ">";
-        };
-    }
-
     // snippet: run
     /** Compiles and evaluates `source`, printing the result or the error. */
     static void run(String source, Map<String, CelValue> vars, CelEnv env) {
         System.out.println("> " + source);
         try {
             CelProgram program = CelProgram.compile(source, env);
-            System.out.println(show(program.evaluate(vars)));
+            System.out.println(program.evaluate(vars));
         } catch (CelSyntaxException error) {
             System.out.println("syntax error at " + error.getOffset() + ": " + error.getMessage());
         } catch (CelEvaluationException error) {
@@ -85,12 +48,13 @@ public class Tour {
             entries.put("method", new CelString(method));
             entries.put("path", new CelString(path));
             if (user != null) {
-                entries.put("user", map(Map.of("name", new CelString(user.name()), "roles", strings(user.roles()))));
+                Map<String, CelValue> userEntries = Map.of("name", new CelString(user.name()), "roles", CelvetGlobal.celStringList(user.roles()));
+                entries.put("user", CelvetGlobal.celStringMap(userEntries));
             }
             if (owner != null) {
                 entries.put("owner", new CelString(owner));
             }
-            return map(entries);
+            return CelvetGlobal.celStringMap(entries);
         }
     }
 
@@ -101,8 +65,8 @@ public class Tour {
         ada.put("score", new CelDouble(4.5));
         ada.put("admin", new CelBool(true));
         ada.put("manager", CelvetGlobal.celNull);
-        ada.put("tags", strings(List.of("math", "engines")));
-        ada.put("langs", map(Map.of("en", new CelString("native"), "fr", new CelString("fluent"))));
+        ada.put("tags", CelvetGlobal.celStringList(List.of("math", "engines")));
+        ada.put("langs", CelvetGlobal.celStringMap(Map.of("en", new CelString("native"), "fr", new CelString("fluent"))));
 
         System.out.println("== Variables of every kind");
         run("name + ' Lovelace'", ada);

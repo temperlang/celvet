@@ -5,7 +5,7 @@ The same program exists for each language Celvet supports, and they all
 print the same text. See demos/README.md for how to run them.
 """
 
-from typing import TypeAlias
+from dataclasses import dataclass
 
 from celvet import (
     CelBool,
@@ -13,73 +13,14 @@ from celvet import (
     CelEnv,
     CelEvaluationError,
     CelInt,
-    CelList,
-    CelMap,
-    CelNull,
     CelProgram,
     CelString,
     CelSyntaxError,
-    CelType,
-    CelUint,
     CelValue,
-    cel_map_of,
     cel_null,
-    type_name,
-    uint_to_string,
+    cel_string_list,
+    cel_string_map,
 )
-
-# JSON-like data, as a host might have it.
-Native: TypeAlias = None | bool | int | float | str | list["Native"] | dict[str, "Native"]
-
-
-def cel(value: Native) -> CelValue:
-    """Python data as a CEL value."""
-    match value:
-        case None:
-            return cel_null
-        case bool():
-            return CelBool(value)
-        case int():
-            return CelInt(value)
-        case float():
-            return CelDouble(value)
-        case str():
-            return CelString(value)
-        case list():
-            return CelList([cel(item) for item in value])
-        case dict():
-            return cel_map_of([CelString(key) for key in value], [cel(item) for item in value.values()])
-
-
-def variables(values: dict[str, Native]) -> dict[str, CelValue]:
-    """Python data as CEL variables, by name."""
-    return {name: cel(value) for name, value in values.items()}
-
-
-def show(value: CelValue) -> str:
-    """A CEL value as CEL text."""
-    match value:
-        case CelNull():
-            return "null"
-        case CelBool():
-            return "true" if value.value else "false"
-        case CelInt():
-            return str(value.value)
-        case CelUint():
-            return f"{uint_to_string(value.bits)}u"
-        case CelDouble():
-            return repr(value.value)
-        case CelString():
-            return f'"{value.value}"'
-        case CelType():
-            return value.name
-        case CelList():
-            return f"[{', '.join(show(item) for item in value.items)}]"
-        case CelMap():
-            entries = (f"{show(k)}: {show(v)}" for k, v in zip(value.keys, value.values))
-            return f"{{{', '.join(entries)}}}"
-        case _:
-            return f"<{type_name(value)}>"
 
 
 # snippet: run
@@ -88,7 +29,7 @@ def run(source: str, vars: dict[str, CelValue], env: CelEnv | None = None) -> No
     print(f"> {source}")
     try:
         program = CelProgram.compile(source, env)
-        print(show(program.evaluate(vars)))
+        print(program.evaluate(vars))
     except CelSyntaxError as error:
         print(f"syntax error at {error.offset}: {error.message}")
     except CelEvaluationError as error:
@@ -96,17 +37,42 @@ def run(source: str, vars: dict[str, CelValue], env: CelEnv | None = None) -> No
 # end snippet
 
 
-ada = variables(
-    {
-        "name": "Ada",
-        "age": 36,
-        "score": 4.5,
-        "admin": True,
-        "manager": None,
-        "tags": ["math", "engines"],
-        "langs": {"en": "native", "fr": "fluent"},
-    }
-)
+@dataclass
+class User:
+    name: str
+    roles: list[str]
+
+
+@dataclass
+class Request:
+    """A request to check against the policy."""
+
+    method: str
+    path: str
+    user: User | None = None
+    owner: str | None = None
+
+    def to_cel(self) -> CelValue:
+        """The request as a CEL map, without the fields it lacks."""
+        entries: dict[str, CelValue] = {"method": CelString(self.method), "path": CelString(self.path)}
+        if self.user:
+            entries["user"] = cel_string_map({"name": CelString(self.user.name), "roles": cel_string_list(self.user.roles)})
+        if self.owner:
+            entries["owner"] = CelString(self.owner)
+        return cel_string_map(entries)
+
+
+# Variables are CEL values by name: Celvet's types, and its maps and lists
+# made from Python's.
+ada: dict[str, CelValue] = {
+    "name": CelString("Ada"),
+    "age": CelInt(36),
+    "score": CelDouble(4.5),
+    "admin": CelBool(True),
+    "manager": cel_null,
+    "tags": cel_string_list(["math", "engines"]),
+    "langs": cel_string_map({"en": CelString("native"), "fr": CelString("fluent")}),
+}
 
 print("== Variables of every kind")
 run("name + ' Lovelace'", ada)
@@ -150,7 +116,7 @@ run("name.matches('[')", ada)
 
 print()
 print("== Names in a container")
-run("limit * 2", variables({"acme.limit": 10}), CelEnv(container="acme"))
+run("limit * 2", {"acme.limit": CelInt(10)}, CelEnv(container="acme"))
 
 print()
 print("== An access policy, compiled once")
@@ -168,22 +134,20 @@ has(request.user) && (
 # end snippet
 print(policy.source)
 # snippet: policy
-reader = {"name": "alice", "roles": ["reader"]}
-requests: list[dict[str, Native]] = [
-    {"method": "GET", "path": "/docs/intro", "user": reader},
-    {"method": "DELETE", "path": "/docs/intro", "user": reader},
-    {"method": "DELETE", "path": "/docs/intro", "user": {"name": "carol", "roles": ["admin"]}},
-    {"method": "PUT", "path": "/docs/alice-notes", "user": reader, "owner": "alice"},
-    {"method": "PUT", "path": "/docs/plan", "user": reader},
-    {"method": "GET", "path": "/docs/intro"},
+reader = User("alice", ["reader"])
+requests = [
+    Request("GET", "/docs/intro", reader),
+    Request("DELETE", "/docs/intro", reader),
+    Request("DELETE", "/docs/intro", User("carol", ["admin"])),
+    Request("PUT", "/docs/alice-notes", reader, owner="alice"),
+    Request("PUT", "/docs/plan", reader),
+    Request("GET", "/docs/intro"),
 ]
 for request in requests:
-    user = request.get("user")
-    who = user["name"] if isinstance(user, dict) else "nobody"
-    label = f"{request['method']} {request['path']} by {who}"
+    label = f"{request.method} {request.path} by {request.user.name if request.user else 'nobody'}"
     # Fail closed: a rule that can't decide denies.
     try:
-        allowed = policy.evaluate(variables({"request": request}))
+        allowed = policy.evaluate({"request": request.to_cel()})
         print(f"{label}: {'allow' if isinstance(allowed, CelBool) and allowed.value else 'deny'}")
     except CelEvaluationError as error:
         print(f"{label}: deny ({error.message})")

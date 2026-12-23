@@ -235,17 +235,24 @@ def lang_code(name):
 class Tour:
     """What the Python tour evaluates, read from its source: each
     `run(source, vars)` call with the variables as plain data, the policy's
-    source, and the requests it checks."""
+    source, and the requests it checks. Celvet's constructors read as the
+    data they're made from, and an instance of one of the tour's
+    dataclasses as a map of the fields it has (not None), as its `to_cel`
+    makes it."""
 
     def __init__(self, path):
         self.path = path
         self.names = {}
+        self.records = {}
         self.runs = []
         self.with_env = 0
         self.policy = None
         self.requests = None
         for node in ast.parse(path.read_text(encoding="utf-8")).body:
-            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            if isinstance(node, ast.ClassDef):
+                fields = [s.target.id for s in node.body if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name)]
+                self.records[node.name] = fields
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
                 target = node.targets[0] if isinstance(node, ast.Assign) else node.target
                 if not isinstance(target, ast.Name):
                     continue
@@ -269,20 +276,31 @@ class Tour:
             raise SystemExit(f"{rel(path)} has no `policy = CelProgram.compile(...)` or `requests = [...]`.")
 
     def data(self, node):
-        """A literal, with names of earlier literals, and `variables(x)` as
-        `x`."""
+        """A literal, with names of earlier literals, Celvet's constructors
+        as what they're made from, and records as maps."""
         match node:
             case ast.Constant():
                 return node.value
+            case ast.Name(id="cel_null"):
+                return None
             case ast.Name() if node.id in self.names:
                 return self.names[node.id]
             case ast.List():
                 return [self.data(item) for item in node.elts]
             case ast.Dict():
                 return {self.data(k): self.data(v) for k, v in zip(node.keys, node.values, strict=True)}
-            case ast.Call(func=ast.Name(id="variables"), args=[arg]):
+            case ast.Call(func=ast.Name(id=name), args=[arg], keywords=[]) if name in CONSTRUCTORS:
                 return self.data(arg)
+            case ast.Call(func=ast.Name(id=name)) if name in self.records:
+                fields = self.records[name]
+                given = dict(zip(fields, node.args)) | {k.arg: k.value for k in node.keywords}
+                values = {field: self.data(given[field]) for field in fields if field in given}
+                return {field: value for field, value in values.items() if value is not None}
         raise ValueError(ast.dump(node))
+
+
+# The Python tour's constructors of CEL values, each from one argument.
+CONSTRUCTORS = {"CelBool", "CelDouble", "CelInt", "CelString", "cel_string_list", "cel_string_map"}
 
 
 def transcript():

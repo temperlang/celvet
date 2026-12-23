@@ -65,6 +65,15 @@ gives a `CelValue`, or throws a `CelEvaluationError`, also a
 as cel-go and cel-java do. Within the expression, errors stay values,
 as CEL says, so `&&` and `||` absorb them.
 
+Every value's `toString()` is CEL text for it, which evaluates back
+to the same value (errors aside): `"Ada"`, `36`, `36.0`, `1u`,
+`b"\x00"`, `[1, "a"]`, `{"en": "native"}`, `double("NaN")`. Hosts
+show values that way too (`str` in Python, `tostring` in Lua,
+`ToString` in C#), so none needs a formatter of its own. Hosts make
+variables from their own data with the value classes
+(`new CelString("Ada")`), `celStringList` from a list of strings, and
+`celStringMap` from a map with string keys, in the map's order.
+
 Every language calls it the same way: `CelProgram.compile` in C++,
 Java, JavaScript, Lua, and Python, `CelProgram.Compile` in C#, and
 `CelProgram::compile` in Rust, with `None` for the default environment.

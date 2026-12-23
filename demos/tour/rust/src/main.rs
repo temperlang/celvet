@@ -7,12 +7,11 @@
 use std::sync::Arc;
 
 use celvet::{
-    cel_map_of, cel_null, type_name, uint_to_string, CelBool, CelDouble, CelEnv, CelInt,
-    CelList, CelMap, CelNull, CelProgram, CelString, CelType, CelUint, CelValue, CelvetError,
+    cel_null, cel_string_list, cel_string_map, CelBool, CelDouble, CelEnv, CelInt, CelProgram,
+    CelString, CelValue, CelvetError,
 };
 use temper_core::{cast, Map, Mapped};
 
-// CEL values from Rust ones.
 fn str(value: &str) -> CelValue {
     CelValue::new(CelString::new(value))
 }
@@ -21,50 +20,22 @@ fn int(value: i64) -> CelValue {
     CelValue::new(CelInt::new(value))
 }
 
-fn list(items: Vec<CelValue>) -> CelValue {
-    CelValue::new(CelList::new(items))
-}
-
-/// A map with string keys.
-fn map(entries: Vec<(&str, CelValue)>) -> CelValue {
-    let (keys, values): (Vec<_>, Vec<_>) = entries.into_iter().map(|(key, value)| (str(key), value)).unzip();
-    cel_map_of(keys, values)
-}
-
-/// CEL variables, by name.
+/// A Temper map, in order, from Rust pairs: the variables a program
+/// evaluates with, or what `cel_string_map` makes a CEL map from.
 fn variables(entries: Vec<(&str, CelValue)>) -> Mapped<Arc<String>, CelValue> {
     let entries: Vec<_> = entries.into_iter().map(|(name, value)| (Arc::new(name.to_string()), value)).collect();
     Mapped::new(Map::new(entries))
 }
 
-/// A CEL value as CEL text.
-fn show(value: &CelValue) -> String {
-    let value = value.clone();
-    if cast::<CelNull>(value.clone()).is_some() {
-        "null".to_string()
-    } else if let Some(b) = cast::<CelBool>(value.clone()) {
-        b.value().to_string()
-    } else if let Some(n) = cast::<CelInt>(value.clone()) {
-        n.value().to_string()
-    } else if let Some(n) = cast::<CelUint>(value.clone()) {
-        format!("{}u", uint_to_string(n.bits()))
-    } else if let Some(x) = cast::<CelDouble>(value.clone()) {
-        x.value().to_string()
-    } else if let Some(s) = cast::<CelString>(value.clone()) {
-        format!("\"{}\"", s.value())
-    } else if let Some(t) = cast::<CelType>(value.clone()) {
-        t.name().to_string()
-    } else if let Some(l) = cast::<CelList>(value.clone()) {
-        let items: Vec<_> = l.items().iter().map(show).collect();
-        format!("[{}]", items.join(", "))
-    } else if let Some(m) = cast::<CelMap>(value.clone()) {
-        let values = m.values();
-        let entries: Vec<_> =
-            m.keys().iter().zip(values.iter()).map(|(k, v)| format!("{}: {}", show(k), show(v))).collect();
-        format!("{{{}}}", entries.join(", "))
-    } else {
-        format!("<{}>", type_name(value))
-    }
+/// A CEL list of strings.
+fn strings(items: &[&str]) -> CelValue {
+    let items: Vec<_> = items.iter().map(|item| Arc::new(item.to_string())).collect();
+    CelValue::new(cel_string_list(items))
+}
+
+/// A CEL map with string keys, in order.
+fn map(entries: Vec<(&str, CelValue)>) -> CelValue {
+    CelValue::new(cel_string_map(variables(entries)))
 }
 
 // snippet: run
@@ -77,7 +48,7 @@ fn run(source: &str, vars: &Mapped<Arc<String>, CelValue>, env: Option<CelEnv>) 
         }
         Err(error) => panic!("{error:?}"),
         Ok(program) => match program.evaluate(vars.clone()) {
-            Ok(value) => println!("{}", show(&value)),
+            Ok(value) => println!("{}", value.to_string()),
             Err(error) => println!("error: {}", error.message()),
         },
     }
@@ -102,8 +73,7 @@ impl Request {
     fn to_cel(&self) -> CelValue {
         let mut entries = vec![("method", str(self.method)), ("path", str(self.path))];
         if let Some(user) = self.user {
-            let roles = user.roles.iter().map(|role| str(role)).collect();
-            entries.push(("user", map(vec![("name", str(user.name)), ("roles", list(roles))])));
+            entries.push(("user", map(vec![("name", str(user.name)), ("roles", strings(user.roles))])));
         }
         if let Some(owner) = self.owner {
             entries.push(("owner", str(owner)));
@@ -119,7 +89,7 @@ fn main() {
         ("score", CelValue::new(CelDouble::new(4.5))),
         ("admin", CelValue::new(CelBool::new(true))),
         ("manager", CelValue::new(cel_null())),
-        ("tags", list(vec![str("math"), str("engines")])),
+        ("tags", strings(&["math", "engines"])),
         ("langs", map(vec![("en", str("native")), ("fr", str("fluent"))])),
     ]);
 

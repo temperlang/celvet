@@ -6,8 +6,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using Celvet;
 
 var ada = new Dictionary<string, ICelValue>
@@ -17,8 +15,8 @@ var ada = new Dictionary<string, ICelValue>
     ["score"] = new CelDouble(4.5),
     ["admin"] = new CelBool(true),
     ["manager"] = CelvetGlobal.CelNull,
-    ["tags"] = Cel.Strings(new[] { "math", "engines" }),
-    ["langs"] = Cel.Map(new() { ["en"] = new CelString("native"), ["fr"] = new CelString("fluent") }),
+    ["tags"] = CelvetGlobal.CelStringList(new[] { "math", "engines" }),
+    ["langs"] = CelvetGlobal.CelStringMap(new Dictionary<string, ICelValue> { ["en"] = new CelString("native"), ["fr"] = new CelString("fluent") }),
 };
 
 Console.WriteLine("== Variables of every kind");
@@ -107,28 +105,6 @@ foreach (var request in requests)
 
 static class Cel
 {
-    /// A map with string keys, in order.
-    public static ICelValue Map(Dictionary<string, ICelValue> entries) =>
-        CelvetGlobal.CelMapOf(entries.Keys.Select(key => (ICelValue)new CelString(key)).ToList(), entries.Values.ToList());
-
-    public static ICelValue Strings(IEnumerable<string> items) =>
-        new CelList(items.Select(item => (ICelValue)new CelString(item)).ToList());
-
-    /// A CEL value as CEL text.
-    public static string Show(ICelValue value) => value switch
-    {
-        CelNull => "null",
-        CelBool b => b.Value ? "true" : "false",
-        CelInt n => n.Value.ToString(CultureInfo.InvariantCulture),
-        CelUint n => CelvetGlobal.UintToString(n.Bits) + "u",
-        CelDouble x => x.Value.ToString(CultureInfo.InvariantCulture),
-        CelString s => $"\"{s.Value}\"",
-        CelType t => t.Name,
-        CelList l => $"[{string.Join(", ", l.Items.Select(Show))}]",
-        CelMap m => $"{{{string.Join(", ", m.Keys.Zip(m.Values, (k, v) => $"{Show(k)}: {Show(v)}"))}}}",
-        _ => $"<{CelvetGlobal.TypeName(value)}>",
-    };
-
     // snippet: run
     /// Compiles and evaluates `source`, printing the result or the error.
     public static void Run(string source, IReadOnlyDictionary<string, ICelValue> vars, CelEnv? env = null)
@@ -137,7 +113,7 @@ static class Cel
         try
         {
             var program = CelProgram.Compile(source, env);
-            Console.WriteLine(Show(program.Evaluate(vars)));
+            Console.WriteLine(program.Evaluate(vars));
         }
         catch (CelSyntaxException error)
         {
@@ -166,12 +142,12 @@ record Request(string Method, string Path, User? User = null, string? Owner = nu
         };
         if (User is not null)
         {
-            entries["user"] = Cel.Map(new() { ["name"] = new CelString(User.Name), ["roles"] = Cel.Strings(User.Roles) });
+            entries["user"] = CelvetGlobal.CelStringMap(new Dictionary<string, ICelValue> { ["name"] = new CelString(User.Name), ["roles"] = CelvetGlobal.CelStringList(User.Roles) });
         }
         if (Owner is not null)
         {
             entries["owner"] = new CelString(Owner);
         }
-        return Cel.Map(entries);
+        return CelvetGlobal.CelStringMap(entries);
     }
 }

@@ -5,7 +5,8 @@
 `tour/` has the same small program in each supported language. It
 compiles CEL expressions with `CelProgram.compile` and evaluates them
 against variables of every kind (strings, ints, doubles, bools, null,
-lists, and maps), printing each result as CEL text, or the error:
+lists, and maps), printing each result as CEL text, its `toString()`,
+or the error:
 
 - a syntax error from `compile`, with its offset in code points;
 - an evaluation error from `evaluate` (overflow, a missing key,
@@ -18,9 +19,10 @@ lists, and maps), printing each result as CEL text, or the error:
 - an access policy, compiled once and checked against several
   requests, failing closed when the rule can't decide.
 
-Each builds its variables the way its language holds data: Python,
-JavaScript, and Lua convert plain data (JavaScript's ints are bigints),
-and C++, C#, Java, and Rust convert typed requests. `run.py` runs each
+Each makes its variables with Celvet's value classes, `celStringList`
+from its own list of strings, and `celStringMap` from its own map
+(JavaScript's ints are bigints), and turns typed requests into CEL maps
+the same way. `run.py` runs each
 one and compares what it prints with `tour/expected.txt`, so the tours
 double as a cross-language test. The site (`site/`) shows each tour's
 `policy` and `run` parts, between `snippet:` comments, in every
@@ -56,8 +58,8 @@ CI does the same for each backend, after its tests.
 C++ builds Celvet, and the std it uses, with the CMake project Temper
 generates; std's net needs libcurl's headers. Java's Gradle build
 compiles the generated sources along with the tour, so the generated
-Maven projects needn't be installed first; the tour needs Java 21 or
-later, for its switch on value types. JavaScript's
+Maven projects needn't be installed first; the tour needs Java 17 or
+later, for its records. JavaScript's
 `--preserve-symlinks` lets the generated packages, which `npm ci` links
 into the tour's `node_modules`, find each other there. Lua's tour runs
 on Lua 5.1 and later and on LuaJIT; before Lua 5.3, which has integers,

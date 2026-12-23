@@ -54,7 +54,11 @@ vendored at a pinned commit:
   `CelUint`, `CelDouble`, `CelString`, `CelBytes`, `CelList`, `CelMap`,
   `CelType`, and `CelError`. Errors are values inside the evaluator,
   which is what CEL's absorption rules want; one left at the end is
-  thrown (see declared errors).
+  thrown (see declared errors). Each value's `toString()` is CEL text
+  that evaluates back to it (`36.0`, `1u`, `b"\xff"`,
+  `double("NaN")`), so hosts print values without a formatter.
+  `celStringList` and `celStringMap` make values from a host's list of
+  strings and map with string keys (see question 2).
 - **Entry points** are class statics, with no top-level functions:
   `CelProgram.compile(source, env)` gives a program or throws, and
   `program.evaluate(vars)` gives a value or throws (see question 1).
@@ -137,6 +141,7 @@ durations, and 70 checker-only.
 3. **Checker, planner, and cost:** declarations, overloads, a checked
    and planned tree, cel-go's static cost estimates and runtime limits,
    unknowns and partial evaluation. First release, as beta.
+   Design: [checker-design.md](checker-design.md).
 4. **Extensions and Kubernetes:** cel-go's extensions (strings, math,
    lists, sets, encoders, optionals, bindings, two-variable
    comprehensions, regex; see [below](#the-regex-extension)), then
@@ -207,9 +212,12 @@ be an evaluation error, a documented departure from cel-go.
    checker, if editors want every error at once. `evaluate` throws a
    `CelEvaluationError` rather than returning a `CelError` (decided
    2026-12-21, matching cel-go and cel-java).
-2. **Host helpers:** pure generated API only, or thin per-language
-   helpers converting native data (Python dicts, Java maps, serde
-   values) to `CelValue`?
+2. **Host helpers:** decided (2026-12-23): pure generated API only.
+   Values print as CEL text, and `celStringList` and `celStringMap`
+   take a host's own list and map, typed, so every language has them
+   alike. Converting arbitrary native data (a Python dict of anything)
+   would need type tests on generic lists and maps, which Temper
+   doesn't have, so it waits for JSON in and out (phase 2).
 3. **Time zones:** host-backed IANA zones with Rust and Lua getting
    only UTC and offsets, or a compact generated zone database in pure
    Temper?

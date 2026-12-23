@@ -7,7 +7,6 @@
 #include <initializer_list>
 #include <iostream>
 #include <memory>
-#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -22,29 +21,10 @@ using Value = std::shared_ptr<CelValue>;
 // The variables a program evaluates with, by name.
 using Vars = std::shared_ptr<temper::core::Mapped::Ordered<Str, Value>>;
 
-// CEL values from C++ ones.
 static Value str(std::string const & value) { return celvet::CelString::make(value); }
-static Value integer(int64_t value) { return celvet::CelInt::make(value); }
 
-static Value strings(std::vector<std::string> const & items) {
-  auto list = std::make_shared<std::vector<Value>>();
-  for (auto const & item : items) {
-    list->push_back(str(item));
-  }
-  return celvet::CelList::make(list);
-}
-
-// A map with string keys, in order.
-static Value map(std::vector<std::pair<std::string, Value>> const & entries) {
-  auto keys = std::make_shared<std::vector<Value>>();
-  auto values = std::make_shared<std::vector<Value>>();
-  for (auto const & entry : entries) {
-    keys->push_back(str(entry.first));
-    values->push_back(entry.second);
-  }
-  return celvet::celMapOf(keys, values);
-}
-
+// A Temper map, in order, from C++ pairs: the variables a program
+// evaluates with, or what celStringMap makes a CEL map from.
 static Vars variables(std::initializer_list<std::pair<char const *, Value>> entries) {
   auto vars = temper::core::Map::make<Str, Value>();
   for (auto const & entry : entries) {
@@ -53,40 +33,12 @@ static Vars variables(std::initializer_list<std::pair<char const *, Value>> entr
   return vars;
 }
 
-// A CEL value as CEL text.
-static std::string show(Value const & value) {
-  using std::dynamic_pointer_cast;
-  std::ostringstream out;
-  if (dynamic_pointer_cast<celvet::CelNull>(value)) {
-    out << "null";
-  } else if (auto b = dynamic_pointer_cast<celvet::CelBool>(value)) {
-    out << (b->value ? "true" : "false");
-  } else if (auto n = dynamic_pointer_cast<celvet::CelInt>(value)) {
-    out << n->value;
-  } else if (auto u = dynamic_pointer_cast<celvet::CelUint>(value)) {
-    out << celvet::uintToString(u->bits).str() << "u";
-  } else if (auto x = dynamic_pointer_cast<celvet::CelDouble>(value)) {
-    out << x->value;
-  } else if (auto s = dynamic_pointer_cast<celvet::CelString>(value)) {
-    out << '"' << s->value.str() << '"';
-  } else if (auto t = dynamic_pointer_cast<celvet::CelType>(value)) {
-    out << t->name.str();
-  } else if (auto l = dynamic_pointer_cast<celvet::CelList>(value)) {
-    out << "[";
-    for (size_t i = 0; i < l->items->size(); i += 1) {
-      out << (i ? ", " : "") << show((*l->items)[i]);
-    }
-    out << "]";
-  } else if (auto m = dynamic_pointer_cast<celvet::CelMap>(value)) {
-    out << "{";
-    for (size_t i = 0; i < m->keys->size(); i += 1) {
-      out << (i ? ", " : "") << show((*m->keys)[i]) << ": " << show((*m->values)[i]);
-    }
-    out << "}";
-  } else {
-    out << "<" << celvet::typeName(value).str() << ">";
+static Value strings(std::vector<std::string> const & items) {
+  auto list = std::make_shared<std::vector<Str>>();
+  for (auto const & item : items) {
+    list->push_back(Str(item));
   }
-  return out.str();
+  return celvet::celStringList(list);
 }
 
 // snippet: run
@@ -106,7 +58,7 @@ static void run(std::string const & source, Vars const & vars, std::shared_ptr<c
   }
   auto value = program.value()->evaluate(vars);
   if (value.has_value()) {
-    std::cout << show(value.value()) << "\n";
+    std::cout << value.value()->toString().str() << "\n";
   } else {
     std::cout << "error: " << value.error()->message.str() << "\n";
   }
@@ -127,26 +79,27 @@ struct Request {
 
   // The request as a CEL map, without the fields it lacks.
   Value toCel() const {
-    std::vector<std::pair<std::string, Value>> entries = {{"method", str(method)}, {"path", str(path)}};
+    auto entries = variables({{"method", str(method)}, {"path", str(path)}});
     if (user) {
-      entries.push_back({"user", map({{"name", str(user->name)}, {"roles", strings(user->roles)}})});
+      Value cel = celvet::celStringMap(variables({{"name", str(user->name)}, {"roles", strings(user->roles)}}));
+      temper::core::MapBuilder::set(entries, Str("user"), cel);
     }
     if (owner) {
-      entries.push_back({"owner", str(owner)});
+      temper::core::MapBuilder::set(entries, Str("owner"), str(owner));
     }
-    return map(entries);
+    return celvet::celStringMap(entries);
   }
 };
 
 int main() {
   auto ada = variables({
       {"name", str("Ada")},
-      {"age", integer(36)},
+      {"age", celvet::CelInt::make(36)},
       {"score", celvet::CelDouble::make(4.5)},
       {"admin", celvet::CelBool::make(true)},
       {"manager", celvet::celNull()},
       {"tags", strings({"math", "engines"})},
-      {"langs", map({{"en", str("native")}, {"fr", str("fluent")}})},
+      {"langs", celvet::celStringMap(variables({{"en", str("native")}, {"fr", str("fluent")}}))},
   });
 
   std::cout << "== Variables of every kind\n";
@@ -187,7 +140,7 @@ int main() {
   run("name.matches('[')", ada);
 
   std::cout << "\n== Names in a container\n";
-  run("limit * 2", variables({{"acme.limit", integer(10)}}), celvet::CelEnv::make(Str("acme")));
+  run("limit * 2", variables({{"acme.limit", celvet::CelInt::make(10)}}), celvet::CelEnv::make(Str("acme")));
 
   std::cout << "\n== An access policy, compiled once\n";
   // snippet: policy

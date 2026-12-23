@@ -117,8 +117,9 @@
           variables. An expression that isn&#8217;t valid CEL fails when it
           compiles, with a message and an offset. Evaluating gives the
           value, or throws the error the expression ended in, so a host
-          never mistakes an error for a value. The tour runs every
-          expression this way:
+          never mistakes an error for a value, and a value&#8217;s text is
+          CEL that evaluates back to it, so it prints as it is. The tour
+          runs every expression this way:
         </p>
 <!--RUN_CODE-->
       </div>

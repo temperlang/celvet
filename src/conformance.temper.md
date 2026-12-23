@@ -57,11 +57,11 @@ string when all pass.
         return if (c.expectError) { "" } else { "${c.expr} gave error(${e.message})" };
       };
       if (c.expectError) {
-        return "${c.expr} gave ${show(result)}, not an error";
+        return "${c.expr} gave ${result.toString()}, not an error";
       }
       let expected = literal(c.expected);
       if (expected is CelError) { return "bad expected value ${c.expected}"; }
-      if (sameValue(result, expected)) { "" } else { "${c.expr} gave ${show(result)}, not ${show(expected)}" }
+      if (sameValue(result, expected)) { "" } else { "${c.expr} gave ${result.toString()}, not ${expected.toString()}" }
     }
 
     let literal(text: String): CelValue {
@@ -111,31 +111,5 @@ Values are the same when they have the same type and value: unlike
         }
         is CelError -> false;
         else -> celEquals(a, b);
-      }
-    }
-
-A value as text, for reports: CEL syntax, mostly, with `d` after a
-double.
-
-    let show(v: CelValue): String {
-      when (v) {
-        is CelNull -> "null";
-        is CelBool -> if (v.value) { "true" } else { "false" };
-        is CelInt -> v.value.toString();
-        is CelUint -> "${uintToString(v.bits)}u";
-        is CelDouble -> "${formatDouble(v.value)}d";
-        is CelString -> "\"${v.value}\"";
-        is CelBytes -> "b[${v.bytes.join(" ", fn (b: Int): String { b.toString() })}]";
-        is CelList -> "[${v.items.join(", ", fn (x: CelValue): String { show(x) })}]";
-        is CelMap -> do {
-          let parts = new ListBuilder<String>();
-          for (var i = 0; i < v.keys.length; i += 1) {
-            parts.add("${show(v.keys[i])}: ${show(v.values[i])}");
-          }
-          "{${parts.join(", ", fn (s: String): String { s })}}"
-        }
-        is CelType -> "type(${v.name})";
-        is CelError -> "error(${v.message})";
-        else -> "?";
       }
     }

@@ -56,7 +56,7 @@ const INT_MAX = 2n ** 63n - 1n;
  * @returns {{ vars: Map<string, any> } | { problem: string }}
  */
 export function bindings(celvet, text) {
-  const { CelBool, CelDouble, CelInt, CelList, CelString, celMapOf, celNull } = celvet;
+  const { CelBool, CelDouble, CelInt, CelList, CelString, celNull, celStringMap } = celvet;
   /** @type {unknown} */
   let parsed;
   try {
@@ -89,11 +89,7 @@ export function bindings(celvet, text) {
   const cel = (value) => {
     if (Array.isArray(value)) return new CelList(value.map(cel));
     if (Object.getPrototypeOf(value) !== Object.prototype) return value;
-    const entries = Object.entries(value);
-    return celMapOf(
-      entries.map(([key]) => new CelString(key)),
-      entries.map(([, item]) => cel(item)),
-    );
+    return celStringMap(new Map(Object.entries(value).map(([key, item]) => [key, cel(item)])));
   };
   if (parsed === null || typeof parsed !== "object" || Object.getPrototypeOf(parsed) !== Object.prototype) {
     return { problem: "Variables are a JSON object, with a value for each name." };
@@ -114,64 +110,11 @@ export function evaluate(celvet, program, vars) {
   const { CelEvaluationError, typeName } = celvet;
   try {
     const value = program.evaluate(vars);
-    return { ok: true, text: show(celvet, value), type: typeName(value) };
+    return { ok: true, text: value.toString(), type: typeName(value) };
   } catch (error) {
     if (!(error instanceof CelEvaluationError)) throw error;
     return { ok: false, kind: "evaluation", message: /** @type {{ message: string }} */ (error).message };
   }
-}
-
-/**
- * A double as CEL text: whole numbers with `.0`, so they don't read as
- * ints.
- *
- * @param {number} x
- */
-function double(x) {
-  if (Number.isNaN(x)) return "NaN";
-  if (!Number.isFinite(x)) return x > 0 ? "Infinity" : "-Infinity";
-  if (Object.is(x, -0)) return "-0.0";
-  return Number.isInteger(x) && Math.abs(x) < 1e21 ? x.toFixed(1) : String(x);
-}
-
-/**
- * Bytes as a CEL bytes literal: printable ASCII as itself, the rest as
- * `\x` escapes.
- *
- * @param {number[]} bytes
- */
-function bytes(bytes) {
-  const out = bytes.map((b) => {
-    if (b === 0x22 || b === 0x5c) return `\\${String.fromCharCode(b)}`;
-    if (b >= 0x20 && b < 0x7f) return String.fromCharCode(b);
-    return `\\x${b.toString(16).padStart(2, "0")}`;
-  });
-  return `b"${out.join("")}"`;
-}
-
-/**
- * A CEL value as CEL text, as the tour prints it. Strings get JSON's
- * escapes, which CEL reads the same way.
- *
- * @param {Celvet} celvet
- * @param {any} value
- * @returns {string}
- */
-export function show(celvet, value) {
-  const { CelBool, CelBytes, CelDouble, CelInt, CelList, CelMap, CelNull, CelString, CelType, CelUint } = celvet;
-  if (value instanceof CelNull) return "null";
-  if (value instanceof CelBool || value instanceof CelInt) return String(value.value);
-  if (value instanceof CelDouble) return double(value.value);
-  if (value instanceof CelUint) return `${celvet.uintToString(value.bits)}u`;
-  if (value instanceof CelString) return JSON.stringify(value.value);
-  if (value instanceof CelBytes) return bytes(value.bytes);
-  if (value instanceof CelType) return value.name;
-  if (value instanceof CelList) return `[${value.items.map((/** @type {any} */ item) => show(celvet, item)).join(", ")}]`;
-  if (value instanceof CelMap) {
-    const entries = value.keys.map((/** @type {any} */ key, /** @type {number} */ i) => `${show(celvet, key)}: ${show(celvet, value.values[i])}`);
-    return `{${entries.join(", ")}}`;
-  }
-  return `<${celvet.typeName(value)}>`;
 }
 
 /**

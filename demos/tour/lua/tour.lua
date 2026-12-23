@@ -7,89 +7,24 @@
 local celvet = require("celvet")
 local temper = require("temper-core")
 local CelBool, CelDouble, CelEnv, CelEvaluationError = celvet.CelBool, celvet.CelDouble, celvet.CelEnv, celvet.CelEvaluationError
-local CelInt, CelList, CelMap, CelNull = celvet.CelInt, celvet.CelList, celvet.CelMap, celvet.CelNull
-local CelProgram, CelString, CelSyntaxError, CelType = celvet.CelProgram, celvet.CelString, celvet.CelSyntaxError, celvet.CelType
-local CelUint = celvet.CelUint
+local CelInt, CelProgram, CelString, CelSyntaxError = celvet.CelInt, celvet.CelProgram, celvet.CelString, celvet.CelSyntaxError
+local celStringList, celStringMap = celvet.celStringList, celvet.celStringMap
 local is = temper.instance_of
 
--- Lua tables can't hold nil, so data uses Temper's null.
-local null = temper.null
-
--- Whether a number is an integer: Lua 5.3 and later tell, while in Lua 5.1
--- and LuaJIT every number is a double, so a whole one counts.
-local function is_integer(n)
-  if math.type then
-    return math.type(n) == "integer"
+-- A Temper map, which keeps its order, from keys and values in turn:
+-- map("en", x, "fr", y).
+local function map(...)
+  local builder = temper.mapbuilder_constructor()
+  local entries = { ... }
+  for i = 1, #entries, 2 do
+    builder[entries[i]] = entries[i + 1]
   end
-  return n % 1 == 0
+  return builder
 end
 
--- Lua data as a CEL value: integers are ints (as Temper's Int64, a Lua
--- integer or, before 5.3, a table), other numbers doubles, and a table a
--- list when it has items 1 to n, or else a map.
-local function cel(value)
-  if value == null then
-    return celvet.celNull
-  elseif type(value) == "boolean" then
-    return CelBool(value)
-  elseif type(value) == "number" and is_integer(value) then
-    return CelInt(temper.float64_toint64(value))
-  elseif type(value) == "number" then
-    return CelDouble(value)
-  elseif type(value) == "string" then
-    return CelString(value)
-  elseif #value > 0 then
-    local items = {}
-    for i, item in ipairs(value) do
-      items[i] = cel(item)
-    end
-    return CelList(items)
-  end
-  local keys, values = {}, {}
-  for key, item in pairs(value) do
-    keys[#keys + 1] = CelString(key)
-    values[#values + 1] = cel(item)
-  end
-  return celvet.celMapOf(keys, values)
-end
-
--- Lua data as CEL variables, by name.
-local function variables(values)
-  local vars = {}
-  for name, value in pairs(values) do
-    vars[name] = cel(value)
-  end
-  return vars
-end
-
--- A CEL value as CEL text.
-local function show(value)
-  if is(value, CelNull) then
-    return "null"
-  elseif is(value, CelInt) then
-    return temper.int64_tostring(value.value)
-  elseif is(value, CelBool) or is(value, CelDouble) then
-    return tostring(value.value)
-  elseif is(value, CelUint) then
-    return celvet.uintToString(value.bits) .. "u"
-  elseif is(value, CelString) then
-    return '"' .. value.value .. '"'
-  elseif is(value, CelType) then
-    return value.name
-  elseif is(value, CelList) then
-    local items = {}
-    for i, item in ipairs(value.items) do
-      items[i] = show(item)
-    end
-    return "[" .. table.concat(items, ", ") .. "]"
-  elseif is(value, CelMap) then
-    local entries = {}
-    for i, key in ipairs(value.keys) do
-      entries[i] = show(key) .. ": " .. show(value.values[i])
-    end
-    return "{" .. table.concat(entries, ", ") .. "}"
-  end
-  return "<" .. celvet.typeName(value) .. ">"
+-- An int: Temper's Int64 is a Lua integer from Lua 5.3, and a table before.
+local function int(n)
+  return CelInt(temper.int32_toint64(n))
 end
 
 -- snippet: run
@@ -101,7 +36,7 @@ local function run(source, vars, env)
     return CelProgram.compile(source, env):evaluate(vars)
   end)
   if ok then
-    print(show(result))
+    print(tostring(result))
   elseif is(result, CelSyntaxError) then
     print(("syntax error at %d: %s"):format(result.offset, result.message))
   elseif is(result, CelEvaluationError) then
@@ -112,15 +47,30 @@ local function run(source, vars, env)
 end
 -- end snippet
 
-local ada = variables({
-  name = "Ada",
-  age = 36,
-  score = 4.5,
-  admin = true,
-  manager = null,
-  tags = { "math", "engines" },
-  langs = { en = "native", fr = "fluent" },
-})
+-- A request to check against the policy, as a CEL map, without the
+-- fields it lacks.
+local function request_value(request)
+  local entries = map("method", CelString(request.method), "path", CelString(request.path))
+  if request.user then
+    entries.user = celStringMap(map("name", CelString(request.user.name), "roles", celStringList(request.user.roles)))
+  end
+  if request.owner then
+    entries.owner = CelString(request.owner)
+  end
+  return celStringMap(entries)
+end
+
+-- Variables are CEL values by name: Celvet's types, and its maps and lists
+-- made from Lua's.
+local ada = {
+  name = CelString("Ada"),
+  age = int(36),
+  score = CelDouble(4.5),
+  admin = CelBool(true),
+  manager = celvet.celNull,
+  tags = celStringList({ "math", "engines" }),
+  langs = celStringMap(map("en", CelString("native"), "fr", CelString("fluent"))),
+}
 
 print("== Variables of every kind")
 run("name + ' Lovelace'", ada)
@@ -164,7 +114,7 @@ run("name.matches('[')", ada)
 
 print()
 print("== Names in a container")
-run("limit * 2", variables({ ["acme.limit"] = 10 }), CelEnv("acme"))
+run("limit * 2", { ["acme.limit"] = int(10) }, CelEnv("acme"))
 
 print()
 print("== An access policy, compiled once")
@@ -192,7 +142,7 @@ local requests = {
 for _, request in ipairs(requests) do
   local label = ("%s %s by %s"):format(request.method, request.path, request.user and request.user.name or "nobody")
   -- Fail closed: a rule that can't decide denies.
-  local ok, result = pcall(policy.evaluate, policy, variables({ request = request }))
+  local ok, result = pcall(policy.evaluate, policy, { request = request_value(request) })
   if ok then
     print(label .. ": " .. ((is(result, CelBool) and result.value) and "allow" or "deny"))
   elseif is(result, CelEvaluationError) then

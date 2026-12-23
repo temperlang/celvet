@@ -6,11 +6,11 @@ literals.
 
     let noVars = new Map<String, CelValue>([]);
 
-The value of `program` with `vars`, shown, or `error(message)` when
+The value of `program` with `vars`, as CEL text, or `error(message)` when
 evaluation throws.
 
     let outcome(program: CelProgram, vars: Mapped<String, CelValue>): String {
-      do { show(program.evaluate(vars)) } catch (e) { "error(${e.message})" }
+      do { program.evaluate(vars).toString() } catch (e) { "error(${e.message})" }
     }
 
     let run(source: String): String {
@@ -31,12 +31,12 @@ evaluation throws.
       assert(run("0x7fffffffffffffff") == "9223372036854775807");
       assert(run("18446744073709551615u") == "18446744073709551615u");
       assert(run("0xFFFFFFFFFFFFFFFFu") == "18446744073709551615u");
-      assert(run(".5") == "0.5d");
-      assert(run("1e3") == "1000d");
+      assert(run(".5") == "0.5");
+      assert(run("1e3") == "1000.0");
       assert(run("'\\x41\\101\\u0041\\U0001F600'") == "\"AAA\u{1F600}\"");
-      assert(run("b'\\xff\\377\u{E9}'") == "b[255 255 195 169]");
-      assert(run("r'\\n'") == "\"\\n\"");
-      assert(run("'''a\nb'''") == "\"a\nb\"");
+      assert(run("b'\\xff\\377\u{E9}'") == "b\"\\xff\\xff\\xc3\\xa9\"");
+      assert(run("r'\\n'") == "\"\\\\n\"");
+      assert(run("'''a\nb'''") == "\"a\\nb\"");
     }
 
     test("syntax errors") {
@@ -125,10 +125,10 @@ terms is fine.
     }
 
     test("doubles follow IEEE") {
-      assert(run("1.0 / 0.0") == "+Infd");
-      assert(run("-1.0 / 0.0") == "-Infd");
-      assert(run("1.0 / -0.0") == "-Infd");
-      assert(run("0.0 / 0.0") == "NaNd");
+      assert(run("1.0 / 0.0") == "double(\"Infinity\")");
+      assert(run("-1.0 / 0.0") == "double(\"-Infinity\")");
+      assert(run("1.0 / -0.0") == "double(\"-Infinity\")");
+      assert(run("0.0 / 0.0") == "double(\"NaN\")");
       assert(run("double('NaN') == double('NaN')") == "false");
       assert(run("-0.0 == 0.0") == "true");
       assert(run("double('NaN') < 1.0 || double('NaN') >= 1.0") == "false");
@@ -182,7 +182,7 @@ terms is fine.
       assert(isError("string(b'\\xc0\\x80')"));
       assert(isError("string(b'\\xed\\xa0\\x80')"));
       assert(isError("string(b'\\xf0\\x9f\\x98')"));
-      assert(run("bytes('\u{E9}')") == "b[195 169]");
+      assert(run("bytes('\u{E9}')") == "b\"\\xc3\\xa9\"");
       assert(run("b'a' < b'b' && b'' < b'\\x00'") == "true");
     }
 
@@ -236,8 +236,8 @@ variable when the program runs, each time.
       assert(run("uint(18446744073709549568.0)") == "18446744073709549568u");
       assert(isError("uint(18446744073709551616.0)"));
       assert(run("int(-9223372036854774784.0)") == "-9223372036854774784");
-      assert(run("double(9007199254740993u)") == "9.007199254740992e+15d");
-      assert(run("double('-1e-3')") == "-0.001d");
+      assert(run("double(9007199254740993u)") == "9.007199254740992e+15");
+      assert(run("double('-1e-3')") == "-0.001");
       assert(isError("double('1e400')"));
       assert(run("type(1u) == uint && type(type(1)) == type") == "true");
     }
