@@ -506,3 +506,73 @@ U+10FFFF, and no sequence cut short; null for anything else.
       }
       out.toString()
     }
+
+## Tests
+
+    test("strings and bytes") {
+      assert(run("size('\u{1F600}a')") == "2");
+      assert(run("'\u{1F600}' > '\u{FFFF}'") == "true");
+      assert(run("'abc'.endsWith('bc') && 'abc'.startsWith('ab') && 'abc'.contains('b')") == "true");
+      assert(run("string(b'\\xf0\\x9f\\x98\\x80')") == "\"\u{1F600}\"");
+      assert(isError("string(b'\\xc0\\x80')"));
+      assert(isError("string(b'\\xed\\xa0\\x80')"));
+      assert(isError("string(b'\\xf0\\x9f\\x98')"));
+      assert(run("bytes('\u{E9}')") == "b\"\\xc3\\xa9\"");
+      assert(run("b'a' < b'b' && b'' < b'\\x00'") == "true");
+    }
+
+`matches` searches for an RE2 pattern anywhere in the string, in its
+function and method forms. A pattern that isn't valid RE2 is an error
+when evaluated, not a syntax error, so `&&` and `||` absorb it.
+
+    test("matches") {
+      assert(run("'hubba'.matches('ubb') && matches('hubba', 'ubb')") == "true");
+      assert(run("'abc'.matches('^b')") == "false");
+      assert(run("'abc'.matches('^a') && 'abc'.matches('c$') && 'abc'.matches('\\\\Aabc\\\\z')") == "true");
+      assert(run("'abc'.matches('a' + 'b')") == "true");
+      assert(run("'ABC'.matches('(?i)b') && !'ABC'.matches('b')") == "true");
+      assert(run("'a\\nb'.matches('a.b')") == "false");
+      assert(run("'a\\nb'.matches('(?s)a.b')") == "true");
+      assert(run("'\u{1F600}'.matches('^.$')") == "true");
+      assert(run("'x1_'.matches('^\\\\w+$') && !'\u{E9}'.matches('\\\\w')") == "true");
+      assert(run("'a'.matches('(')") == "error(invalid regular expression: at position 1: missing ')')");
+      assert(isError("'a'.matches('(' + '')"));
+      assert(isError("'a'.matches('\\\\pL')"));
+      assert(isError("'a'.matches('(?m)^a')"));
+      assert(isError("'a'.matches('(a)\\\\1')"));
+      assert(run("false && 'a'.matches('(')") == "false");
+      assert(run("'a'.matches('(') || true") == "true");
+      assert(run("1.matches('a')") == "error(found no matching overload for 'matches' applied to '(int, string)')");
+      assert(isError("'a'.matches(1)"));
+    }
+
+A literal pattern compiles with the program, and a pattern from a
+variable when the program runs, each time.
+
+    test("matches with variables") {
+      let literal = CelProgram.compile("s.matches('^[a-z]+$')") orelse panic();
+      let dynamic = CelProgram.compile("s.matches(p)") orelse panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("s", new CelString("abc"));
+      vars.set("p", new CelString("b+"));
+      assert(outcome(literal, vars) == "true");
+      assert(outcome(dynamic, vars) == "true");
+      vars.set("s", new CelString("ABC"));
+      vars.set("p", new CelString("["));
+      assert(outcome(literal, vars) == "false");
+      assert(startsWithText(outcome(dynamic, vars), "error(invalid regular expression"));
+    }
+
+    test("conversions") {
+      assert(run("int('-9223372036854775808')") == "-9223372036854775808");
+      assert(isError("int('0x10')"));
+      assert(isError("int('9223372036854775808')"));
+      assert(run("int(-1.9)") == "-1");
+      assert(run("uint(18446744073709549568.0)") == "18446744073709549568u");
+      assert(isError("uint(18446744073709551616.0)"));
+      assert(run("int(-9223372036854774784.0)") == "-9223372036854774784");
+      assert(run("double(9007199254740993u)") == "9.007199254740992e+15");
+      assert(run("double('-1e-3')") == "-0.001");
+      assert(isError("double('1e400')"));
+      assert(run("type(1u) == uint && type(type(1)) == type") == "true");
+    }

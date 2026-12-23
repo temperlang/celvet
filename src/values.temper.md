@@ -341,3 +341,35 @@ Strings order by code point, bytes by octet, and `false` before `true`.
       }
       if (a.length < b.length) { -1 } else if (a.length > b.length) { 1 } else { 0 }
     }
+
+## Tests
+
+    test("numbers compare across types") {
+      assert(run("1 == 1u && 1u == 1.0 && 1.0 == 1") == "true");
+      assert(run("{1: 'a'}[1u]") == "\"a\"");
+      assert(run("{1u: 'a'}[1.0]") == "\"a\"");
+      assert(isError("{1: 'a'}[1.5]"));
+      assert(run("-1 < 0u") == "true");
+      assert(run("18446744073709551615u > 9223372036854775807") == "true");
+      assert(isError("1 + 1u"));
+    }
+
+Hosts make values from their own lists and maps of strings, keeping
+the order.
+
+    test("values from host data") {
+      let tags = celStringList(["math", "engines"]);
+      assert(tags.toString() == "[\"math\", \"engines\"]");
+      let langs = celStringMap(new Map<String, CelValue>([
+        new Pair<String, CelValue>("fr", new CelString("fluent")),
+        new Pair<String, CelValue>("en", new CelString("native")),
+      ]));
+      assert(langs.toString() == "{\"fr\": \"fluent\", \"en\": \"native\"}");
+      assert(langs.length == 2 && langs.lookup(new CelString("en")) is CelString);
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("tags", tags);
+      vars.set("langs", langs);
+      let both = CelProgram.compile("[tags[1], langs['en'], 'fr' in langs]") orelse panic();
+      assert((both.evaluate(vars) orelse panic()).toString() == "[\"engines\", \"native\", true]");
+      assert(celStringMap(new Map<String, CelValue>([])).toString() == "{}");
+    }

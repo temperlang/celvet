@@ -160,10 +160,9 @@ Celvet can't run yet are skipped with their reasons, counted in
 protobuf messages (out of scope), timestamps and durations, and cases
 that need optional types. Every other case runs both unchecked and
 type-checked against its declarations, comparing the checker's result
-type with the suite's where it gives one. Hand-written tests in
-`src/eval-tests.temper.md` cover the rest: edges of integer and double
-arithmetic, syntax errors, and conversions; the checker's and the
-declarations' sit beside their code.
+type with the suite's where it gives one. Hand-written tests cover the
+rest: edges of integer and double arithmetic, syntax errors, and
+conversions, each in the source file whose code it checks.
 
 ## Development
 
@@ -209,7 +208,8 @@ expression tree, `parser.temper.md` the lexer, parser, and macros,
 resolution, `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the
 standard library's declarations, and
-`functions.temper.md` the standard functions.
+`functions.temper.md` the standard functions. Each has tests of its
+own code, if any, using helpers from `eval.temper.md`.
 `conformance.temper.md` runs the generated `conformance-*.temper.md`
 tests.
 

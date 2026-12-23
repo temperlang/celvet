@@ -919,6 +919,32 @@ Whether `text` starts with `prefix`.
 
 ## Tests
 
+    test("literals") {
+      assert(run("-9223372036854775808") == "-9223372036854775808");
+      assert(run("0x7fffffffffffffff") == "9223372036854775807");
+      assert(run("18446744073709551615u") == "18446744073709551615u");
+      assert(run("0xFFFFFFFFFFFFFFFFu") == "18446744073709551615u");
+      assert(run(".5") == "0.5");
+      assert(run("1e3") == "1000.0");
+      assert(run("'\\x41\\101\\u0041\\U0001F600'") == "\"AAA\u{1F600}\"");
+      assert(run("b'\\xff\\377\u{E9}'") == "b\"\\xff\\xff\\xc3\\xa9\"");
+      assert(run("r'\\n'") == "\"\\\\n\"");
+      assert(run("'''a\nb'''") == "\"a\\nb\"");
+    }
+
+    test("syntax errors") {
+      assert(run("9223372036854775808") == "syntax error at 0: int literal out of range");
+      assert(run("18446744073709551616u") == "syntax error at 0: uint literal out of range");
+      assert(run("1 +") == "syntax error at 3: unexpected end of input");
+      assert(run("'\\uD800'") == "syntax error at 1: invalid code point");
+      assert(run("[1, 2") == "syntax error at 5: expected ']' at end of input");
+      assert(run("a.true") == "syntax error at 2: expected a field name after '.'");
+      assert(run("if") == "syntax error at 0: reserved identifier 'if'");
+      assert(run("has(a)") == "syntax error at 0: invalid argument to has() macro");
+      assert(run("[1].all(x.y, true)") == "syntax error at 3: argument must be a simple name");
+      assert(run("1 = 2") == "syntax error at 2: unexpected character '='");
+    }
+
 A syntax error has a line and column, counted from 1 (a column in
 code points), as each of a `CelCheckError`'s issues does, and
 `format()` shows it under its source line, as cel-go does.
@@ -935,4 +961,100 @@ code points), as each of a `CelCheckError`'s issues does, and
         when (e) { is CelSyntaxError -> e.format(); else -> "other"; }
       };
       assert(report == "ERROR: <input>:1:7: unexpected ')'\n | 'é' + )\n | ......^") { report }
+    }
+
+An expression is at most 100 levels deep, both in how its brackets
+nest and in its tree, so a long chain of operators, prefixes,
+selections, or indexes is a syntax error rather than a host stack
+overflow, at compile or evaluation. Chains of `&&` and `||` are the
+exception: the parser balances them, as cel-go does, so any number of
+terms is fine.
+
+    let repeated(text: String, count: Int): String {
+      let out = new StringBuilder();
+      for (var i = 0; i < count; i += 1) { out.append(text); }
+      out.toString()
+    }
+
+    let tooDeep(source: String): Boolean {
+      let outcome = run(source);
+      startsWithText(outcome, "syntax error at ") && outcome.indexOf(": expression nested too deeply") is StringIndex
+    }
+
+    test("nesting is bounded") {
+      assert(run("1${repeated(" + 1", 99)}") == "100");
+      assert(run("1${repeated(" + 1", 100)}") == "syntax error at 398: expression nested too deeply");
+      assert(run("${repeated("-", 99)}1") == "-1");
+      assert(tooDeep("${repeated("-", 100)}x"));
+      assert(run("${repeated("!", 99)}true") == "false");
+      assert(tooDeep("${repeated("!", 100)}true"));
+      assert(isError("!!1") && isError("--'a'"));
+      assert(run("${repeated("(", 99)}1${repeated(")", 99)}") == "1");
+      assert(tooDeep("${repeated("(", 100)}1${repeated(")", 100)}"));
+      assert(run("${repeated("[", 99)}1${repeated("]", 99)}") == "${repeated("[", 99)}1${repeated("]", 99)}");
+      assert(tooDeep("${repeated("[", 100)}1${repeated("]", 100)}"));
+      assert(run("${repeated("int(", 99)}1${repeated(")", 99)}") == "1");
+      assert(tooDeep("${repeated("int(", 100)}1${repeated(")", 100)}"));
+      assert(run("${repeated("[", 50)}1${repeated("]", 50)}${repeated("[0]", 49)}") == "[1]");
+      assert(tooDeep("a${repeated("[0]", 100)}"));
+      assert(tooDeep("a${repeated(".b", 100)}"));
+      assert(tooDeep("a${repeated(".f()", 100)}"));
+    }
+
+    test("long chains are bounded") {
+      assert(tooDeep("1${repeated(" + 1", 2999)}"));
+      assert(tooDeep("1${repeated(" * 1", 2999)}"));
+      assert(tooDeep("1${repeated(" < 1", 2999)}"));
+      assert(tooDeep("${repeated("-", 3000)}1"));
+      assert(tooDeep("${repeated("!", 3000)}true"));
+      assert(tooDeep("a${repeated(".b", 3000)}"));
+      assert(tooDeep("a${repeated("[0]", 3000)}"));
+      assert(tooDeep("${repeated("(", 3000)}1${repeated(")", 3000)}"));
+      assert(tooDeep("${repeated("[", 3000)}1${repeated("]", 3000)}"));
+      assert(run("false${repeated(" || false", 2998)} || true") == "true");
+      assert(run("true${repeated(" && true", 2999)}") == "true");
+      assert(run("true${repeated(" && 1 / 0 == 1", 3000)} && false") == "false");
+      assert(run("${repeated("1 == 1 && ", 3000)}1 + 1 == 2") == "true");
+    }
+
+List and map literals whose elements are all constants fold, as
+they're parsed, into one literal, built once, which every evaluation
+shares (values are immutable). One that would be an error, such as a
+map with a repeated key, stays a literal expression, so it still
+gives its error each time it's evaluated; so does one with anything
+but constants in it, even a call that can't fail.
+
+    let parsed(source: String): CelExpr {
+      new Parser(source, true).parseAll() orelse panic()
+    }
+
+    test("constant literals fold") {
+      assert(parsed("[1, 'a', [2.5, null], {'k': [true]}]") is CelLiteral);
+      assert(parsed("{1: 'a', 'b': {}, true: []}") is CelLiteral);
+      assert(parsed("[-1, b'x', 2u]") is CelLiteral);
+      assert(parsed("[1, x]") is CelListExpr);
+      assert(parsed("[1, -x]") is CelListExpr);
+      assert(parsed("[1 + 1]") is CelListExpr);
+      assert(parsed("{'a': x}") is CelMapExpr);
+      assert(parsed("{1: 'a', 1: 'b'}") is CelMapExpr);
+      assert(parsed("{1: 'a', 1u: 'b'}") is CelMapExpr);
+      assert(parsed("{[1]: 2}") is CelMapExpr);
+      let outer = parsed("[[1, 2], y]");
+      assert(when (outer) {
+        is CelListExpr -> outer.elements[0] is CelLiteral;
+        else -> false;
+      });
+      assert(run("[1, [2, 3], {'a': [4]}]") == "[1, [2, 3], {\"a\": [4]}]");
+      assert(run("{'a': [4]}['a'][0]") == "4");
+      assert(run("'b' in ['a', 'b'] && !('c' in ['a', 'b'])") == "true");
+      assert(run("[1, 2].map(x, x * 2) + [3]") == "[2, 4, 3]");
+      assert(run("{1: 'a', 1: 'b'}") == "error(Failed with repeated key)");
+      assert(run("{[1]: 2}") == "error(unsupported key type)");
+      assert(run("[1, 1 / 0]") == "error(division by zero)");
+      let program = CelProgram.compile("x in [1, 2, 3]") orelse panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("x", new CelInt(2i64));
+      assert(outcome(program, vars) == "true");
+      vars.set("x", new CelInt(4i64));
+      assert(outcome(program, vars) == "false");
     }

@@ -311,3 +311,44 @@ unsigned 64-bit bits, or null for anything else or a value past 2^64 - 1.
         m
       }
     }
+
+## Tests
+
+    test("integer overflow is an error") {
+      assert(isError("9223372036854775807 + 1"));
+      assert(isError("-9223372036854775808 - 1"));
+      assert(isError("-(-9223372036854775808)"));
+      assert(isError("-9223372036854775808 / -1"));
+      assert(run("-9223372036854775808 % -1") == "0");
+      assert(isError("3037000500 * 3037000500"));
+      assert(run("3037000499 * 3037000499") == "9223372030926249001");
+      assert(run("-3037000499 * 3037000499") == "-9223372030926249001");
+      assert(isError("18446744073709551615u + 1u"));
+      assert(isError("0u - 1u"));
+      assert(isError("4294967296u * 4294967296u"));
+      assert(run("4294967295u * 4294967297u") == "18446744073709551615u");
+      assert(run("18446744073709551615u / 10u") == "1844674407370955161u");
+      assert(run("18446744073709551615u % 10u") == "5u");
+      assert(run("18446744073709551615u / 9223372036854775808u") == "1u");
+    }
+
+    test("doubles follow IEEE") {
+      assert(run("1.0 / 0.0") == "double(\"Infinity\")");
+      assert(run("-1.0 / 0.0") == "double(\"-Infinity\")");
+      assert(run("1.0 / -0.0") == "double(\"-Infinity\")");
+      assert(run("0.0 / 0.0") == "double(\"NaN\")");
+      assert(run("double('NaN') == double('NaN')") == "false");
+      assert(run("-0.0 == 0.0") == "true");
+      assert(run("double('NaN') < 1.0 || double('NaN') >= 1.0") == "false");
+    }
+
+    test("string(double) as cel-go formats") {
+      assert(run("string(123.456)") == "\"123.456\"");
+      assert(run("string(-0.0045)") == "\"-0.0045\"");
+      assert(run("string(100000.0)") == "\"100000\"");
+      assert(run("string(1000000.0)") == "\"1e+06\"");
+      assert(run("string(0.0001)") == "\"0.0001\"");
+      assert(run("string(0.00001)") == "\"1e-05\"");
+      assert(run("string(1.5e300)") == "\"1.5e+300\"");
+      assert(run("string(-0.0)") == "\"-0\"");
+    }

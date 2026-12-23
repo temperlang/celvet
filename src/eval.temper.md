@@ -443,3 +443,130 @@ a name without dots.
       let types = args.join(", ", fn (v: CelValue): String { typeName(v) });
       new CelError("found no matching overload for '${name}' applied to '(${types})'")
     }
+
+## Tests
+
+Hand-written checks beside the [conformance suite](conformance.temper.md),
+for what it doesn't cover or covers only through Celvet's own
+literals. Each source file's own tests use these helpers too.
+
+    let noVars = new Map<String, CelValue>([]);
+
+The value of `program` with `vars`, as CEL text, or `error(message)` when
+evaluation throws.
+
+    let outcome(program: CelProgram, vars: Mapped<String, CelValue>): String {
+      do { program.evaluate(vars).toString() } catch (e) { "error(${e.message})" }
+    }
+
+    let run(source: String): String {
+      do {
+        outcome(CelProgram.compile(source), noVars)
+      } catch (e) {
+        when (e) {
+          is CelSyntaxError -> "syntax error at ${e.offset.toString()}: ${e.message}";
+          else -> "compile error";
+        }
+      }
+    }
+
+    let isError(source: String): Boolean { startsWithText(run(source), "error(") }
+
+    test("logic absorbs errors") {
+      assert(run("1/0 == 0 || true") == "true");
+      assert(run("false && 1/0 == 0") == "false");
+      assert(isError("1/0 == 0 && true"));
+      assert(run("[1, 0].exists(x, 1 / x == 1)") == "true");
+      assert(run("[0, 1].all(x, 1 / x == 2)") == "false");
+      assert(isError("[0, 1].exists_one(x, 1 / x == 1)"));
+    }
+
+    test("macros") {
+      assert(run("[1, 2, 3].map(x, x * 2)") == "[2, 4, 6]");
+      assert(run("[1, 2, 3].map(x, x > 1, x * 2)") == "[4, 6]");
+      assert(run("[1, 2, 3].filter(x, x != 2)") == "[1, 3]");
+      assert(run("{'a': 1, 'b': 2}.map(k, k)") == "[\"a\", \"b\"]");
+      assert(run("[[1], [2, 3]].all(l, l.exists(x, x > 0))") == "true");
+      assert(run("has({'a': 1}.a) && !has({'a': 1}.b)") == "true");
+      assert(isError("has(1.a)"));
+    }
+
+    test("variables and containers") {
+      let program = CelProgram.compile("x + y.z", { container: "a.b" }) orelse panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("a.x", new CelInt(1i64));
+      vars.set("x", new CelInt(100i64));
+      vars.set("y.z", new CelInt(2i64));
+      assert(outcome(program, vars) == "3");
+      let missing = CelProgram.compile("nope") orelse panic();
+      assert(outcome(missing, vars) == "error(undeclared reference to 'nope' (in container ''))");
+    }
+
+`CelProgram.compile` throws a `CelSyntaxError`, a `CelvetError`, with
+the message and offset of the first syntax error. A program keeps its
+source text and environment.
+
+    test("compile throws syntax errors") {
+      let offset = do { CelProgram.compile("[1, 2"); -1 } catch (e) {
+        when (e) { is CelSyntaxError -> e.offset; else -> -2 }
+      };
+      assert(offset == 5);
+      let text = do { CelProgram.compile("1 +"); "" } catch (e) {
+        when (e) { is CelSyntaxError -> e.toString(); else -> "" }
+      };
+      assert(text == "unexpected end of input at 3");
+      let program = CelProgram.compile("x", { container: "a" }) orelse panic();
+      assert(program.source == "x");
+      assert(program.env.container == "a" && program.env.macros);
+    }
+
+`evaluate` gives a value, or throws a `CelEvaluationError`, also a
+`CelvetError`, with the message of the error the expression ended in.
+Inside the expression, errors stay values, so `&&`, `||`, and `has`
+still absorb or test them as CEL says, and only one left at the end
+throws.
+
+    test("evaluate throws evaluation errors") {
+      let division = CelProgram.compile("1 / 0") orelse panic();
+      let message = do { division.evaluate(noVars); "" } catch (e) { e.message };
+      assert(message == "division by zero");
+      let root = do { division.evaluate(noVars); false } catch (e) {
+        let error: CelvetError = e;
+        error is CelEvaluationError
+      };
+      assert(root);
+      let absorbed = CelProgram.compile("1 / 0 == 1 || true") orelse panic();
+      assert(outcome(absorbed, noVars) == "true");
+      let tested = CelProgram.compile("has({'a': 1}.b) || 1 / 0 == 1") orelse panic();
+      assert(outcome(tested, noVars) == "error(division by zero)");
+      let missing = CelProgram.compile("x") orelse panic();
+      assert(outcome(missing, noVars) == "error(undeclared reference to 'x' (in container ''))");
+    }
+
+An environment can turn macros off, leaving `has` and the
+comprehension macros as plain calls, which then have no overload.
+
+    test("environment without macros") {
+      assert(run("[1, 2].exists(x, x > 1)") == "true");
+      let plain = CelProgram.compile("[1, 2].exists(x, x > 1)", { macros: false }) orelse panic();
+      assert(startsWithText(outcome(plain, noVars), "error("));
+    }
+
+The README's example.
+
+    test("readme example") {
+      let program = CelProgram.compile("user.age >= 18 && 'admin' in user.roles") orelse panic();
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("user", celMapOf(
+        [new CelString("age"), new CelString("roles")],
+        [new CelInt(42i64), new CelList([new CelString("admin")])],
+      ));
+      assert(outcome(program, vars) == "true");
+      let overflow = CelProgram.compile("9223372036854775807 + 1") orelse panic();
+      let thrown = do { overflow.evaluate(noVars); "" } catch (e) { e.message };
+      assert(thrown == "integer overflow");
+      let absorbed = CelProgram.compile("1 / 0 == 1 || true") orelse panic();
+      assert(outcome(absorbed, noVars) == "true");
+      let release = CelProgram.compile("'release-1.2'.matches('^release-[0-9]+\\\\.[0-9]+$')") orelse panic();
+      assert(outcome(release, noVars) == "true");
+    }
