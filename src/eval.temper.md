@@ -316,7 +316,7 @@ without their argument.
           if (p.code == fnNone) { return if (charge(1)) { costExceeded } else { noOverload(p.name, args) }; }
         }
         let result = callFunction(p.code, p.name, args, p.pattern);
-        if (costLimit != null && charge(callCost(p.code, args))) { return costExceeded; }
+        if (costLimit != null && charge(callCost(p.code, args, result))) { return costExceeded; }
         result
       }
 

@@ -28,6 +28,9 @@ exceeded", once past it, so an untrusted expression can't run long.
   of the size; `in` on a list the list's size; and `matches` `f` of
   the string's size plus 1 times a quarter of the pattern's. `+` on
   lists costs 1.
+- The [strings](ext-strings.temper.md#costs) and
+  [math](ext-math.temper.md#costs) extensions' functions cost as in
+  cel-go's latest versions of them, by sizes too.
 - A comprehension (the macros) costs its parts as they run: the range
   and the accumulator's start, then the condition and step on every
   pass, then the result.
@@ -52,9 +55,12 @@ by its arguments' values, checked or not.
     let traversalFactor = 0.1;
     let regexFactor = 0.25;
 
-What a call of standard function `code` costs, from its arguments.
+What a call of standard function `code` costs, from its arguments
+and, for the extensions, its result.
 
-    let callCost(code: Int, args: List<CelValue>): Int {
+    let callCost(code: Int, args: List<CelValue>, result: CelValue): Int {
+      if (code >= fnMathMax) { return mathCost(code, args); }
+      if (code >= fnCharAt) { return stringsCost(code, args, result); }
       if (args.length == 1) {
         let a = args[0];
         return when (code) {
@@ -408,8 +414,13 @@ field is one of its values.
             minOf(a.minSize, b.minSize), maxOf(a.maxSize, b.maxSize), type, maxOf(a.itemMaxSize, b.itemMaxSize),
           );
         }
-        let result = callResult(name, args);
-        let found = either(hostCost(name, target != null, args.length), standardCost(name, args));
+        let extension = stringsEstimate(name, args) ?? mathEstimate(name, args);
+        let result = extension ?? callResult(name, args);
+        let found = either(hostCost(name, target != null, args.length), if (extension != null) {
+          new CostRange(extension.minCost, extension.maxCost)
+        } else {
+          standardCost(name, args)
+        });
         let own = if (found.min > found.max) { fixedCost(1.0) } else { found };
         // An optional's `or` and `orValue` may not run their argument.
         let least = if (target != null && args.length == 2 && (name == "or" || name == "orValue")) { args[0].minCost } else { min };

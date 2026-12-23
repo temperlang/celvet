@@ -138,6 +138,17 @@ vendored at a pinned commit:
   messages), and cel-go's `optSelect` costs (optional selection costs
   1, as selection does). The zero timestamp, for `ofNonZeroValue`, is
   the epoch, as cel-go documents; its code takes Go's zero time, year 1.
+- **Extensions:** cel-go's strings and math extensions, always on,
+  each in a file of its own ([strings](../src/ext-strings.temper.md),
+  [math](../src/ext-math.temper.md)) with its declarations (cel-go's
+  overload ids), codes, implementations, and costs, so that an
+  environment could later choose among them. Semantics are read from
+  cel-expr/cel-go's `ext/` (6b38501), but where the vendored suite
+  differs, it wins: `indexOf` and `lastIndexOf` past the end are
+  errors, and format errors are worded as the suite has them. A call
+  in a built-in namespace (`strings.quote`, `math.abs`, as
+  `optional.of`) is that function, whatever the namespace's name may
+  mean otherwise.
 - **Protobuf messages** are out of scope. Message literals parse, and
   evaluate to an error. A later object interface (`CelObjectType` and
   `CelObject`, declared fields for the checker, host lookups) gives
@@ -155,13 +166,13 @@ listed by hand in `tests/conformance/skips.toml` (empty now). The goal
 is no backend-specific skips: a case failing in one language and not
 another is a bug.
 
-Today, 1,392 of the suite's 2,923 cases run, and all pass on all seven
+Today, 1,804 of the suite's 2,923 cases run, and all pass on all seven
 backends. Each runs both unchecked and type-checked against its
-declarations, except 65 marked to run unchecked only and 43 that
-only check (their deduced types). The rest are skipped: 817 cases of
-extensions (including `macros2`, the two-variable comprehensions, and
-one `matches` case inside `cel.block`), 709 needing protobuf messages,
-and 5 IANA time zones (question 3).
+declarations, except 106 marked to run unchecked only and 43 that
+only check (their deduced types). The rest are skipped: 402 cases of
+extensions not yet built (including `macros2`, the two-variable
+comprehensions, and one `matches` case inside `cel.block`), 712
+needing protobuf messages, and 5 IANA time zones (question 3).
 
 ## Phases
 
@@ -208,9 +219,20 @@ and 5 IANA time zones (question 3).
    *Optional types done* (2026-12-23): values, functions, syntax,
    chaining, the checker's `optional_type(T)`, with cel-go's overload
    ids; the suite's `optionals` cases but for 11 needing messages, and
-   the 22 optional `type_deduction` cases, pass. Open: whether
-   extensions stay always on, as optionals are, or become options in
-   `CelEnv`, as cel-go's libraries are.
+   the 22 optional `type_deduction` cases, pass.
+   *Extensions always on* (decided 2026-12-23): as optionals are, but
+   each extension in a file of its own, with its declarations, codes,
+   implementations, and costs, so a later `CelEnv` option could
+   choose among them without restructuring (no option yet).
+   *Strings and math done* (2026-12-23): cel-go's strings extension
+   (`charAt` to `format` and `strings.quote`, at the version the suite
+   expects, with format's clauses rounded exactly) and math extension
+   (`math.greatest` and `math.least` as macros, rounding, `abs`,
+   `sign`, the float tests, and the bit operations), with cel-go's
+   overload ids and its latest costs for them; the suite's
+   `string_ext` cases but for 3 needing messages, and all 199
+   `math_ext` cases, pass. Next: lists, sets, encoders, bindings, the
+   two-variable comprehensions, and regex.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
@@ -245,7 +267,8 @@ be an evaluation error, a documented departure from cel-go.
   significant digits where 17 are sometimes needed, so a few doubles
   print differently there; a pure-Temper shortest-digits algorithm
   would remove the dependency. Official implementations disagree here
-  (cel-java uses Java's formatting).
+  (cel-java uses Java's formatting). `format`'s `%s` and `%d` share these
+  digits; its `%f` and `%e` are exact in pure Temper.
 - Syntax errors: the first only, with an offset, line, and column.
 - Error messages are Celvet's own; the suite checks only that an error
   happens.

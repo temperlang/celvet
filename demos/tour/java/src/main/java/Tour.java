@@ -123,6 +123,12 @@ public class Tour {
         run("name.matches('[')", ada);
 
         System.out.println();
+        System.out.println("== String and math extensions");
+        run("'%s is %d, scoring %.2f'.format([name, age, score])", ada);
+        run("tags.join(' & ').upperAscii()", ada);
+        run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada);
+
+        System.out.println();
         System.out.println("== Timestamps and durations");
         run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada);
         run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", ada);

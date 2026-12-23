@@ -7,6 +7,8 @@ those on. `pattern` is a literal pattern for `matches`, compiled with
 the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnMathMax) { return mathFunction(code, name, args); }
+      if (code >= fnCharAt) { return stringsFunction(code, name, args); }
       if (code >= fnOptionalNone) { return optionalFunction(code, name, args); }
       let n = args.length;
       if (n == 1) {
@@ -75,7 +77,10 @@ the program.
     }
 
 Each standard function's code, which the [planner](plan.temper.md)
-looks up once, so calls aren't chosen by name as they run.
+looks up once, so calls aren't chosen by name as they run. The
+extensions' codes come after the standard library's, each in a range
+of its own: the [strings](ext-strings.temper.md) extension's from 100,
+and the [math](ext-math.temper.md) extension's from 200.
 
     let fnNone = 0;
     let fnNot = 1;
@@ -179,6 +184,8 @@ looks up once, so calls aren't chosen by name as they run.
       codes.set("or", fnOr);
       codes.set("orValue", fnOrValue);
       codes.set("_[?_]", fnOptIndex);
+      addStringsCodes(codes);
+      addMathCodes(codes);
       codes.toMap()
     }
 

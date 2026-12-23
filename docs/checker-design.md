@@ -308,6 +308,11 @@ call. Where Celvet still differs:
   at run time; cel-go leaves them unknown, so `==` on them is
   unbounded there.
 - A call whose argument is an error costs 1.
-- cel-go's option to make `has()` free (`PresenceTestHasCost`), its
-  per-overload cost callbacks, and the extensions' costs (phase 4)
-  aren't here; host functions declare a fixed cost instead.
+- cel-go's option to make `has()` free (`PresenceTestHasCost`) and
+  its per-overload cost callbacks aren't here; host functions declare
+  a fixed cost instead.
+- The strings and math extensions cost as cel-go's latest versions
+  of them do (cel-expr/cel-go 6b38501, `ext/strings.go` version 5 and
+  `ext/math.go` version 3, in its default sizing strategy, with tenths
+  rounded up exactly), at run time and in estimates; see
+  [ext-strings.temper.md](../src/ext-strings.temper.md#costs).

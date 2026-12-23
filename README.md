@@ -17,8 +17,10 @@ absorb errors, strings, bytes, lists, maps, `in`, field selection,
 `has`, the comprehension macros, the type conversions, `matches`
 with RE2 patterns, timestamps and durations to the nanosecond,
 in UTC or fixed offsets (IANA time-zone names not yet), and cel-go's
-optional values (`m.?key.orValue('none')`, `[?x]`). Values go to
-and from JSON. All 1,392 conformance cases in reach pass on all
+optional values (`m.?key.orValue('none')`, `[?x]`), and cel-go's
+strings and math extensions (`'%.2f'.format([x])`,
+`math.greatest(a, b)`), always on. Values go to
+and from JSON. All 1,804 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
 It stays beta until Temper's translations reach 1.0, and the API
@@ -237,6 +239,9 @@ expression tree, `parser.temper.md` the lexer, parser, and macros,
 `plan.temper.md` the plan it evaluates, with names and calls resolved
 once, `time.temper.md` timestamps, durations, and time zones,
 `optional.temper.md` optional values,
+`ext-strings.temper.md` and `ext-math.temper.md` the strings and math
+extensions (each with its declarations, codes, and costs, so later an
+environment could choose among them),
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the

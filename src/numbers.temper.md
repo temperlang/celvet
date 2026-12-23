@@ -200,16 +200,66 @@ algorithm would make this independent of the host; Lua's runtime gives
       if (x == Infinity) { return "+Inf"; }
       if (x == -Infinity) { return "-Inf"; }
       if (isZero(x)) { return if (isNegativeZero(x)) { "-0" } else { "0" }; }
+      let d = shortestDigits(x);
+      let body = d.digits;
+      let sign = if (x < 0.0) { "-" } else { "" };
+      let exp = d.point - 1;
+      if (exp < -4 || exp >= 6) {
+        let first = body.slice(String.begin, body.next(String.begin));
+        let rest = body.slice(body.next(String.begin), body.end);
+        let mantissa = if (rest == "") { first } else { "${first}.${rest}" };
+        let expSign = if (exp < 0) { "-" } else { "+" };
+        let expDigits = (if (exp < 0) { -exp } else { exp }).toString();
+        let padded = if (expDigits.countBetween(String.begin, expDigits.end) < 2) { "0${expDigits}" } else { expDigits };
+        return "${sign}${mantissa}e${expSign}${padded}";
+      }
+      "${sign}${pointAt(body, d.point)}"
+    }
+
+A finite double as Go's `strconv.FormatFloat(x, 'f', -1, 64)` writes
+it, which cel-go's `format` uses: the same shortest digits, never in
+exponent form (`1000000`, `0.0000001`).
+
+    let positionalDouble(x: Float64): String {
+      if (isZero(x)) { return if (isNegativeZero(x)) { "-0" } else { "0" }; }
+      let d = shortestDigits(x);
+      let sign = if (x < 0.0) { "-" } else { "" };
+      "${sign}${pointAt(d.digits, d.point)}"
+    }
+
+Digits `body` with the decimal point after the first `point` of them,
+padded with zeros: `pointAt("15", 1)` is `1.5`, `pointAt("15", -1)`
+`0.015`, `pointAt("15", 3)` `150`.
+
+    let pointAt(body: String, point: Int): String {
+      let nd = body.countBetween(String.begin, body.end);
+      if (point <= 0) {
+        return "0.${zeros(-point)}${body}";
+      }
+      if (point >= nd) {
+        return "${body}${zeros(point - nd)}";
+      }
+      let cut = body.step(String.begin, point);
+      "${body.slice(String.begin, cut)}.${body.slice(cut, body.end)}"
+    }
+
+A nonzero finite double's shortest digits, from the host, without
+leading or trailing zeros, and where its decimal point goes: `1.5e-3`
+is `15` with the point at -2.
+
+    class DecimalDigits(public digits: String, public point: Int) {}
+
+    let shortestDigits(x: Float64): DecimalDigits {
       let text = x.abs().toString();
       let digits = new StringBuilder();
-      var pointAt = -1;
+      var pointIndex = -1;
       var count = 0;
       var exponent = 0;
       var i = String.begin;
       while (text.hasIndex(i)) {
         let c = text[i];
         if (c == char'.') {
-          pointAt = count;
+          pointIndex = count;
         } else if (c == char'e' || c == char'E') {
           // Read by hand: hosts disagree on whether `toInt32` takes a `+`.
           var j = text.next(i);
@@ -230,11 +280,11 @@ algorithm would make this independent of the host; Lua's runtime gives
         }
         i = text.next(i);
       }
-      if (pointAt < 0) { pointAt = count; }
+      if (pointIndex < 0) { pointIndex = count; }
       // Strip leading and trailing zeros, keeping the decimal point's place.
       let all = digits.toString();
       var start = String.begin;
-      var dp = pointAt + exponent;
+      var dp = pointIndex + exponent;
       while (all.hasIndex(start) && all[start] == char'0') {
         start = all.next(start);
         dp -= 1;
@@ -243,26 +293,7 @@ algorithm would make this independent of the host; Lua's runtime gives
       while (body != "" && body[body.prev(body.end)] == char'0') {
         body = body.slice(String.begin, body.prev(body.end));
       }
-      let sign = if (x < 0.0) { "-" } else { "" };
-      let nd = body.countBetween(String.begin, body.end);
-      let exp = dp - 1;
-      if (exp < -4 || exp >= 6) {
-        let first = body.slice(String.begin, body.next(String.begin));
-        let rest = body.slice(body.next(String.begin), body.end);
-        let mantissa = if (rest == "") { first } else { "${first}.${rest}" };
-        let expSign = if (exp < 0) { "-" } else { "+" };
-        let expDigits = (if (exp < 0) { -exp } else { exp }).toString();
-        let padded = if (expDigits.countBetween(String.begin, expDigits.end) < 2) { "0${expDigits}" } else { expDigits };
-        return "${sign}${mantissa}e${expSign}${padded}";
-      }
-      if (dp <= 0) {
-        return "${sign}0.${zeros(-dp)}${body}";
-      }
-      if (dp >= nd) {
-        return "${sign}${body}${zeros(dp - nd)}";
-      }
-      let cut = body.step(String.begin, dp);
-      "${sign}${body.slice(String.begin, cut)}.${body.slice(cut, body.end)}"
+      new DecimalDigits(body, dp)
     }
 
     let zeros(n: Int): String {

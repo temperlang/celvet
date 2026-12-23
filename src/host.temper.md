@@ -23,9 +23,9 @@ Overloads of one function must not overlap after type erasure, as the
 language definition requires, so that a value's type picks at most
 one: list and map types lose their parameters, and `dyn` and type
 parameters match anything. Ids name overloads across all functions, so
-two may not share one, the standard library's included. Compiling in
-an environment whose declarations break either rule throws a
-`CelDeclarationError`.
+two may not share one, the standard library's and the extensions'
+included. Compiling in an environment whose declarations break either
+rule throws a `CelDeclarationError`.
 
     export class CelDeclarationError(
       public message: String,
@@ -74,7 +74,7 @@ Whether a parameter type takes any value: `dyn`, or a type parameter.
 
     let standardOverloads: Map<String, List<CelOverload>> = doPure {
       let functions = new MapBuilder<String, ListBuilder<CelOverload>>();
-      for (let f of standardFunctions) { addOverloads(functions, f); }
+      for (let f of builtinFunctions) { addOverloads(functions, f); }
       let out = new MapBuilder<String, List<CelOverload>>();
       for (let entry of functions.toList()) { out.set(entry.key, entry.value.toList()); }
       out.toMap()
@@ -82,7 +82,7 @@ Whether a parameter type takes any value: `dyn`, or a type parameter.
 
     let standardIds: Map<String, Boolean> = doPure {
       let out = new MapBuilder<String, Boolean>();
-      for (let f of standardFunctions) {
+      for (let f of builtinFunctions) {
         for (let o of f.overloads) { out.set(o.id, true); }
       }
       out.toMap()

@@ -825,9 +825,19 @@ levels higher than its arguments.
 
       private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
         let n = args.length;
-        if (isOptionalNamespace(target) && isOneOf(name, ["of", "none", "ofNonZeroValue"])) {
-          try rise(below, target.offset);
-          return new CelCall(target.offset, null, "optional.${name}", args);
+        let space = namespaceOf(target);
+        if (space != null) {
+          let full = "${space}.${name}";
+          if (macros && (full == "math.greatest" || full == "math.least")) {
+            let problem = mathMacroProblem(target.offset, name, args);
+            if (problem != null) { throw failAt(problem.message, problem.offset); }
+            try rise(below + 1, target.offset);
+            return mathMacro(target.offset, name, args);
+          }
+          if (functionCodes.has(full)) {
+            try rise(below, target.offset);
+            return new CelCall(target.offset, null, full, args);
+          }
         }
         if (macros && (name == "optMap" || name == "optFlatMap") && n == 2) {
           return try optionalMacro(offset, target, name == "optMap", args, below);
@@ -926,12 +936,18 @@ four levels higher than its arguments.
       }
     }
 
-Whether `target` is the `optional` namespace, of `optional.of(x)`.
+The namespace `target` names, as `optional` in `optional.of(x)`, or
+null. A call of a built-in function in a namespace
+(`optional.of`, `strings.quote`, `math.abs`) is that function, whatever
+the namespace's name may mean otherwise, as cel-go resolves a
+namespaced function before a variable; and with macros,
+`math.greatest(...)` and `math.least(...)` are the
+[math](ext-math.temper.md#the-macros) extension's macros.
 
-    let isOptionalNamespace(target: CelExpr): Boolean {
+    let namespaceOf(target: CelExpr): String? {
       when (target) {
-        is CelIdent -> target.name == "optional" || target.name == ".optional";
-        else -> false;
+        is CelIdent -> if (startsWithText(target.name, ".")) { withoutDot(target.name) } else { target.name };
+        else -> null;
       }
     }
 

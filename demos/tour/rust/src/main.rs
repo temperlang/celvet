@@ -142,6 +142,12 @@ fn main() {
     run("name.matches('[')", &ada, None);
 
     println!();
+    println!("== String and math extensions");
+    run("'%s is %d, scoring %.2f'.format([name, age, score])", &ada, None);
+    run("tags.join(' & ').upperAscii()", &ada, None);
+    run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", &ada, None);
+
+    println!();
     println!("== Timestamps and durations");
     run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", &ada, None);
     run("timestamp('2009-02-13T23:31:30Z').getHours('+05:30')", &ada, None);

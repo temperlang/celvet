@@ -39,7 +39,7 @@ checked only), and checked, its result type must be its
 | logic | 30 | 30 |  |
 | macros | 44 | 44 |  |
 | macros2 | 46 | 0 | extension library: phase 4 (46) |
-| math_ext | 199 | 0 | extension library: phase 4 (199) |
+| math_ext | 199 | 199 |  |
 | namespace | 14 | 14 |  |
 | network_ext | 69 | 0 | extension library: phase 4 (69) |
 | optionals | 112 | 101 | protobuf messages: out of scope (11) |
@@ -51,10 +51,10 @@ checked only), and checked, its result type must be its
 | regex_ext | 56 | 0 | extension library: phase 4 (56) |
 | sets_ext | 112 | 0 | extension library: phase 4 (112) |
 | string | 51 | 51 |  |
-| string_ext | 216 | 0 | extension library: phase 4 (216) |
+| string_ext | 216 | 213 | protobuf messages: out of scope (3) |
 | timestamps | 94 | 89 | IANA time zones: not yet (5) |
 | type_deduction | 106 | 69 | protobuf messages: out of scope (37) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 1392 | 1531 |
+| **all** | 2923 | 1804 | 1119 |
 <!-- /table -->

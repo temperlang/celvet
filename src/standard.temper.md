@@ -178,6 +178,20 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
       fun("getMilliseconds", timeParts("timestamp_to_milliseconds", "duration_to_milliseconds")),
     ];
 
+Every function built in: the standard library's, then each extension
+library's, which are always on. Each extension keeps its declarations,
+codes, implementations, and costs in a file of its own
+([strings](ext-strings.temper.md), [math](ext-math.temper.md)), so an
+environment could later choose among them.
+
+    let builtinFunctions: List<CelFunction> = doPure {
+      let out = new ListBuilder<CelFunction>();
+      out.addAll(standardFunctions);
+      out.addAll(stringsFunctions);
+      out.addAll(mathFunctions);
+      out.toList()
+    };
+
 A timestamp accessor's two overloads, in UTC and with a time zone
 (`id_with_tz`, but for cel-go's `timestamp_to_seconds_tz`), and with
 a duration's too.

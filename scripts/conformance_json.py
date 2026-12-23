@@ -50,8 +50,8 @@ OUT = ROOT / "tests" / "conformance"
 # Suites of extensions Celvet doesn't have yet (docs/plan.md, phase 4).
 EXTENSIONS = {
     # macros2 is cel-go's two-variable comprehensions extension.
-    "bindings_ext", "block_ext", "macros2", "encoders_ext", "lists_ext", "math_ext", "network_ext",
-    "proto2_ext", "regex_ext", "sets_ext", "string_ext",
+    "bindings_ext", "block_ext", "macros2", "encoders_ext", "lists_ext", "network_ext",
+    "proto2_ext", "regex_ext", "sets_ext",
 }
 REASONS = {
     "extension": "extension library: phase 4",

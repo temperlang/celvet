@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "-5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/unary_positive",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_same_args",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_with_decimal",
@@ -56,8 +53,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_with_uint",
@@ -70,8 +66,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_first_arg_greater",
@@ -84,8 +79,7 @@
    "type": "",
    "expect": {
     "value": "3"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_second_arg_greater",
@@ -98,8 +92,7 @@
    "type": "",
    "expect": {
     "value": "5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_first_arg_int_max",
@@ -112,8 +105,7 @@
    "type": "",
    "expect": {
     "value": "9223372036854775807"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_second_arg_int_max",
@@ -126,8 +118,7 @@
    "type": "",
    "expect": {
     "value": "9223372036854775807"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_first_arg_int_min",
@@ -140,8 +131,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/binary_second_arg_int_min",
@@ -154,8 +144,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_same_args",
@@ -168,8 +157,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_with_decimal",
@@ -182,8 +170,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_with_uint",
@@ -196,8 +183,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_first_arg_greatest",
@@ -210,8 +196,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_third_arg_greatest",
@@ -224,8 +209,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_with_negatives",
@@ -238,8 +222,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_int_max",
@@ -252,8 +235,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/ternary_int_min",
@@ -266,8 +248,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/quaternary_mixed",
@@ -280,8 +261,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/quaternary_mixed_array",
@@ -294,8 +274,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_int_result/quaternary_mixed_dyn_array",
@@ -308,8 +287,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/unary_negative",
@@ -322,8 +300,7 @@
    "type": "",
    "expect": {
     "value": "-5.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/unary_positive",
@@ -336,8 +313,7 @@
    "type": "",
    "expect": {
     "value": "5.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_same_args",
@@ -350,8 +326,7 @@
    "type": "",
    "expect": {
     "value": "1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_with_int",
@@ -364,8 +339,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_with_uint",
@@ -378,8 +352,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_first_arg_greater",
@@ -392,8 +365,7 @@
    "type": "",
    "expect": {
     "value": "5.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_second_arg_greater",
@@ -406,8 +378,7 @@
    "type": "",
    "expect": {
     "value": "3.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_first_arg_double_max",
@@ -420,8 +391,7 @@
    "type": "",
    "expect": {
     "value": "1.797693e+308"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_second_arg_double_max",
@@ -434,8 +404,7 @@
    "type": "",
    "expect": {
     "value": "1.797693e+308"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_first_arg_double_min",
@@ -448,8 +417,7 @@
    "type": "",
    "expect": {
     "value": "1.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/binary_second_arg_double_min",
@@ -462,8 +430,7 @@
    "type": "",
    "expect": {
     "value": "1.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_same_args",
@@ -476,8 +443,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_with_int",
@@ -490,8 +456,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_with_uint",
@@ -504,8 +469,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_first_arg_greatest",
@@ -518,8 +482,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_third_arg_greatest",
@@ -532,8 +495,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_with_negatives",
@@ -546,8 +508,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_double_max",
@@ -560,8 +521,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/ternary_double_min",
@@ -574,8 +534,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/quaternary_mixed",
@@ -588,8 +547,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/quaternary_mixed_array",
@@ -602,8 +560,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_double_result/quaternary_mixed_dyn_array",
@@ -616,8 +573,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/unary",
@@ -630,8 +586,7 @@
    "type": "",
    "expect": {
     "value": "5u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/binary_same_args",
@@ -644,8 +599,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/binary_with_decimal",
@@ -658,8 +612,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/binary_with_int",
@@ -672,8 +625,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/binary_first_arg_greater",
@@ -686,8 +638,7 @@
    "type": "",
    "expect": {
     "value": "5u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/binary_second_arg_greater",
@@ -700,8 +651,7 @@
    "type": "",
    "expect": {
     "value": "3u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/binary_first_arg_uint_max",
@@ -714,8 +664,7 @@
    "type": "",
    "expect": {
     "value": "18446744073709551615u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/binary_second_arg_uint_max",
@@ -728,8 +677,7 @@
    "type": "",
    "expect": {
     "value": "18446744073709551615u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/ternary_same_args",
@@ -742,8 +690,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/ternary_with_decimal",
@@ -756,8 +703,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/ternary_with_int",
@@ -770,8 +716,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/ternary_first_arg_greatest",
@@ -784,8 +729,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/ternary_third_arg_greatest",
@@ -798,8 +742,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/ternary_int_max",
@@ -812,8 +755,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/quaternary_mixed",
@@ -826,8 +768,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/quaternary_mixed_array",
@@ -840,8 +781,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "greatest_uint_result/quaternary_mixed_dyn_array",
@@ -854,8 +794,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/unary_negative",
@@ -868,8 +807,7 @@
    "type": "",
    "expect": {
     "value": "-5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/unary_positive",
@@ -882,8 +820,7 @@
    "type": "",
    "expect": {
     "value": "5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_same_args",
@@ -896,8 +833,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_with_decimal",
@@ -910,8 +846,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_with_uint",
@@ -924,8 +859,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_first_arg_least",
@@ -938,8 +872,7 @@
    "type": "",
    "expect": {
     "value": "-3"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_second_arg_least",
@@ -952,8 +885,7 @@
    "type": "",
    "expect": {
     "value": "-7"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_first_arg_int_max",
@@ -966,8 +898,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_second_arg_int_max",
@@ -980,8 +911,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_first_arg_int_min",
@@ -994,8 +924,7 @@
    "type": "",
    "expect": {
     "value": "-9223372036854775808"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/binary_second_arg_int_min",
@@ -1008,8 +937,7 @@
    "type": "",
    "expect": {
     "value": "-9223372036854775808"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_same_args",
@@ -1022,8 +950,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_with_decimal",
@@ -1036,8 +963,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_with_uint",
@@ -1050,8 +976,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_first_arg_least",
@@ -1064,8 +989,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_third_arg_least",
@@ -1078,8 +1002,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_with_negatives",
@@ -1092,8 +1015,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_int_max",
@@ -1106,8 +1028,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/ternary_int_min",
@@ -1120,8 +1041,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/quaternary_mixed",
@@ -1134,8 +1054,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/quaternary_mixed_array",
@@ -1148,8 +1067,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_int_result/quaternary_mixed_dyn_array",
@@ -1162,8 +1080,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/unary_negative",
@@ -1176,8 +1093,7 @@
    "type": "",
    "expect": {
     "value": "-5.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/unary_positive",
@@ -1190,8 +1106,7 @@
    "type": "",
    "expect": {
     "value": "5.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_same_args",
@@ -1204,8 +1119,7 @@
    "type": "",
    "expect": {
     "value": "1.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_with_int",
@@ -1218,8 +1132,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_with_uint",
@@ -1232,8 +1145,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_first_arg_least",
@@ -1246,8 +1158,7 @@
    "type": "",
    "expect": {
     "value": "-3.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_second_arg_least",
@@ -1260,8 +1171,7 @@
    "type": "",
    "expect": {
     "value": "-7.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_first_arg_double_max",
@@ -1274,8 +1184,7 @@
    "type": "",
    "expect": {
     "value": "1.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_second_arg_double_max",
@@ -1288,8 +1197,7 @@
    "type": "",
    "expect": {
     "value": "1.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_first_arg_double_min",
@@ -1302,8 +1210,7 @@
    "type": "",
    "expect": {
     "value": "-1.797693e+308"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/binary_second_arg_double_min",
@@ -1316,8 +1223,7 @@
    "type": "",
    "expect": {
     "value": "-1.797693e+308"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_same_args",
@@ -1330,8 +1236,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_with_int",
@@ -1344,8 +1249,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_with_uint",
@@ -1358,8 +1262,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_first_arg_least",
@@ -1372,8 +1275,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_third_arg_least",
@@ -1386,8 +1288,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_with_negatives",
@@ -1400,8 +1301,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_double_max",
@@ -1414,8 +1314,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/ternary_double_min",
@@ -1428,8 +1327,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/quaternary_mixed",
@@ -1442,8 +1340,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/quaternary_mixed_array",
@@ -1456,8 +1353,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_double_result/quaternary_mixed_dyn_array",
@@ -1470,8 +1366,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/unary",
@@ -1484,8 +1379,7 @@
    "type": "",
    "expect": {
     "value": "5u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/binary_same_args",
@@ -1498,8 +1392,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/binary_with_decimal",
@@ -1512,8 +1405,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/binary_with_int",
@@ -1526,8 +1418,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/binary_first_arg_least",
@@ -1540,8 +1431,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/binary_second_arg_least",
@@ -1554,8 +1444,7 @@
    "type": "",
    "expect": {
     "value": "2u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/binary_first_arg_uint_max",
@@ -1568,8 +1457,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/binary_second_arg_uint_max",
@@ -1582,8 +1470,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/ternary_same_args",
@@ -1596,8 +1483,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/ternary_with_decimal",
@@ -1610,8 +1496,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/ternary_with_int",
@@ -1624,8 +1509,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/ternary_first_arg_least",
@@ -1638,8 +1522,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/ternary_third_arg_least",
@@ -1652,8 +1535,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/ternary_uint_max",
@@ -1666,8 +1548,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/quaternary_mixed",
@@ -1680,8 +1561,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/quaternary_mixed_array",
@@ -1694,8 +1574,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "least_uint_result/quaternary_mixed_dyn_array",
@@ -1708,8 +1587,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "ceil/negative",
@@ -1722,8 +1600,7 @@
    "type": "",
    "expect": {
     "value": "-1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "ceil/positive",
@@ -1736,8 +1613,7 @@
    "type": "",
    "expect": {
     "value": "2.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "ceil/dyn_error",
@@ -1752,8 +1628,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "floor/negative",
@@ -1766,8 +1641,7 @@
    "type": "",
    "expect": {
     "value": "-2.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "floor/positive",
@@ -1780,8 +1654,7 @@
    "type": "",
    "expect": {
     "value": "1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "floor/dyn_error",
@@ -1796,8 +1669,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round/negative_down",
@@ -1810,8 +1682,7 @@
    "type": "",
    "expect": {
     "value": "-2.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round/negative_up",
@@ -1824,8 +1695,7 @@
    "type": "",
    "expect": {
     "value": "-1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round/negative_mid",
@@ -1838,8 +1708,7 @@
    "type": "",
    "expect": {
     "value": "-2.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round/positive_down",
@@ -1852,8 +1721,7 @@
    "type": "",
    "expect": {
     "value": "1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round/positive_up",
@@ -1866,8 +1734,7 @@
    "type": "",
    "expect": {
     "value": "2.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round/nan",
@@ -1880,8 +1747,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "round/dyn_error",
@@ -1896,8 +1762,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "trunc/negative",
@@ -1910,8 +1775,7 @@
    "type": "",
    "expect": {
     "value": "-1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "trunc/positive",
@@ -1924,8 +1788,7 @@
    "type": "",
    "expect": {
     "value": "1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "trunc/nan",
@@ -1938,8 +1801,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "trunc/dyn_error",
@@ -1954,8 +1816,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "abs/uint",
@@ -1968,8 +1829,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "abs/positive_int",
@@ -1982,8 +1842,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "abs/negative_int",
@@ -1996,8 +1855,7 @@
    "type": "",
    "expect": {
     "value": "11"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "abs/positive_double",
@@ -2010,8 +1868,7 @@
    "type": "",
    "expect": {
     "value": "1.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "abs/negative_double",
@@ -2024,8 +1881,7 @@
    "type": "",
    "expect": {
     "value": "11.5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "abs/int_overflow",
@@ -2040,8 +1896,7 @@
     "error": [
      "overflow"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/positive_uint",
@@ -2054,8 +1909,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/zero_uint",
@@ -2068,8 +1922,7 @@
    "type": "",
    "expect": {
     "value": "0u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/positive_int",
@@ -2082,8 +1935,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/negative_int",
@@ -2096,8 +1948,7 @@
    "type": "",
    "expect": {
     "value": "-1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/zero_int",
@@ -2110,8 +1961,7 @@
    "type": "",
    "expect": {
     "value": "0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/positive_double",
@@ -2124,8 +1974,7 @@
    "type": "",
    "expect": {
     "value": "1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/negative_double",
@@ -2138,8 +1987,7 @@
    "type": "",
    "expect": {
     "value": "-1.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/zero_double",
@@ -2152,8 +2000,7 @@
    "type": "",
    "expect": {
     "value": "0.0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "sign/dyn_error",
@@ -2168,8 +2015,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isNaN/true",
@@ -2182,8 +2028,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isNaN/false",
@@ -2196,8 +2041,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isNaN/dyn_error",
@@ -2212,8 +2056,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isInf/true",
@@ -2226,8 +2069,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isInf/false",
@@ -2240,8 +2082,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isInf/dyn_error",
@@ -2256,8 +2097,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isFinite/true",
@@ -2270,8 +2110,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isFinite/false_nan",
@@ -2284,8 +2123,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isFinite/false_inf",
@@ -2298,8 +2136,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "isFinite/dyn_error",
@@ -2314,8 +2151,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_and/int_int_non_intersect",
@@ -2328,8 +2164,7 @@
    "type": "",
    "expect": {
     "value": "0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_and/int_int_intersect",
@@ -2342,8 +2177,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_and/int_int_intersect_neg",
@@ -2356,8 +2190,7 @@
    "type": "",
    "expect": {
     "value": "1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_and/uint_uint_non_intersect",
@@ -2370,8 +2203,7 @@
    "type": "",
    "expect": {
     "value": "0u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_and/uint_uint_intersect",
@@ -2384,8 +2216,7 @@
    "type": "",
    "expect": {
     "value": "1u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_and/int_dyn_error",
@@ -2400,8 +2231,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_or/int_int_positive",
@@ -2414,8 +2244,7 @@
    "type": "",
    "expect": {
     "value": "3"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_or/int_int_positive_negative",
@@ -2428,8 +2257,7 @@
    "type": "",
    "expect": {
     "value": "-2"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_or/uint_uint",
@@ -2442,8 +2270,7 @@
    "type": "",
    "expect": {
     "value": "5u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_or/dyn_int_error",
@@ -2458,8 +2285,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_xor/int_int_positive",
@@ -2472,8 +2298,7 @@
    "type": "",
    "expect": {
     "value": "2"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_xor/int_int_positive_negative",
@@ -2486,8 +2311,7 @@
    "type": "",
    "expect": {
     "value": "-6"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_xor/uint_uint",
@@ -2500,8 +2324,7 @@
    "type": "",
    "expect": {
     "value": "2u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_xor/dyn_dyn_error",
@@ -2516,8 +2339,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_not/int_positive",
@@ -2530,8 +2352,7 @@
    "type": "",
    "expect": {
     "value": "-2"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_not/int_negative",
@@ -2544,8 +2365,7 @@
    "type": "",
    "expect": {
     "value": "0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_not/int_zero",
@@ -2558,8 +2378,7 @@
    "type": "",
    "expect": {
     "value": "-1"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_not/uint_positive",
@@ -2572,8 +2391,7 @@
    "type": "",
    "expect": {
     "value": "18446744073709551614u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_not/uint_zero",
@@ -2586,8 +2404,7 @@
    "type": "",
    "expect": {
     "value": "18446744073709551615u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_not/dyn_error",
@@ -2602,8 +2419,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_left/int",
@@ -2616,8 +2432,7 @@
    "type": "",
    "expect": {
     "value": "4"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_left/int_large_shift",
@@ -2630,8 +2445,7 @@
    "type": "",
    "expect": {
     "value": "0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_left/int_negative_large_shift",
@@ -2644,8 +2458,7 @@
    "type": "",
    "expect": {
     "value": "0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_left/uint",
@@ -2658,8 +2471,7 @@
    "type": "",
    "expect": {
     "value": "4u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_left/uint_large_shift",
@@ -2672,8 +2484,7 @@
    "type": "",
    "expect": {
     "value": "0u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_left/bad_shift",
@@ -2688,8 +2499,7 @@
     "error": [
      "negative offset"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_left/dyn_int_error",
@@ -2704,8 +2514,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/int",
@@ -2718,8 +2527,7 @@
    "type": "",
    "expect": {
     "value": "256"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/int_large_shift",
@@ -2732,8 +2540,7 @@
    "type": "",
    "expect": {
     "value": "0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/int_negative",
@@ -2746,8 +2553,7 @@
    "type": "",
    "expect": {
     "value": "2305843009213693824"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/int_negative_large_shift",
@@ -2760,8 +2566,7 @@
    "type": "",
    "expect": {
     "value": "0"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/uint",
@@ -2774,8 +2579,7 @@
    "type": "",
    "expect": {
     "value": "256u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/uint_large_shift",
@@ -2788,8 +2592,7 @@
    "type": "",
    "expect": {
     "value": "0u"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/bad_shift",
@@ -2804,8 +2607,7 @@
     "error": [
      "negative offset"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "bit_shift_right/dyn_int_error",
@@ -2820,8 +2622,7 @@
     "error": [
      "no such overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   }
  ]
 }

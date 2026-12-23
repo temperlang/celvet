@@ -118,7 +118,7 @@ name has `%`), which its arguments bind.
         for (let v of standardVariables) { variables.set(v.name, v.type); }
         for (let v of declarations.variables) { variables.set(v.name, v.type); }
         let functions = new MapBuilder<String, ListBuilder<CelOverload>>();
-        for (let f of standardFunctions) { addOverloads(functions, f); }
+        for (let f of builtinFunctions) { addOverloads(functions, f); }
         for (let f of declarations.functions) { addOverloads(functions, f); }
         let frozen = new MapBuilder<String, List<CelOverload>>();
         for (let entry of functions.toList()) { frozen.set(entry.key, entry.value.toList()); }
