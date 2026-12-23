@@ -63,7 +63,8 @@ vendored at a pinned commit:
   `CelProgram.compile(source, env)` gives a program or throws, and
   `program.evaluate(vars)` gives a value or throws (see question 1).
 - **Declared errors:** Celvet's are under one root, `CelvetError`. The
-  parser throws a `CelSyntaxError` (message and offset), which
+  parser throws a `CelSyntaxError` (message, offset, line, and
+  column), which
   `CelProgram.compile` passes on, as it does the checker's
   `CelCheckError`, with every type error and its line and column.
   `evaluate` throws a `CelEvaluationError` (message) when the result
@@ -149,8 +150,12 @@ one `matches` case inside `cel.block`), 700 needing protobuf messages,
    declared with cel-go's overload ids, gradual typing with type
    parameters, every error at once with lines and columns, and
    `resultType`; the suite's 21 checker-only cases that need neither
-   protobuf nor optionals pass. Next: binding host functions at
-   evaluation, the planner, and cost.
+   protobuf nor optionals pass.
+   *Host functions and cost done* (2026-12-23): implementations bound
+   by overload id at evaluation, namespaced names, overlap checks;
+   line and column on syntax errors; static cost estimates and a
+   runtime cost limit with Celvet's own model. Next: the planner (names
+   and overloads bound once), cel-go's cost constants, and unknowns.
 4. **Extensions and Kubernetes:** cel-go's extensions (strings, math,
    lists, sets, encoders, optionals, bindings, two-variable
    comprehensions, regex; see [below](#the-regex-extension)), then
@@ -191,7 +196,7 @@ be an evaluation error, a documented departure from cel-go.
   print differently there; a pure-Temper shortest-digits algorithm
   would remove the dependency. Official implementations disagree here
   (cel-java uses Java's formatting).
-- Syntax errors: the first only, with an offset in code points.
+- Syntax errors: the first only, with an offset, line, and column.
 - Error messages are Celvet's own; the suite checks only that an error
   happens.
 - Nesting is limited to 100, in brackets and in the parsed tree, so a

@@ -17,9 +17,8 @@ absorb errors, strings, bytes, lists, maps, `in`, field selection,
 `has`, the comprehension macros, the type conversions, and `matches`
 with RE2 patterns. All 1,175 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). Timestamps and durations come
-next; the type checker is in (phase 3), with cost limits and partial
-evaluation to come. It stays beta
-until Temper's translations reach 1.0, and the API will change.
+next; the type checker, host functions, and cost limits are in
+(phase 3), with partial evaluation to come. It stays beta until Temper's translations reach 1.0, and the API will change.
 
 ## Example
 
@@ -93,9 +92,31 @@ variables from their own data with the value classes
 (`new CelString("Ada")`), `celStringList` from a list of strings, and
 `celStringMap` from a map with string keys, in the map's order.
 
+A host adds functions by declaring them (a `CelFunction` named, say,
+`acme.greet`, with `CelOverload`s, each with an id) and passing their
+implementations to `evaluate(vars, functions)`, keyed by overload id;
+each is a function from the arguments, a receiver's first, to a
+`CelValue` (a `CelError` is an error value). Calls find namespaced
+names through the container, as variables are found. With a
+`costLimit` in the environment, evaluation stops with a
+`CelEvaluationError` once it costs more, and `estimateCost()` gives a
+checked program's least and most cost, from variables' declared
+`maxSize`s ([the model](src/cost.temper.md)). Syntax and check errors
+both carry an offset, line, and column, and `format()` them as cel-go
+does.
+
 Every language calls it the same way: `CelProgram.compile` in C++,
 Java, JavaScript, Lua, and Python, `CelProgram.Compile` in C#, and
 `CelProgram::compile` in Rust, with `None` for the default environment.
+Property bags (`CelEnv`, `CelDeclarations`, `CelVariable`) take
+names as keyword or named arguments in Python and C#, as object
+literals through `CelEnv.new({...})` in JavaScript, and as builders in
+Java (`new CelEnv.Builder().container("acme").build()`) and Rust
+(`celvet::builders::CelEnvBuilder {}.options().container(...).build()`,
+required settings in the struct). C++ and Lua take settings in order,
+`nullptr` or `nil` for those left out (`container`, `macros`,
+`declarations`, `costLimit`); that's Temper's translation, not
+Celvet's, and the tours show each.
 
 A [tour](demos/README.md) uses Celvet from each language, from
 variables of every kind to an access policy, with identical output.

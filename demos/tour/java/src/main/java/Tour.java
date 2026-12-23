@@ -5,14 +5,20 @@
 // all print the same text. See demos/README.md for how to run them.
 
 import celvet.CelBool;
+import celvet.CelDeclarations;
 import celvet.CelDouble;
 import celvet.CelEnv;
 import celvet.CelEvaluationException;
+import celvet.CelFunction;
+import celvet.CelImplementation;
 import celvet.CelInt;
+import celvet.CelOverload;
 import celvet.CelProgram;
 import celvet.CelString;
 import celvet.CelSyntaxException;
+import celvet.CelTypeSpec;
 import celvet.CelValue;
+import celvet.CelVariable;
 import celvet.CelvetGlobal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -111,6 +117,25 @@ public class Tour {
         System.out.println();
         System.out.println("== Names in a container");
         run("limit * 2", Map.of("acme.limit", new CelInt(10)), new CelEnv.Builder().container("acme").build());
+
+        System.out.println();
+        System.out.println("== A host function, declared and checked");
+        // The checker knows `name` and `acme.greet`; the implementation is
+        // bound to the overload's id when the program runs.
+        var text = CelTypeSpec.getStringType();
+        var greeting = new CelEnv.Builder().declarations(new CelDeclarations(
+            List.of(new CelVariable("name", text)),
+            List.of(new CelFunction("acme.greet", List.of(new CelOverload("acme_greet_string", List.of(text), text))))
+        )).build();
+        try {
+            var greet = CelProgram.compile("acme.greet(name)", greeting);
+            System.out.println("> " + greet.getSource());
+            System.out.println(greet.getResultType() + ", cost " + greet.estimateCost());
+            CelImplementation hello = callArgs -> new CelString("Hello, " + ((CelString) callArgs.get(0)).getValue() + "!");
+            System.out.println(greet.evaluate(Map.of("name", new CelString("Ada")), Map.of("acme_greet_string", hello)));
+        } catch (Exception error) {
+            throw new RuntimeException(error);
+        }
 
         System.out.println();
         System.out.println("== An access policy, compiled once");

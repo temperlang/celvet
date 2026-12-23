@@ -25,7 +25,9 @@ compiling stays public (decision 1).
   time), calls bound to their overloads (no dispatch on argument types
   where the checker fixed them), and constant subtrees folded, as list
   and map literals already are. An unchecked program plans too, with
-  dynamic dispatch, so there's one evaluator.
+  dynamic dispatch, so there's one evaluator. *Not built yet:* today
+  only call names are resolved ahead (for host functions), and the
+  evaluator walks the checked tree.
 - **The checked tree stays private,** as the parsed tree is. A program
   adds one public member: `resultType`, the expression's static type
   (`dyn` when unchecked).
@@ -132,17 +134,49 @@ same expression and inputs cost the same in every language.
   exceeded") once over the environment's `costLimit`, so an untrusted
   expression can't run long. Comprehensions check the limit on every
   pass; the existing nesting limit stays.
-- **The model:** one unit per call, selection, and index; strings and
-  bytes traversed at 0.1 unit per element (cel-go's string traversal
-  factor), patterns at 0.25 per code point, list and string
-  concatenation by the size made, and comprehensions as their range's
-  size times their body's cost. That's cel-go's shape, from its public
-  descriptions; matching its exact numbers needs an oracle, so
-  Celvet's own documented model comes first, aligned with cel-go later
-  (decision 4). Kubernetes' limits for scale: 1,000,000 units per expression, and
-  10,000,000 per resource or binding.
-- **Host functions** give their own cost, a constant by default, with
-  an optional estimate and runtime cost alongside the implementation.
+- **The model** (built; [cost.temper.md](../src/cost.temper.md) has
+  it in full): literals cost nothing (constant lists and maps are
+  built at compile time); a name, a selection, and a call cost 1 each,
+  operators and host functions included, as does a list or map built
+  at run time; `+` on strings, bytes, or lists adds a tenth of the
+  result's size, `contains`, `startsWith`, and `endsWith` a tenth of
+  both sizes, `in` on a list a tenth of its size, and `matches` a
+  quarter of the string's size times the pattern's, each rounded up;
+  comprehensions cost their parts as they run. Only what runs counts.
+  That's cel-go's shape, from its public descriptions; its exact
+  numbers come later (decision 4). Kubernetes' limits for scale:
+  1,000,000 units per expression, and 10,000,000 per resource or
+  binding.
+- **Estimates** track, per node, a range of costs and of sizes, with
+  the static type where known: a variable's size comes from its
+  declared `maxSize`, or none for types without size; a
+  comprehension's accumulator is bounded by its range's size, which
+  holds for every macro. Costs saturate at 2,147,483,647, which means
+  unbounded. The least cost assumes no errors and no early exit from
+  a loop whose condition isn't the literal `true`.
+- **Run time:** counting costs nothing without a `costLimit` (one null
+  test per node); with one, sizes are measured only for the calls
+  above. Past the limit, a flag makes `&&`, `||`, and the macros'
+  `@not_strictly_false` stop absorbing, so the error reaches
+  `evaluate`.
+- **Host functions** cost 1 per call for now; a declared cost with the
+  implementation can come later.
+
+## Host functions
+
+Built: `evaluate(vars, functions)` takes implementations, a
+`CelImplementation` (a function from the arguments, receiver first,
+to a value or a `CelError`) by overload id. Before checking, calls are
+renamed to the function they resolve to, so `acme.f(x)` (when `acme`
+isn't a comprehension variable) and `f(x)` in container `acme` both
+call `acme.f`. Overloads that overlap after erasure, or reuse an id
+(the standard library's included), throw a `CelDeclarationError` at
+compile time. At run time a host overload is chosen by the values'
+types, so `dyn` arguments dispatch; opaque types match no value until
+host objects come. `evaluate` throws when an implementation's id isn't
+declared, or when an overload the checker found a call may use has
+none, and an implementation's value of the wrong type is an error
+value. Unchecked programs have no host functions.
 
 ## Conformance
 

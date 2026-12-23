@@ -6,13 +6,18 @@
 
 import {
   CelBool,
+  CelDeclarations,
   CelDouble,
   CelEnv,
   CelEvaluationError,
+  CelFunction,
   CelInt,
+  CelOverload,
   CelProgram,
   CelString,
   CelSyntaxError,
+  CelTypeSpec,
+  CelVariable,
   celNull,
   celStringList,
   celStringMap,
@@ -129,6 +134,23 @@ run("name.matches('[')", ada);
 console.log();
 console.log("== Names in a container");
 run("limit * 2", new Map([["acme.limit", new CelInt(10n)]]), CelEnv.new({ container: "acme" }));
+
+console.log();
+console.log("== A host function, declared and checked");
+// The checker knows `name` and `acme.greet`; the implementation is bound
+// to the overload's id when the program runs.
+const text = CelTypeSpec.stringType;
+const greeting = CelEnv.new({
+  declarations: new CelDeclarations(
+    [new CelVariable("name", text)],
+    [new CelFunction("acme.greet", [new CelOverload("acme_greet_string", [text], text)])],
+  ),
+});
+const greet = CelProgram.compile("acme.greet(name)", greeting);
+console.log(`> ${greet.source}`);
+console.log(`${greet.resultType}, cost ${greet.estimateCost()}`);
+const hello = (args) => new CelString(`Hello, ${args[0].value}!`);
+console.log(String(greet.evaluate(new Map([["name", new CelString("Ada")]]), new Map([["acme_greet_string", hello]]))));
 
 console.log();
 console.log("== An access policy, compiled once");

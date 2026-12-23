@@ -38,41 +38,30 @@ ERROR: <input>:1:5: undeclared reference to 'y' (in container '')
       public get message(): String { issues[0].message }
 
       public format(): String {
-        let lines = source.split("\n");
-        issues.join("\n", fn (i: CelCheckIssue): String {
-          let text = lines[i.line - 1];
-          let caret = new StringBuilder();
-          for (var c = 1; c < i.column; c += 1) { caret.append("."); }
-          "ERROR: <input>:${i.line.toString()}:${i.column.toString()}: ${i.message}\n | ${text}\n | ${caret.toString()}^"
-        })
+        issues.join("\n", fn (i: CelCheckIssue): String { formatIssue(source, i.line, i.column, i.message) })
       }
 
       public toString(): String { message }
     }
 
     let issueAt(source: String, message: String, offset: Int): CelCheckIssue {
-      var line = 1;
-      var column = 1;
-      var n = 0;
-      var i = String.begin;
-      while (n < offset && source.hasIndex(i)) {
-        if (source[i] == char'\n') {
-          line += 1;
-          column = 1;
-        } else {
-          column += 1;
-        }
-        n += 1;
-        i = source.next(i);
-      }
-      new CelCheckIssue(message, offset, line, column)
+      let at = positionAt(source, offset);
+      new CelCheckIssue(message, offset, at.line, at.column)
     }
 
 The type of `expr`, or a `CelCheckError` with everything wrong in it.
-Type parameters left unbound at the end are `dyn`.
+Type parameters left unbound at the end are `dyn`. The ids of the
+host's overloads that calls may use go in `used`, so evaluation can
+make sure each has an implementation.
 
-    let checkExpr(source: String, expr: CelExpr, container: String, declarations: CelDeclarations): CelTypeSpec throws CelCheckError {
-      let checker = new Checker(source, container, declarations);
+    let checkExpr(
+      source: String,
+      expr: CelExpr,
+      container: String,
+      declarations: CelDeclarations,
+      used: MapBuilder<String, Boolean>,
+    ): CelTypeSpec throws CelCheckError {
+      let checker = new Checker(source, container, declarations, used);
       let t = checker.check(expr, null);
       let issues = checker.issues.toList();
       if (!issues.isEmpty) {
@@ -122,8 +111,9 @@ name has `%`), which its arguments bind.
       private bindings: MapBuilder<String, CelTypeSpec>;
       private trail: ListBuilder<Undo>;
       private var fresh: Int;
+      private used: MapBuilder<String, Boolean>;
 
-      public constructor(source: String, container: String, declarations: CelDeclarations) {
+      public constructor(source: String, container: String, declarations: CelDeclarations, used: MapBuilder<String, Boolean>) {
         let variables = new MapBuilder<String, CelTypeSpec>();
         for (let v of standardVariables) { variables.set(v.name, v.type); }
         for (let v of declarations.variables) { variables.set(v.name, v.type); }
@@ -140,6 +130,7 @@ name has `%`), which its arguments bind.
         this.bindings = new MapBuilder<String, CelTypeSpec>();
         this.trail = new ListBuilder<Undo>();
         this.fresh = 0;
+        this.used = used;
       }
 
       private error(message: String, offset: Int): CelTypeSpec {
@@ -290,6 +281,7 @@ match several; when their results differ, the call is `dyn`.
           let renamed = new MapBuilder<String, CelTypeSpec>();
           let params = o.parameters.map { (p: CelTypeSpec): CelTypeSpec => instantiate(p, renamed) };
           if (isAssignableList(argTypes, params)) {
+            if (!standardIds.has(o.id)) { used.set(o.id, true); }
             let r = substitute(instantiate(o.result, renamed), false);
             let previous = result;
             result = if (previous == null) {

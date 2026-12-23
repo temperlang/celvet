@@ -10,15 +10,62 @@ Celvet's errors share one root, `CelvetError`: a `CelSyntaxError`
 here, and a [`CelEvaluationError`](eval.temper.md) when a program runs.
 A `CelSyntaxError` says why source text isn't CEL, and where: its
 offset counts code points from the start, so it's the same in every
-language.
+language, and its line and column count from 1, a column in code
+points too, as the [checker's issues](checker.temper.md#errors) do.
+`format()` shows it as cel-go does, under its source line.
 
     export sealed interface CelvetError extends Error {}
 
     export class CelSyntaxError(
       public message: String,
       public offset: Int,
+      public line: Int,
+      public column: Int,
+      /** The source text it's in. */
+      public source: String,
     ) extends CelvetError {
+      public format(): String { formatIssue(source, line, column, message) }
+
       public toString(): String { "${message} at ${offset.toString()}" }
+    }
+
+The error `message` at `offset` in `source`, with its line and column.
+
+    let syntaxError(source: String, message: String, offset: Int): CelSyntaxError {
+      let at = positionAt(source, offset);
+      new CelSyntaxError(message, offset, at.line, at.column, source)
+    }
+
+A line and column, from 1, at an offset in code points.
+
+    class TextPosition(public line: Int, public column: Int) {}
+
+    let positionAt(source: String, offset: Int): TextPosition {
+      var line = 1;
+      var column = 1;
+      var n = 0;
+      var i = String.begin;
+      while (n < offset && source.hasIndex(i)) {
+        if (source[i] == char'\n') {
+          line += 1;
+          column = 1;
+        } else {
+          column += 1;
+        }
+        n += 1;
+        i = source.next(i);
+      }
+      new TextPosition(line, column)
+    }
+
+An error as cel-go formats it: where, why, the source line, and a
+caret under the column.
+
+    let formatIssue(source: String, line: Int, column: Int, message: String): String {
+      let text = source.split("\n")[line - 1];
+      let caret = new StringBuilder();
+      for (var c = 1; c < column; c += 1) { caret.append("."); }
+      "ERROR: <input>:${line.toString()}:${column.toString()}: ${message}\n | ${text}\n | ${caret.toString()}^"
     }
 
 ## Tokens
@@ -99,7 +146,7 @@ field names either, and words kept for languages that embed CEL.
 The error at `at`, for `throw fail(...)`.
 
       private fail(message: String, at: Int): CelSyntaxError {
-        new CelSyntaxError(message, at)
+        syntaxError(source, message, at)
       }
 
       public tokens(): List<Token> throws CelSyntaxError {
@@ -422,7 +469,7 @@ The error at the next token, or at `offset`, for `throw fail(...)`.
       }
 
       private failAt(message: String, offset: Int): CelSyntaxError {
-        new CelSyntaxError(message, offset)
+        syntaxError(source, message, offset)
       }
 
       private call(offset: Int, name: String, args: List<CelExpr>): CelExpr {
@@ -868,4 +915,24 @@ Whether `text` starts with `prefix`.
         j = prefix.next(j);
       }
       true
+    }
+
+## Tests
+
+A syntax error has a line and column, counted from 1 (a column in
+code points), as each of a `CelCheckError`'s issues does, and
+`format()` shows it under its source line, as cel-go does.
+
+    test("syntax errors have lines and columns") {
+      let where = do { CelProgram.compile("1 +\n  (2 *"); "" } catch (e) {
+        when (e) {
+          is CelSyntaxError -> "${e.offset.toString()} ${e.line.toString()}:${e.column.toString()}";
+          else -> "other";
+        }
+      };
+      assert(where == "10 2:7") { where }
+      let report = do { CelProgram.compile("'é' + )"); "" } catch (e) {
+        when (e) { is CelSyntaxError -> e.format(); else -> "other"; }
+      };
+      assert(report == "ERROR: <input>:1:7: unexpected ')'\n | 'é' + )\n | ......^") { report }
     }

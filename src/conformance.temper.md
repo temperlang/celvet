@@ -109,6 +109,7 @@ An error as text, for reports.
         is CelSyntaxError -> "syntax error: ${e.toString()}";
         is CelEvaluationError -> e.message;
         is CelCheckError -> "check error: ${e.message}";
+        is CelDeclarationError -> "declaration error: ${e.message}";
       }
     }
 

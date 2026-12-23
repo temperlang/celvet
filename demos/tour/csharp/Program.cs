@@ -64,6 +64,23 @@ Console.WriteLine("== Names in a container");
 Cel.Run("limit * 2", new Dictionary<string, ICelValue> { ["acme.limit"] = new CelInt(10) }, new CelEnv(container: "acme"));
 
 Console.WriteLine();
+Console.WriteLine("== A host function, declared and checked");
+// The checker knows `name` and `acme.greet`; the implementation is bound
+// to the overload's id when the program runs.
+var text = CelTypeSpec.StringType;
+var greeting = new CelEnv(declarations: new CelDeclarations(
+    new[] { new CelVariable("name", text) },
+    new[] { new CelFunction("acme.greet", new[] { new CelOverload("acme_greet_string", new[] { text }, text) }) }));
+var greet = CelProgram.Compile("acme.greet(name)", greeting);
+Console.WriteLine($"> {greet.Source}");
+Console.WriteLine($"{greet.ResultType}, cost {greet.EstimateCost()}");
+var functions = new Dictionary<string, Func<IReadOnlyList<ICelValue>, ICelValue>>
+{
+    ["acme_greet_string"] = args => new CelString($"Hello, {((CelString) args[0]).Value}!"),
+};
+Console.WriteLine(greet.Evaluate(new Dictionary<string, ICelValue> { ["name"] = new CelString("Ada") }, functions));
+
+Console.WriteLine();
 Console.WriteLine("== An access policy, compiled once");
 // snippet: policy
 var policy = CelProgram.Compile(

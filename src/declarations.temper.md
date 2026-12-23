@@ -97,11 +97,14 @@ An opaque type: anything but a parameter, `dyn`, a primitive,
 ## Variables and functions
 
 A variable has a name, which may be qualified (`acme.limit`), and a
-type.
+type, and may have a `maxSize`, the most code points, bytes, items, or
+entries its values have, for [cost estimates](cost.temper.md#estimates)
+(as Kubernetes derives from a schema's `maxLength` and `maxItems`).
 
     export class CelVariable(
       public name: String,
       public type: CelTypeSpec,
+      public maxSize: Int? = null,
     ) {}
 
 An overload of a function: its id, its parameter types (a receiver's

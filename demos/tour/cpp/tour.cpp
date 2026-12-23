@@ -33,6 +33,12 @@ static Vars variables(std::initializer_list<std::pair<char const *, Value>> entr
   return vars;
 }
 
+// A Temper list, from C++ items.
+template <typename T>
+static std::shared_ptr<std::vector<T>> list(std::initializer_list<T> items) {
+  return std::make_shared<std::vector<T>>(items);
+}
+
 static Value strings(std::vector<std::string> const & items) {
   auto list = std::make_shared<std::vector<Str>>();
   for (auto const & item : items) {
@@ -141,6 +147,28 @@ int main() {
 
   std::cout << "\n== Names in a container\n";
   run("limit * 2", variables({{"acme.limit", celvet::CelInt::make(10)}}), celvet::CelEnv::make(Str("acme")));
+
+  std::cout << "\n== A host function, declared and checked\n";
+  {
+    // The checker knows `name` and `acme.greet`; the implementation is
+    // bound to the overload's id when the program runs. CelEnv takes its
+    // settings in order: container, macros, declarations, and costLimit.
+    using namespace celvet;
+    auto text = CelTypeSpec::stringType();
+    auto overloads = list<std::shared_ptr<CelOverload>>({CelOverload::make("acme_greet_string", list<std::shared_ptr<CelTypeSpec>>({text}), text)});
+    auto declarations = CelDeclarations::make(
+        list<std::shared_ptr<CelVariable>>({CelVariable::make("name", text)}),
+        list<std::shared_ptr<CelFunction>>({CelFunction::make("acme.greet", overloads)}));
+    auto greet = CelProgram::compile("acme.greet(name)", CelEnv::make(nullptr, nullptr, declarations)).value();
+    std::cout << "> " << greet->get_source().str() << "\n";
+    std::cout << greet->get_resultType()->toString().str() << ", cost " << greet->estimateCost()->toString().str() << "\n";
+    auto functions = temper::core::Map::make<Str, CelImplementation>();
+    temper::core::MapBuilder::set(functions, Str("acme_greet_string"), CelImplementation([](auto args) -> Value {
+      auto name = std::dynamic_pointer_cast<CelString>((*args)[0]);
+      return CelString::make("Hello, " + name->value.str() + "!");
+    }));
+    std::cout << greet->evaluate(variables({{"name", str("Ada")}}), functions).value()->toString().str() << "\n";
+  }
 
   std::cout << "\n== An access policy, compiled once\n";
   // snippet: policy

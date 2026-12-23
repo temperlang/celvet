@@ -11,17 +11,22 @@ program isn't checked, and errors of type show when it runs.
 An environment, `CelEnv`, says how to compile: the `container` that
 names resolve in (a dotted namespace, such as `com.example`), and
 whether `has`, `all`, `exists`, `exists_one`, `map`, and `filter`
-expand as `macros` or stay plain calls, and the
-[`declarations`](declarations.temper.md) to check against, if any. It's
-a property bag, written `{ container: "com.example" }`.
+expand as `macros` or stay plain calls, the
+[`declarations`](declarations.temper.md) to check against, if any, and
+the `costLimit` past which evaluation stops (see
+[cost](cost.temper.md)), if any. It's a property bag, written
+`{ container: "com.example" }`.
 
     export class CelEnv(
       public container: String = "",
       public macros: Boolean = true,
       public declarations: CelDeclarations? = null,
+      public costLimit: Int? = null,
     ) {}
 
     let defaultEnv = new CelEnv();
+
+    let noHostFunctions = new Map<String, List<CelOverload>>([]);
 
 Evaluation walks the tree. Inside it, errors are values, `CelError`s,
 as CEL wants: an overflow, a missing key, or a function with no
@@ -52,15 +57,28 @@ keeps them private, it could take the parsed tree.
       public resultType: CelTypeSpec;
       private expr: CelExpr;
       private patterns: Map<String, Pattern>;
+      /** The host's overloads, by function name. */
+      private host: Map<String, List<CelOverload>>;
+      /** The ids of the host's overloads, each with whether a call may use it. */
+      private hostIds: Map<String, Boolean>;
 
       private constructor(source: String, env: CelEnv): Void throws CelvetError {
-        let expr = try new Parser(source, env.macros).parseAll();
+        let parsed = try new Parser(source, env.macros).parseAll();
         let declarations = env.declarations;
+        let used = new MapBuilder<String, Boolean>();
+        var expr = parsed;
+        var host = noHostFunctions;
         let resultType = if (declarations == null) {
           CelTypeSpec.dynType
         } else {
-          try checkExpr(source, expr, env.container, declarations)
+          host = try hostFunctions(declarations);
+          expr = resolveCalls(parsed, env.container, host);
+          try checkExpr(source, expr, env.container, declarations, used)
         };
+        let hostIds = new MapBuilder<String, Boolean>();
+        for (let entry of host.toList()) {
+          for (let o of entry.value) { hostIds.set(o.id, used.has(o.id)); }
+        }
         let patterns = new MapBuilder<String, Pattern>();
         literalPatterns(expr, patterns);
         this.source = source;
@@ -68,6 +86,8 @@ keeps them private, it could take the parsed tree.
         this.resultType = resultType;
         this.expr = expr;
         this.patterns = patterns.toMap();
+        this.host = host;
+        this.hostIds = hostIds.toMap();
       }
 
       /** Compiles `source` in `env`, or throws why it isn't valid CEL. */
@@ -75,11 +95,34 @@ keeps them private, it could take the parsed tree.
         try new CelProgram(source, env)
       }
 
-      /** The value of the expression with `vars`, or throws why it has none. */
-      public evaluate(vars: Mapped<String, CelValue>): CelValue throws CelEvaluationError {
-        let value = new Evaluator(vars, env.container, patterns).eval(expr, null);
+      /**
+       * The value of the expression with `vars`, and the host's `functions`
+       * by overload id, or throws why it has none.
+       */
+      public evaluate(
+        vars: Mapped<String, CelValue>,
+        functions: Mapped<String, CelImplementation> = noImplementations,
+      ): CelValue throws CelEvaluationError {
+        let ids = functions.keys();
+        for (var i = 0; i < ids.length; i += 1) {
+          let id = ids[i];
+          if (!hostIds.has(id)) { throw new CelEvaluationError("no overload '${id}' is declared"); }
+        }
+        for (let entry of hostIds.toList()) {
+          if (entry.value && !functions.has(entry.key)) {
+            throw new CelEvaluationError("no implementation bound for overload '${entry.key}'");
+          }
+        }
+        let evaluator = new Evaluator(vars, env.container, patterns, host, functions, env.costLimit);
+        let value = evaluator.eval(expr, null);
+        if (evaluator.exceeded) { throw new CelEvaluationError(costExceeded.message); }
         if (value is CelError) { throw new CelEvaluationError(value.message); }
         value
+      }
+
+      /** The least and most evaluating may cost, in [cost units](cost.temper.md). */
+      public estimateCost(): CelCostEstimate {
+        estimateOf(expr, env.container, env.declarations)
       }
     }
 
@@ -140,14 +183,37 @@ variables.
       private vars: Mapped<String, CelValue>,
       private container: String,
       private patterns: Mapped<String, Pattern>,
+      private host: Mapped<String, List<CelOverload>>,
+      private functions: Mapped<String, CelImplementation>,
+      private costLimit: Int?,
     ) {
+      private var cost: Int = 0;
+      /** Whether evaluation went past the cost limit, and stopped. */
+      public var exceeded: Boolean = false;
+
+Adds `n` to the cost, if there's a limit, and whether that goes past
+it. Once past, everything is, so the error stops evaluation without
+being absorbed.
+
+      private charge(n: Int): Boolean {
+        let limit = costLimit;
+        if (limit == null) { return false; }
+        if (exceeded || n > limit - cost) {
+          exceeded = true;
+          return true;
+        }
+        cost += n;
+        false
+      }
+
       public eval(e: CelExpr, scope: Scope?): CelValue {
         when (e) {
           is CelLiteral -> e.value;
-          is CelIdent -> ident(e.name, scope);
-          is CelSelect -> select(e, scope);
-          is CelCall -> call(e, scope);
+          is CelIdent -> if (charge(1)) { costExceeded } else { ident(e.name, scope) };
+          is CelSelect -> if (charge(1)) { costExceeded } else { select(e, scope) };
+          is CelCall -> if (charge(1)) { costExceeded } else { call(e, scope) };
           is CelListExpr -> do {
+            if (charge(1)) { return costExceeded; }
             let items = new ListBuilder<CelValue>();
             for (let el of e.elements) {
               let v = eval(el, scope);
@@ -157,6 +223,7 @@ variables.
             new CelList(items.toList())
           }
           is CelMapExpr -> do {
+            if (charge(1)) { return costExceeded; }
             let keys = new ListBuilder<CelValue>();
             let values = new ListBuilder<CelValue>();
             for (var i = 0; i < e.keys.length; i += 1) {
@@ -263,7 +330,7 @@ evaluated, and the first error among them is the result.
             }
             "@not_strictly_false" -> do {
               let v = eval(args[0], scope);
-              return if (v is CelBool) { v } else { celTrue };
+              return if (v is CelBool) { v } else if (exceeded) { costExceeded } else { celTrue };
             }
             else -> do {}
           }
@@ -280,7 +347,20 @@ evaluated, and the first error among them is the result.
           if (v is CelError) { return v; }
           values.add(v);
         }
-        callFunction(e.function, values.toList(), patterns)
+        let argValues = values.toList();
+        let result = callAny(e.function, target != null, argValues);
+        if (costLimit != null && charge(extraCost(e.function, argValues, result))) { return costExceeded; }
+        result
+      }
+
+      private callAny(name: String, member: Boolean, args: List<CelValue>): CelValue {
+        let overloads = host.get(name) orelse null;
+        if (overloads != null) {
+          let result = callHost(name, overloads, member, args, functions);
+          if (result != null) { return result; }
+          if (!standardOverloads.has(name)) { return noOverload(name, args); }
+        }
+        callFunction(name, args, patterns)
       }
 
 `&&` and `||` are commutative: the value that decides the result
@@ -290,8 +370,10 @@ error on the other; otherwise an error passes on.
       private logical(left: CelExpr, right: CelExpr, scope: Scope?, decider: Boolean): CelValue {
         let name = if (decider) { "_||_" } else { "_&&_" };
         let l = eval(left, scope);
+        if (exceeded) { return costExceeded; }
         if (isBool(l, decider)) { return celBool(decider); }
         let r = eval(right, scope);
+        if (exceeded) { return costExceeded; }
         if (isBool(r, decider)) { return celBool(decider); }
         if (l is CelError) { return l; }
         if (r is CelError) { return r; }
@@ -311,6 +393,7 @@ error on the other; otherwise an error passes on.
         };
         var accu = eval(e.accuInit, scope);
         for (let item of items) {
+          if (exceeded) { return costExceeded; }
           let s = new Scope(e.iterVar, item, new Scope(e.accuVar, accu, scope));
           let more = eval(e.loopCondition, s);
           if (isBool(more, false)) { break; }

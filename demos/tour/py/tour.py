@@ -5,18 +5,24 @@ The same program exists for each language Celvet supports, and they all
 print the same text. See demos/README.md for how to run them.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from celvet import (
     CelBool,
+    CelDeclarations,
     CelDouble,
     CelEnv,
     CelEvaluationError,
+    CelFunction,
     CelInt,
+    CelOverload,
     CelProgram,
     CelString,
     CelSyntaxError,
+    CelTypeSpec,
     CelValue,
+    CelVariable,
     cel_null,
     cel_string_list,
     cel_string_map,
@@ -117,6 +123,30 @@ run("name.matches('[')", ada)
 print()
 print("== Names in a container")
 run("limit * 2", {"acme.limit": CelInt(10)}, CelEnv(container="acme"))
+
+print()
+print("== A host function, declared and checked")
+# The checker knows `name` and `acme.greet`; the implementation is bound
+# to the overload's id when the program runs.
+text = CelTypeSpec.string_type
+greeting = CelEnv(
+    declarations=CelDeclarations(
+        [CelVariable("name", text)],
+        [CelFunction("acme.greet", [CelOverload("acme_greet_string", [text], text)])],
+    )
+)
+greet = CelProgram.compile("acme.greet(name)", greeting)
+print(f"> {greet.source}")
+print(f"{greet.result_type}, cost {greet.estimate_cost()}")
+
+
+def hello(args: Sequence[CelValue]) -> CelValue:
+    name = args[0]
+    assert isinstance(name, CelString)
+    return CelString(f"Hello, {name.value}!")
+
+
+print(greet.evaluate({"name": CelString("Ada")}, {"acme_greet_string": hello}))
 
 print()
 print("== An access policy, compiled once")

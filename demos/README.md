@@ -16,6 +16,9 @@ or the error:
   `filter`), string functions, conversions, and `matches` with RE2
   patterns;
 - names resolved in a container, given in a `CelEnv`;
+- a host function, `acme.greet`, declared and checked, with its
+  result type and cost estimate, and its implementation bound by
+  overload id when the program runs;
 - an access policy, compiled once and checked against several
   requests, failing closed when the rule can't decide.
 

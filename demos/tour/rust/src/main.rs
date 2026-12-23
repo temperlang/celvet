@@ -6,9 +6,10 @@
 
 use std::sync::Arc;
 
+use celvet::builders::{CelDeclarationsBuilder, CelEnvBuilder, CelFunctionBuilder, CelOverloadBuilder, CelVariableBuilder};
 use celvet::{
-    cel_null, cel_string_list, cel_string_map, CelBool, CelDouble, CelEnv, CelInt, CelProgram,
-    CelString, CelValue, CelvetError,
+    cel_null, cel_string_list, cel_string_map, CelBool, CelDouble, CelEnv, CelImplementation, CelInt,
+    CelProgram, CelString, CelTypeSpec, CelValue, CelvetError,
 };
 use temper_core::{cast, Map, Mapped};
 
@@ -47,7 +48,7 @@ fn run(source: &str, vars: &Mapped<Arc<String>, CelValue>, env: Option<CelEnv>) 
             println!("syntax error at {}: {}", error.offset(), error.message())
         }
         Err(error) => panic!("{error:?}"),
-        Ok(program) => match program.evaluate(vars.clone()) {
+        Ok(program) => match program.evaluate(vars.clone(), None) {
             Ok(value) => println!("{}", value.to_string()),
             Err(error) => println!("error: {}", error.message()),
         },
@@ -135,7 +136,35 @@ fn main() {
 
     println!();
     println!("== Names in a container");
-    run("limit * 2", &variables(vec![("acme.limit", int(10))]), Some(CelEnv::new(Some("acme"), None, None)));
+    // Rust has no property bags: celvet::builders names each setting.
+    let in_acme = CelEnvBuilder {}.options().container(Arc::new("acme".to_string())).build();
+    run("limit * 2", &variables(vec![("acme.limit", int(10))]), Some(in_acme));
+
+    println!();
+    println!("== A host function, declared and checked");
+    // The checker knows `name` and `acme.greet`; the implementation is
+    // bound to the overload's id when the program runs.
+    let text = CelTypeSpec::string_type();
+    let s = |text: &str| Arc::new(text.to_string());
+    let greet_string = CelOverloadBuilder { id: s("acme_greet_string"), parameters: Arc::new(vec![text.clone()]), result: text.clone() }.build();
+    let declarations = CelDeclarationsBuilder {}
+        .options()
+        .variables(Arc::new(vec![CelVariableBuilder { name: s("name"), r#type: text.clone() }.build()]))
+        .functions(Arc::new(vec![CelFunctionBuilder { name: s("acme.greet"), overloads: Arc::new(vec![greet_string]) }.build()]))
+        .build();
+    let greeting = CelEnvBuilder {}.options().declarations(declarations).build();
+    let greet = CelProgram::compile("acme.greet(name)", Some(greeting)).expect("it checks");
+    println!("> {}", greet.source());
+    println!("{}, cost {}", greet.result_type().to_string(), greet.estimate_cost().to_string());
+    let hello: CelImplementation = Arc::new(|args| {
+        let name = cast::<CelString>(args[0].clone()).expect("a string");
+        CelValue::new(CelString::new(format!("Hello, {}!", name.value())))
+    });
+    let functions = Mapped::new(Map::new(vec![(s("acme_greet_string"), hello)]));
+    match greet.evaluate(variables(vec![("name", str("Ada"))]), Some(functions)) {
+        Ok(value) => println!("{}", value.to_string()),
+        Err(error) => println!("error: {}", error.message()),
+    }
 
     println!();
     println!("== An access policy, compiled once");
@@ -169,7 +198,7 @@ has(request.user) && (
         let who = request.user.map_or("nobody", |user| user.name);
         let label = format!("{} {} by {who}", request.method, request.path);
         // Fail closed: a rule that can't decide denies.
-        match policy.evaluate(variables(vec![("request", request.to_cel())])) {
+        match policy.evaluate(variables(vec![("request", request.to_cel())]), None) {
             Ok(allowed) => {
                 let allow = cast::<CelBool>(allowed).is_some_and(|b| b.value());
                 println!("{label}: {}", if allow { "allow" } else { "deny" });

@@ -68,6 +68,11 @@ error: invalid regular expression: at position 1: missing ']'
 > limit * 2
 20
 
+== A host function, declared and checked
+> acme.greet(name)
+string, cost 2..2
+"Hello, Ada!"
+
 == An access policy, compiled once
 has(request.user) && (
   'admin' in request.user.roles

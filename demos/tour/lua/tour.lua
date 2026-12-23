@@ -9,6 +9,8 @@ local temper = require("temper-core")
 local CelBool, CelDouble, CelEnv, CelEvaluationError = celvet.CelBool, celvet.CelDouble, celvet.CelEnv, celvet.CelEvaluationError
 local CelInt, CelProgram, CelString, CelSyntaxError = celvet.CelInt, celvet.CelProgram, celvet.CelString, celvet.CelSyntaxError
 local celStringList, celStringMap = celvet.celStringList, celvet.celStringMap
+local CelDeclarations, CelFunction, CelOverload = celvet.CelDeclarations, celvet.CelFunction, celvet.CelOverload
+local CelTypeSpec, CelVariable = celvet.CelTypeSpec, celvet.CelVariable
 local is = temper.instance_of
 
 -- A Temper map, which keeps its order, from keys and values in turn:
@@ -115,6 +117,24 @@ run("name.matches('[')", ada)
 print()
 print("== Names in a container")
 run("limit * 2", { ["acme.limit"] = int(10) }, CelEnv("acme"))
+
+print()
+print("== A host function, declared and checked")
+-- The checker knows `name` and `acme.greet`; the implementation is bound
+-- to the overload's id when the program runs. CelEnv takes its settings
+-- in order: container, macros, declarations, and costLimit.
+local text = CelTypeSpec.stringType
+local greeting = CelEnv(nil, nil, CelDeclarations(
+  { CelVariable("name", text) },
+  { CelFunction("acme.greet", { CelOverload("acme_greet_string", { text }, text) }) }
+))
+local greet = CelProgram.compile("acme.greet(name)", greeting)
+print("> " .. greet.source)
+print(("%s, cost %s"):format(tostring(greet.resultType), tostring(greet:estimateCost())))
+local function hello(args)
+  return CelString("Hello, " .. args[1].value .. "!")
+end
+print(tostring(greet:evaluate({ name = CelString("Ada") }, map("acme_greet_string", hello))))
 
 print()
 print("== An access policy, compiled once")
