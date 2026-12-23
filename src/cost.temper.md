@@ -32,8 +32,11 @@ exceeded", once past it, so an untrusted expression can't run long.
   and the accumulator's start, then the condition and step on every
   pass, then the result.
 
-Only what runs is counted: `false && x` doesn't cost `x`. A call
-whose argument is an error costs 1.
+Only what runs is counted: `false && x` doesn't cost `x`, nor
+`optional.of(1).orValue(x)`. A call whose argument is an error costs
+1. [Optional](optional.temper.md) functions cost 1, as calls do, and
+an optional selection or index (`a.?f`, `a[?k]`) 1, as a plain one
+does.
 
 Where Celvet differs from cel-go: cel-go costs a call by the overload
 the checker fixed, so without one (an unchecked program, or `dyn`
@@ -408,7 +411,9 @@ field is one of its values.
         let result = callResult(name, args);
         let found = either(hostCost(name, target != null, args.length), standardCost(name, args));
         let own = if (found.min > found.max) { fixedCost(1.0) } else { found };
-        new Estimate(plusCost(min, own.min), plusCost(max, own.max), result.minSize, result.maxSize, result.type, result.itemMaxSize)
+        // An optional's `or` and `orValue` may not run their argument.
+        let least = if (target != null && args.length == 2 && (name == "or" || name == "orValue")) { args[0].minCost } else { min };
+        new Estimate(plusCost(least, own.min), plusCost(max, own.max), result.minSize, result.maxSize, result.type, result.itemMaxSize)
       }
 
 What a standard function costs beyond its arguments, by the overloads

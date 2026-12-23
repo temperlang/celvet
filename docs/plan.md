@@ -3,7 +3,8 @@
 Celvet implements Google's Common Expression Language (CEL) in pure
 Temper: one source, the same behavior in C++, C#, Java, JavaScript,
 Lua, Python, and Rust. Phase 1 is built, phase 2 but for IANA time
-zones, and most of phase 3; the rest is a plan, and open to change.
+zones, most of phase 3, and phase 4's optional types; the rest is a
+plan, and open to change.
 
 ## Why
 
@@ -52,7 +53,8 @@ vendored at a pinned commit:
 
 - **Values** are a sealed `CelValue`: `CelNull`, `CelBool`, `CelInt`,
   `CelUint`, `CelDouble`, `CelString`, `CelBytes`, `CelList`, `CelMap`,
-  `CelType`, `CelTimestamp`, `CelDuration`, and `CelError`. Errors are values inside the evaluator,
+  `CelType`, `CelTimestamp`, `CelDuration`, `CelOptional`, and
+  `CelError`. Errors are values inside the evaluator,
   which is what CEL's absorption rules want; one left at the end is
   thrown (see declared errors). Each value's `toString()` is CEL text
   that evaluates back to it (`36.0`, `1u`, `b"\xff"`,
@@ -123,6 +125,19 @@ vendored at a pinned commit:
   and the infinities as strings, bytes as base64, timestamps and
   durations as text). Lossy by design; see
   [json.temper.md](../src/json.temper.md).
+- **Optional types:** cel-go's optional library, always on: a
+  `CelOptional` holds a value or nothing (`optional.of`,
+  `optional.none`, `optional.ofNonZeroValue`, `hasValue`, `value`,
+  `or` and `orValue`, which short-circuit, and the `optMap` and
+  `optFlatMap` macros, expanded as cel-go's version 4 does), `a.?f`
+  and `a[?k]`, which chain, `[?e]` and `{?k: e}` in literals, and
+  `optional_type(T)` in the checker, an opaque type, so `null` goes to
+  it ([optional.temper.md](../src/optional.temper.md)). Left out:
+  later versions' `first()`, `last()`, `optional.unwrap()`,
+  `unwrapOpt()`, and `hasValue(v)`, `?` on message fields (with
+  messages), and cel-go's `optSelect` costs (optional selection costs
+  1, as selection does). The zero timestamp, for `ofNonZeroValue`, is
+  the epoch, as cel-go documents; its code takes Go's zero time, year 1.
 - **Protobuf messages** are out of scope. Message literals parse, and
   evaluate to an error. A later object interface (`CelObjectType` and
   `CelObject`, declared fields for the checker, host lookups) gives
@@ -140,13 +155,13 @@ listed by hand in `tests/conformance/skips.toml` (empty now). The goal
 is no backend-specific skips: a case failing in one language and not
 another is a bug.
 
-Today, 1,269 of the suite's 2,923 cases run, and all pass on all seven
+Today, 1,392 of the suite's 2,923 cases run, and all pass on all seven
 backends. Each runs both unchecked and type-checked against its
-declarations, except 65 marked to run unchecked only and 21 that
-only check (their deduced types). The rest are skipped: 929 cases of
+declarations, except 65 marked to run unchecked only and 43 that
+only check (their deduced types). The rest are skipped: 817 cases of
 extensions (including `macros2`, the two-variable comprehensions, and
-one `matches` case inside `cel.block`), 698 needing protobuf messages,
-22 optional types (phase 4), and 5 IANA time zones (question 3).
+one `matches` case inside `cel.block`), 709 needing protobuf messages,
+and 5 IANA time zones (question 3).
 
 ## Phases
 
@@ -190,6 +205,12 @@ one `matches` case inside `cel.block`), 698 needing protobuf messages,
    comprehensions, regex; see [below](#the-regex-extension)), then
    Kubernetes' libraries and structural schemas, for checking CRD rules
    offline.
+   *Optional types done* (2026-12-23): values, functions, syntax,
+   chaining, the checker's `optional_type(T)`, with cel-go's overload
+   ids; the suite's `optionals` cases but for 11 needing messages, and
+   the 22 optional `type_deduction` cases, pass. Open: whether
+   extensions stay always on, as optionals are, or become options in
+   `CelEnv`, as cel-go's libraries are.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
@@ -273,6 +294,26 @@ be an evaluation error, a documented departure from cel-go.
    `US/Central`, `America/St_Johns`, `Asia/Kathmandu`, and 2009's
    rules), but carrying only those would be a test fixture, not
    support.
+   *Seam for a datetime library* (2026-12-23): a separate Temper
+   datetime library, or a fuller `std/temporal` (today it has only a
+   civil `Date`), could take over parsing, formatting, and zone rules
+   without changing Celvet's API: `CelTimestamp` and `CelDuration` are
+   plain `seconds` and `nanos`, as protobuf's messages are, never a
+   library's type, and everything else is internal to
+   [time.temper.md](../src/time.temper.md), in three groups. Text:
+   `parseTimestamp` and `timestampText` (RFC 3339, as cel-go's strict
+   reader takes it) and `parseDuration` and `durationText` (Go's
+   syntax, exact to the nanosecond); a library would need that
+   strictness and Go's duration syntax, which general ones rarely have,
+   so durations' text likely stays here. Calendar: `daysFromCivil` and
+   `fieldsOf`, proleptic Gregorian over years 1 to 9999. Zones:
+   `zoneOffset(zone)`, the one seam that must change, since an IANA
+   zone's offset depends on the moment: it becomes an offset for a
+   zone at a timestamp's seconds, which a zone database (generated or
+   host-backed) answers; `timePart` is its only caller. No refactor
+   now: moving these into a module of their own is a restructuring, a
+   change of its own, best made with t2241, when the zone signature
+   changes anyway.
 4. **Cost model:** decided (2026-12-23): cel-go's constants, with
    the few differences documented in
    [checker-design.md](checker-design.md#cel-go-checks).

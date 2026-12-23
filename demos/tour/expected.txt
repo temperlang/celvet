@@ -52,6 +52,14 @@ true
 > langs.all(code, code.size() == 2)
 true
 
+== Optional values
+> langs.?de.orValue('-') + ' ' + langs.?fr.orValue('-')
+"- fluent"
+> [?langs.?de, ?langs.?fr, ?tags[?5]]
+["fluent"]
+> langs.?fr.optMap(l, l + '!')
+optional.of("fluent!")
+
 == Strings and RE2 patterns
 > name.startsWith('A') && name.endsWith('a') && name.contains('d')
 true

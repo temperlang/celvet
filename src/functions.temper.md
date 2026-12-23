@@ -7,6 +7,7 @@ those on. `pattern` is a literal pattern for `matches`, compiled with
 the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnOptionalNone) { return optionalFunction(code, name, args); }
       let n = args.length;
       if (n == 1) {
         let a = args[0];
@@ -118,6 +119,15 @@ looks up once, so calls aren't chosen by name as they run.
     let fnGetMinutes = 38;
     let fnGetSeconds = 39;
     let fnGetMilliseconds = 40;
+    // The optional functions, from fnOptionalNone on (see optional.temper.md).
+    let fnOptionalNone = 41;
+    let fnOptionalOf = 42;
+    let fnOptionalOfNonZeroValue = 43;
+    let fnHasValue = 44;
+    let fnValue = 45;
+    let fnOr = 46;
+    let fnOrValue = 47;
+    let fnOptIndex = 48;
 
     let functionCodes: Map<String, Int> = doPure {
       let codes = new MapBuilder<String, Int>();
@@ -161,6 +171,14 @@ looks up once, so calls aren't chosen by name as they run.
       codes.set("getMinutes", fnGetMinutes);
       codes.set("getSeconds", fnGetSeconds);
       codes.set("getMilliseconds", fnGetMilliseconds);
+      codes.set("optional.none", fnOptionalNone);
+      codes.set("optional.of", fnOptionalOf);
+      codes.set("optional.ofNonZeroValue", fnOptionalOfNonZeroValue);
+      codes.set("hasValue", fnHasValue);
+      codes.set("value", fnValue);
+      codes.set("or", fnOr);
+      codes.set("orValue", fnOrValue);
+      codes.set("_[?_]", fnOptIndex);
       codes.toMap()
     }
 
@@ -311,17 +329,13 @@ operator holds when `a` comes first or second (`<=` holds for -1 and
 
 A list index is an `int`, a `uint`, or an integral `double`; a map
 finds keys by [`mapKey`](values.temper.md#map-keys), so a key of any
-other type isn't there.
+other type isn't there. Indexing an optional is
+[optional](optional.temper.md#selection-and-indexing).
 
     let index(container: CelValue, key: CelValue): CelValue {
       when (container) {
         is CelList -> do {
-          let i: Int64? = when (key) {
-            is CelInt -> key.value;
-            is CelUint -> if (key.bits < 0i64) { intMax } else { key.bits };
-            is CelDouble -> doubleToInt(key.value);
-            else -> null;
-          };
+          let i = listIndex(key);
           if (i == null) { return new CelError("invalid_argument: no such overload for list index '${typeName(key)}'"); }
           if (i < 0i64 || i >= container.items.length.toInt64()) {
             return new CelError("invalid_argument: index out of bounds: ${i.toString()}");
@@ -329,7 +343,20 @@ other type isn't there.
           container.items[i.toInt32() orelse panic()]
         }
         is CelMap -> container.lookup(key) ?? new CelError("no such key");
+        is CelOptional -> optionalIndex(container, key, "_[_]");
         else -> noOverload("_[_]", [container, key]);
+      }
+    }
+
+A list index's value, or null for a key that can't be one; a `uint`
+past the `int` range is out of range anyway.
+
+    let listIndex(key: CelValue): Int64? {
+      when (key) {
+        is CelInt -> key.value;
+        is CelUint -> if (key.bits < 0i64) { intMax } else { key.bits };
+        is CelDouble -> doubleToInt(key.value);
+        else -> null;
       }
     }
 

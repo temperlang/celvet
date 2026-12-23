@@ -68,7 +68,7 @@ too large for a double throws a `CelEvaluationError`.
 - Timestamps and durations as their `string()` text
   (`"2009-02-13T23:31:30Z"`, `"1.5s"`).
 
-Types and errors have no JSON, and throw a `CelEvaluationError`, as
+Types, optionals, and errors have no JSON, and throw a `CelEvaluationError`, as
 `evaluate` does for an error.
 
 Lossy, by design: a JSON reader can't tell `1`, `1u`, and `1.0`
@@ -123,6 +123,7 @@ strings, doubles, and lists and maps of those.
           new JsonObject(properties.toMap())
         }
         is CelType -> throw new CelEvaluationError("type values have no JSON form");
+        is CelOptional -> throw new CelEvaluationError("optional values have no JSON form");
         is CelError -> throw new CelEvaluationError(value.message);
       }
     }

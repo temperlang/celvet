@@ -15,6 +15,8 @@ or the error:
 - `has()`, the macros (`all`, `exists`, `exists_one`, `map`, and
   `filter`), string functions, conversions, and `matches` with RE2
   patterns;
+- optional values: `langs.?de.orValue('-')`, optional list
+  elements, and `optMap`;
 - timestamps and durations, with arithmetic, a fixed-offset time
   zone, and their text;
 - JSON in and out: plain JSON text, read with Temper's `std/json`,

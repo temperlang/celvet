@@ -1,8 +1,9 @@
 # Values
 
 Every CEL value is a `CelValue`: null, a bool, an int, a uint, a
-double, a string, bytes, a list, a map, a type, or a
-[timestamp or duration](time.temper.md). Evaluation errors
+double, a string, bytes, a list, a map, a type, a
+[timestamp or duration](time.temper.md), or an
+[optional](optional.temper.md). Evaluation errors
 are values too (`CelError`), as CEL treats them: `&&`, `||`, and the
 macros built on them may absorb an error from one side, and everything
 else passes the first error on.
@@ -130,7 +131,8 @@ strings, from a host's list.
 
 A type, by its CEL name: `int`, `uint`, `double`, `bool`, `string`,
 `bytes`, `list`, `map`, `null_type`, `type`,
-`google.protobuf.Timestamp`, or `google.protobuf.Duration`.
+`google.protobuf.Timestamp`, `google.protobuf.Duration`, or
+`optional_type`.
 
     export class CelType(public name: String) extends CelValue {
       public toString(): String { celText(this) }
@@ -199,6 +201,7 @@ Each value's type, as `type(x)` gives it.
         is CelType -> "type";
         is CelTimestamp -> timestampTypeName;
         is CelDuration -> durationTypeName;
+        is CelOptional -> optionalTypeName;
         else -> "error";
       }
     }
@@ -207,7 +210,7 @@ The names that mean types where no variable has them.
 
     let typeNames = [
       "bool", "bytes", "double", "int", "list", "map", "null_type", "string", "type", "uint",
-      timestampTypeName, durationTypeName,
+      timestampTypeName, durationTypeName, optionalTypeName,
     ];
 
     let isTypeName(name: String): Boolean {
@@ -220,8 +223,8 @@ The names that mean types where no variable has them.
 ## Equality
 
 CEL's `==`: numbers equal across types by value on the number line, NaN
-equal to nothing, lists by element, maps by key and value, and any other
-types never equal. (Errors are handled before this, by the caller.)
+equal to nothing, lists by element, maps by key and value, optionals by
+what they hold, and any other types never equal. (Errors are handled before this, by the caller.)
 
     export let celEquals(a: CelValue, b: CelValue): Boolean {
       if (isNumber(a) && isNumber(b)) {
@@ -234,6 +237,12 @@ types never equal. (Errors are handled before this, by the caller.)
         is CelBytes -> b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0;
         is CelType -> b is CelType && a.name == (b as CelType).name orelse false;
         is CelTimestamp, is CelDuration -> compareTime(a, b) == 0;
+        is CelOptional -> do {
+          if (!(b is CelOptional)) { return false; }
+          let x = a.value;
+          let y = (b as CelOptional orelse panic()).value;
+          if (x == null || y == null) { x == null && y == null } else { celEquals(x, y) }
+        }
         is CelList -> do {
           if (!(b is CelList)) { return false; }
           let other = (b as CelList) orelse panic();

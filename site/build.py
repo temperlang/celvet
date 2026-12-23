@@ -97,7 +97,6 @@ PLAY_FIRST = CHIPS[0][1]
 SKIPS = {
     "extension library: phase 4": "use CEL&#8217;s extension libraries (strings, math, sets, and more), which are planned",
     "protobuf messages: out of scope": "need protobuf messages, which Celvet leaves out on purpose",
-    "optional types: phase 4": "use optional types, an extension that&#8217;s planned",
     "IANA time zones: not yet": "use IANA time-zone names, such as <code>US/Central</code>, which need a zone database",
 }
 

@@ -149,7 +149,10 @@ error is reported, and gives `dyn`, so it doesn't cascade.
           is CelCall -> call(e, scope);
           is CelListExpr -> do {
             var element: CelTypeSpec? = null;
-            for (let item of e.elements) { element = join(element, check(item, scope)); }
+            for (var i = 0; i < e.elements.length; i += 1) {
+              let item = e.elements[i];
+              element = join(element, itemType(item, check(item, scope), isOptionalItem(e.optionals, i)));
+            }
             CelTypeSpec.listOf(orElse(element, newParam()))
           }
           is CelMapExpr -> do {
@@ -157,7 +160,8 @@ error is reported, and gives `dyn`, so it doesn't cascade.
             var value: CelTypeSpec? = null;
             for (var i = 0; i < e.keys.length; i += 1) {
               key = join(key, check(e.keys[i], scope));
-              value = join(value, check(e.values[i], scope));
+              let v = e.values[i];
+              value = join(value, itemType(v, check(v, scope), isOptionalItem(e.optionals, i)));
             }
             CelTypeSpec.mapOf(orElse(key, newParam()), orElse(value, newParam()))
           }
@@ -168,6 +172,18 @@ error is reported, and gives `dyn`, so it doesn't cascade.
           }
           else -> CelTypeSpec.dynType;
         }
+      }
+
+An item's type in a list or map literal: for an optional one (`[?e]`,
+`{?k: e}`), what `e`'s optional holds (or `e`'s own type, when it's
+`dyn` or a parameter, as in cel-go).
+
+      private itemType(e: CelExpr, t: CelTypeSpec, optional: Boolean): CelTypeSpec {
+        if (!optional) { return t; }
+        let r = substitute(t, false);
+        if (isOptionalType(r)) { return r.parameters[0]; }
+        if (isDynType(r) || r.isParameter) { return r; }
+        error("expected type '${display(CelTypeSpec.optionalOf(r))}' but found '${display(r)}'", e.offset)
       }
 
 A constant's type. Lists and maps of constants are folded into
@@ -236,7 +252,9 @@ leading dot, then the name in the container and outward.
 
 `a.b.c` may be a qualified variable, as at run time. Otherwise a map's
 field has its value type, and `dyn`'s is `dyn`; other types have no
-fields until objects come. `has(...)` is a `bool`.
+fields until objects come. `has(...)` is a `bool`. Selecting from an
+`optional_type(T)` selects from `T`, and gives an optional, as `.?`
+does.
 
       private select(e: CelSelect, scope: TypeScope?): CelTypeSpec {
         if (!e.testOnly) {
@@ -246,7 +264,9 @@ fields until objects come. `has(...)` is a `bool`.
             if (found != null) { return found; }
           }
         }
-        let operand = substitute(check(e.operand, scope), false);
+        let checked = substitute(check(e.operand, scope), false);
+        let throughOptional = isOptionalType(checked);
+        let operand = if (throughOptional) { substitute(checked.parameters[0], false) } else { checked };
         let field = if (operand.name == "map" && !operand.isParameter) {
           operand.parameters[1]
         } else if (operand.isParameter) {
@@ -257,7 +277,13 @@ fields until objects come. `has(...)` is a `bool`.
         } else {
           error("type '${display(operand)}' does not support field selection", e.offset)
         };
-        if (e.testOnly) { CelTypeSpec.boolType } else { field }
+        if (e.testOnly) {
+          CelTypeSpec.boolType
+        } else if (throughOptional || e.optional) {
+          CelTypeSpec.optionalOf(field)
+        } else {
+          field
+        }
       }
 
 ### Calls
@@ -525,6 +551,9 @@ of all.
         if (a.isParameter) { return a; }
         if (b.isParameter) { return b; }
         if (isDynType(a) || isDynType(b)) { return CelTypeSpec.dynType; }
+        // `null` goes to opaque types, so `[optional.of(1), null]` is `list(optional_type(int))`.
+        if (a.name == "null_type" && isOpaque(b)) { return b; }
+        if (b.name == "null_type" && isOpaque(a)) { return a; }
         if (a.name != b.name) { return CelTypeSpec.dynType; }
         if (a.parameters.length != b.parameters.length) {
           return if (a.name == "type") { CelTypeSpec.typeType } else { CelTypeSpec.dynType };

@@ -51,12 +51,11 @@ OUT = ROOT / "tests" / "conformance"
 EXTENSIONS = {
     # macros2 is cel-go's two-variable comprehensions extension.
     "bindings_ext", "block_ext", "macros2", "encoders_ext", "lists_ext", "math_ext", "network_ext",
-    "optionals", "proto2_ext", "regex_ext", "sets_ext", "string_ext",
+    "proto2_ext", "regex_ext", "sets_ext", "string_ext",
 }
 REASONS = {
     "extension": "extension library: phase 4",
     "proto": "protobuf messages: out of scope",
-    "optional": "optional types: phase 4",
     "unknown": "unknowns: phase 3",
 }
 
@@ -362,7 +361,6 @@ PROTO_EXPR = re.compile(
     r"\bTestAllTypes\b|\bNestedTestAllTypes\b|\bGlobalEnum\b|\bNestedEnum\b"
     r"|google\.protobuf\.(?!(?:Timestamp|Duration)\b)"
     r"|\bproto[23]?\.|\.Value\{|\b[A-Z]\w*\s*\{")
-OPTIONAL_EXPR = re.compile(r"\boptional\.|\[\?|\.\?")
 
 
 def skip_reason(suite: str, test: Message) -> str | None:
@@ -375,8 +373,6 @@ def skip_reason(suite: str, test: Message) -> str | None:
     container = test.get("container", b"").decode()
     if PROTO_EXPR.search(expr) or "proto" in container:
         return "proto"
-    if OPTIONAL_EXPR.search(expr):
-        return "optional"
     return None
 
 

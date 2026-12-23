@@ -24,15 +24,16 @@ A program variable: the first of `names` that's set, or else, for
 
     class PGlobal(public names: List<String>, public bare: String) extends Plan {}
 
-`operand.field`, or with `testOnly`, `has(operand.field)`. When the
-whole is a dotted name (`a.b.c`), `names` are the variables it may
-be, tried first.
+`operand.field`, or with `testOnly`, `has(operand.field)`, or with
+`optional`, `operand.?field`. When the whole is a dotted name
+(`a.b.c`), `names` are the variables it may be, tried first.
 
     class PSelect(
       public operand: Plan,
       public field: CelString,
       public testOnly: Boolean,
       public names: List<String>,
+      public optional: Boolean,
     ) extends Plan {}
 
 `left && right`, or with `decider` true, `left || right`.
@@ -56,9 +57,12 @@ receiver's first.
       public pattern: Pattern?,
     ) extends Plan {}
 
-    class PList(public items: List<Plan>) extends Plan {}
+List and map literals, with which items are
+[optional](optional.temper.md), if any.
 
-    class PMap(public keys: List<Plan>, public values: List<Plan>) extends Plan {}
+    class PList(public items: List<Plan>, public optionals: List<Boolean>) extends Plan {}
+
+    class PMap(public keys: List<Plan>, public values: List<Plan>, public optionals: List<Boolean>) extends Plan {}
 
     class PComprehension(
       public range: Plan,
@@ -102,8 +106,8 @@ walks the tree.
           is CelIdent -> ident(e.name, scope);
           is CelSelect -> select(e, scope);
           is CelCall -> call(e, scope);
-          is CelListExpr -> new PList(plans(e.elements, scope));
-          is CelMapExpr -> new PMap(plans(e.keys, scope), plans(e.values, scope));
+          is CelListExpr -> new PList(plans(e.elements, scope), e.optionals);
+          is CelMapExpr -> new PMap(plans(e.keys, scope), plans(e.values, scope), e.optionals);
           is CelComprehension -> do {
             let accu = new PlanScope(e.accuVar, scope);
             let loop = new PlanScope(e.iterVar, accu);
@@ -158,7 +162,7 @@ unless its first part is a comprehension variable.
             names = candidates(name);
           }
         }
-        new PSelect(plan(e.operand, scope), new CelString(e.field), e.testOnly, names)
+        new PSelect(plan(e.operand, scope), new CelString(e.field), e.testOnly, names, e.optional)
       }
 
       private call(e: CelCall, scope: PlanScope?): Plan {

@@ -42,7 +42,7 @@ checked only), and checked, its result type must be its
 | math_ext | 199 | 0 | extension library: phase 4 (199) |
 | namespace | 14 | 14 |  |
 | network_ext | 69 | 0 | extension library: phase 4 (69) |
-| optionals | 112 | 0 | extension library: phase 4 (112) |
+| optionals | 112 | 101 | protobuf messages: out of scope (11) |
 | parse | 219 | 193 | protobuf messages: out of scope (26) |
 | plumbing | 5 | 5 |  |
 | proto2 | 118 | 0 | protobuf messages: out of scope (118) |
@@ -53,8 +53,8 @@ checked only), and checked, its result type must be its
 | string | 51 | 51 |  |
 | string_ext | 216 | 0 | extension library: phase 4 (216) |
 | timestamps | 94 | 89 | IANA time zones: not yet (5) |
-| type_deduction | 106 | 47 | optional types: phase 4 (22); protobuf messages: out of scope (37) |
+| type_deduction | 106 | 69 | protobuf messages: out of scope (37) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 1269 | 1654 |
+| **all** | 2923 | 1392 | 1531 |
 <!-- /table -->

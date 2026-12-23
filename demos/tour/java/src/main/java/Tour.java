@@ -109,6 +109,12 @@ public class Tour {
         run("langs.all(code, code.size() == 2)", ada);
 
         System.out.println();
+        System.out.println("== Optional values");
+        run("langs.?de.orValue('-') + ' ' + langs.?fr.orValue('-')", ada);
+        run("[?langs.?de, ?langs.?fr, ?tags[?5]]", ada);
+        run("langs.?fr.optMap(l, l + '!')", ada);
+
+        System.out.println();
         System.out.println("== Strings and RE2 patterns");
         run("name.startsWith('A') && name.endsWith('a') && name.contains('d')", ada);
         run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada);

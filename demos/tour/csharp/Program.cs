@@ -53,6 +53,12 @@ Cel.Run("[1, 2, 3, 4, 5, 6].filter(n, n % 2 == 0).map(n, n * n)", ada);
 Cel.Run("langs.all(code, code.size() == 2)", ada);
 
 Console.WriteLine();
+Console.WriteLine("== Optional values");
+Cel.Run("langs.?de.orValue('-') + ' ' + langs.?fr.orValue('-')", ada);
+Cel.Run("[?langs.?de, ?langs.?fr, ?tags[?5]]", ada);
+Cel.Run("langs.?fr.optMap(l, l + '!')", ada);
+
+Console.WriteLine();
 Console.WriteLine("== Strings and RE2 patterns");
 Cel.Run("name.startsWith('A') && name.endsWith('a') && name.contains('d')", ada);
 Cel.Run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada);

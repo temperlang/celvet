@@ -606,38 +606,41 @@ that `-9223372036854775808`, the least `int`, can be written.
         e
       }
 
-`Member = Primary | Member "." SELECTOR ["(" [ExprList] ")"] | Member "[" Expr "]"`,
-after `start`, whose height is `height`.
+`Member = Primary | Member "." ["?"] SELECTOR ["(" [ExprList] ")"] | Member "[" ["?"] Expr "]"`,
+after `start`, whose height is `height`. A `?` makes a selection or
+index [optional](optional.temper.md): `a.?b`, `a[?k]`.
 
       private member(start: CelExpr): CelExpr throws CelSyntaxError {
         var e = start;
         while (true) {
           if (isPunct(".")) {
             let offset = next().offset;
+            let optional = accept("?");
             let t = next();
             if (t.kind == tokQuoted) {
               try rise(height, offset);
-              e = new CelSelect(offset, e, t.text, false);
+              e = new CelSelect(offset, e, t.text, false, optional);
             } else if (t.kind == tokIdent && !isOneOf(t.text, keywords)) {
-              if (isPunct("(")) {
+              if (!optional && isPunct("(")) {
                 next();
                 let below = height;
                 let args = try exprList(")");
                 e = try receiverCall(offset, e, t.text, args, below.max(height));
               } else {
                 try rise(height, offset);
-                e = new CelSelect(offset, e, t.text, false);
+                e = new CelSelect(offset, e, t.text, false, optional);
               }
             } else {
               throw failAt("expected a field name after '.'", t.offset);
             }
           } else if (isPunct("[")) {
             let offset = next().offset;
+            let optional = accept("?");
             let below = height;
             let index = try expr();
             try expect("]");
             try rise(below.max(height), offset);
-            e = call(offset, "_[_]", [e, index]);
+            e = call(offset, if (optional) { "_[?_]" } else { "_[_]" }, [e, index]);
           } else if (isPunct("{") && qualifiedName(e) != null) {
             e = try structLiteral(e);
           } else {
@@ -669,9 +672,10 @@ after `start`, whose height is `height`.
               return e;
             }
             "[" -> do {
-              let elements = try exprList("]");
+              let optionals = new ListBuilder<Boolean>();
+              let elements = try exprList("]", optionals);
               try rise(height, t.offset);
-              return listExpr(t.offset, elements);
+              return listExpr(t.offset, elements, someOptional(optionals.toList()));
             }
             "{" -> return try mapLiteral(t.offset);
             else -> do {}
@@ -700,12 +704,15 @@ after `start`, whose height is `height`.
       }
 
 `ExprList`, up to `close`, allowing a trailing comma (as list literals
-do), with `height` the greatest of theirs, or 0 for none.
+do), with `height` the greatest of theirs, or 0 for none. With
+`optionals`, for a list literal, each may start with `?`, and
+`optionals` gets whether it does.
 
-      private exprList(close: String): List<CelExpr> throws CelSyntaxError {
+      private exprList(close: String, optionals: ListBuilder<Boolean>? = null): List<CelExpr> throws CelSyntaxError {
         let out = new ListBuilder<CelExpr>();
         var below = 0;
         while (!accept(close)) {
+          if (optionals != null) { optionals.add(accept("?")); }
           out.add(try expr());
           below = below.max(height);
           if (!accept(",")) {
@@ -720,8 +727,10 @@ do), with `height` the greatest of theirs, or 0 for none.
       private mapLiteral(offset: Int): CelExpr throws CelSyntaxError {
         let keys = new ListBuilder<CelExpr>();
         let values = new ListBuilder<CelExpr>();
+        let optionals = new ListBuilder<Boolean>();
         var below = 0;
         while (!accept("}")) {
+          optionals.add(accept("?"));
           keys.add(try expr());
           below = below.max(height);
           try expect(":");
@@ -733,7 +742,7 @@ do), with `height` the greatest of theirs, or 0 for none.
           }
         }
         try rise(below, offset);
-        mapExpr(offset, keys.toList(), values.toList())
+        mapExpr(offset, keys.toList(), values.toList(), someOptional(optionals.toList()))
       }
 
       private structLiteral(typeExpr: CelExpr): CelExpr throws CelSyntaxError {
@@ -796,7 +805,7 @@ unless macros are off. `has(e.f)` becomes a test-only select.
         if (macros && name == "has" && args.length == 1) {
           let arg = args[0];
           when (arg) {
-            is CelSelect -> if (!arg.testOnly) {
+            is CelSelect -> if (!arg.testOnly && !arg.optional) {
               return new CelSelect(offset, arg.operand, arg.field, true);
             };
             else -> do {}
@@ -816,6 +825,13 @@ levels higher than its arguments.
 
       private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
         let n = args.length;
+        if (isOptionalNamespace(target) && isOneOf(name, ["of", "none", "ofNonZeroValue"])) {
+          try rise(below, target.offset);
+          return new CelCall(target.offset, null, "optional.${name}", args);
+        }
+        if (macros && (name == "optMap" || name == "optFlatMap") && n == 2) {
+          return try optionalMacro(offset, target, name == "optMap", args, below);
+        }
         let isMacro = macros && (
           (name == "all" || name == "exists" || name == "exists_one" || name == "filter") && n == 2 ||
           name == "map" && (n == 2 || n == 3)
@@ -825,14 +841,7 @@ levels higher than its arguments.
           return new CelCall(offset, target, name, args);
         }
         try rise(below + 3, offset);
-        let v = args[0];
-        let x = when (v) {
-          is CelIdent -> v.name;
-          else -> "";
-        };
-        if (x == "" || startsWithText(x, ".")) {
-          throw failAt("argument must be a simple name", offset);
-        }
+        let x = try macroVariable(args[0], offset);
         let accu = "@result";
         let result = new CelIdent(offset, accu);
         when (name) {
@@ -871,6 +880,68 @@ levels higher than its arguments.
           );
         }
       }
+
+A macro's variable, a simple name.
+
+      private macroVariable(v: CelExpr, offset: Int): String throws CelSyntaxError {
+        let x = when (v) {
+          is CelIdent -> v.name;
+          else -> "";
+        };
+        if (x == "" || startsWithText(x, ".")) {
+          throw failAt("argument must be a simple name", offset);
+        }
+        x
+      }
+
+The [optional](optional.temper.md) macros, as cel-go expands them:
+`o.optMap(x, e)` is `o.hasValue() ? optional.of(e) : optional.none()`
+with `x` bound to `o.value()` in `e` (by a comprehension over nothing,
+as `cel.bind` is), and `optFlatMap` the same without `optional.of`.
+`o` is evaluated once: unless it's a name, it's bound first, to
+`@target`, a name no expression can write. The expansion is at most
+four levels higher than its arguments.
+
+      private optionalMacro(offset: Int, target: CelExpr, wrap: Boolean, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
+        try rise(below + 4, offset);
+        let x = try macroVariable(args[0], offset);
+        let named = target is CelIdent;
+        let t = if (named) { target } else { new CelIdent(offset, "@target") };
+        let bound = bind(offset, x, new CelCall(offset, t, "value", []), args[1]);
+        let result = call(offset, "_?_:_", [
+          new CelCall(offset, t, "hasValue", []),
+          if (wrap) { call(offset, "optional.of", [bound]) } else { bound },
+          call(offset, "optional.none", []),
+        ]);
+        if (named) { result } else { bind(offset, "@target", target, result) }
+      }
+
+`e` with `name` bound to `value`.
+
+      private bind(offset: Int, name: String, value: CelExpr, e: CelExpr): CelExpr {
+        new CelComprehension(
+          offset, "#unused", listExpr(offset, []), name, value,
+          new CelLiteral(offset, celFalse), new CelIdent(offset, name), e,
+        )
+      }
+    }
+
+Whether `target` is the `optional` namespace, of `optional.of(x)`.
+
+    let isOptionalNamespace(target: CelExpr): Boolean {
+      when (target) {
+        is CelIdent -> target.name == "optional" || target.name == ".optional";
+        else -> false;
+      }
+    }
+
+A literal's optional flags, or none when no item is optional.
+
+    let someOptional(flags: List<Boolean>): List<Boolean> {
+      for (let f of flags) {
+        if (f) { return flags; }
+      }
+      []
     }
 
 Each binary operator's level of precedence, from `||`, the lowest, at
@@ -896,7 +967,7 @@ A dotted name for an identifier and the fields selected from it, as in
       when (e) {
         is CelIdent -> e.name;
         is CelSelect -> do {
-          if (e.testOnly) { return null; }
+          if (e.testOnly || e.optional) { return null; }
           let prefix = qualifiedName(e.operand);
           if (prefix == null) { null } else { "${prefix}.${e.field}" }
         }

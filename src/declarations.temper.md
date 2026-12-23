@@ -11,7 +11,8 @@ way.
 A `CelTypeSpec` is a static type, as the checker sees it: one of the
 primitives (`int`, `uint`, `double`, `bool`, `string`, `bytes`),
 `null_type`, `list(T)`, `map(K, V)`, `type(T)` (the type of the type
-value of `T`), `dyn`, a type parameter (`A`), or an opaque type, with
+value of `T`), `optional_type(T)`, `dyn`, a type parameter (`A`), or an
+opaque type, with
 a name and parameters (`acme.Money`, `tuple(int, string)`), which
 programs can't build or select from, only pass to functions. It's
 separate from the runtime [`CelType`](values.temper.md#types), whose
@@ -53,6 +54,8 @@ name, whether it's a parameter, and its parameters are the same.
       public static mapOf(key: CelTypeSpec, value: CelTypeSpec): CelTypeSpec { new CelTypeSpec("map", [key, value], false) }
       /** `type(T)`, the type of `T`'s type value. */
       public static typeOf(type: CelTypeSpec): CelTypeSpec { new CelTypeSpec("type", [type], false) }
+      /** `optional_type(T)`, an [optional](optional.temper.md) holding a `T`. */
+      public static optionalOf(type: CelTypeSpec): CelTypeSpec { new CelTypeSpec("optional_type", [type], false) }
       /** A type parameter, such as `A`. */
       public static param(name: String): CelTypeSpec { new CelTypeSpec(name, [], true) }
       public static opaque(name: String, parameters: List<CelTypeSpec> = []): CelTypeSpec {
@@ -72,6 +75,7 @@ name, whether it's a parameter, and its parameters are the same.
       assert(CelTypeSpec.typeType.toString() == "type");
       assert(CelTypeSpec.nullType.toString() == "null_type");
       assert(CelTypeSpec.param("A").toString() == "A");
+      assert(CelTypeSpec.optionalOf(CelTypeSpec.stringType).toString() == "optional_type(string)");
       assert(CelTypeSpec.opaque("acme.Money").toString() == "acme.Money");
       assert(CelTypeSpec.opaque("tuple", [CelTypeSpec.intType, CelTypeSpec.dynType]).toString() == "tuple(int, dyn)");
     }
@@ -87,6 +91,8 @@ name, whether it's a parameter, and its parameters are the same.
     }
 
     let isDynType(t: CelTypeSpec): Boolean { t.name == "dyn" && !t.isParameter }
+
+    let isOptionalType(t: CelTypeSpec): Boolean { t.name == "optional_type" && !t.isParameter && t.parameters.length == 1 }
 
     let primitiveNames = ["bool", "bytes", "double", "int", "string", "uint"];
 

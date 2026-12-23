@@ -123,9 +123,9 @@ evaluator see the full names.
             }
             new CelCall(e.offset, resolve(target, locals), e.function, args)
           }
-          is CelSelect -> new CelSelect(e.offset, resolve(e.operand, locals), e.field, e.testOnly);
-          is CelListExpr -> new CelListExpr(e.offset, all(e.elements, locals));
-          is CelMapExpr -> new CelMapExpr(e.offset, all(e.keys, locals), all(e.values, locals));
+          is CelSelect -> new CelSelect(e.offset, resolve(e.operand, locals), e.field, e.testOnly, e.optional);
+          is CelListExpr -> new CelListExpr(e.offset, all(e.elements, locals), e.optionals);
+          is CelMapExpr -> new CelMapExpr(e.offset, all(e.keys, locals), all(e.values, locals), e.optionals);
           is CelStructExpr -> new CelStructExpr(e.offset, e.typeName, e.fields, all(e.values, locals));
           is CelComprehension -> do {
             let withAccu = plus(locals, e.accuVar);

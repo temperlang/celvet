@@ -128,6 +128,12 @@ fn main() {
     run("langs.all(code, code.size() == 2)", &ada, None);
 
     println!();
+    println!("== Optional values");
+    run("langs.?de.orValue('-') + ' ' + langs.?fr.orValue('-')", &ada, None);
+    run("[?langs.?de, ?langs.?fr, ?tags[?5]]", &ada, None);
+    run("langs.?fr.optMap(l, l + '!')", &ada, None);
+
+    println!();
     println!("== Strings and RE2 patterns");
     run("name.startsWith('A') && name.endsWith('a') && name.contains('d')", &ada, None);
     run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", &ada, None);

@@ -183,8 +183,9 @@ value. Unchecked programs have no host functions.
 
 The 70 checker-only cases are all in `type_deduction`: 21 need only the
 checker, 27 need protobuf messages (`msg.…`, out of scope, so they stay
-skipped), and 22 need optionals (phase 4). So phase 3 unskips 21, and
-the converter grows to read three things it drops today:
+skipped), and 22 need optionals (phase 4, since unskipped). So phase 3
+unskips 21, and the converter grows to read three things it drops
+today:
 
 - each case's `type_env`, as declarations (41 in `type_deduction`, more
   elsewhere);
@@ -203,8 +204,8 @@ and not another is a bug, as now.
   `CelObject`) come after phase 3.
 - Unknowns and partial evaluation: they share the planned tree, but get
   their own note.
-- Optional types, cel-go's validators, AST serialization (`CheckedExpr`
-  protos), type providers, abbreviations, and declarations read from
+- Optional types (since added, in phase 4), cel-go's validators, AST
+  serialization (`CheckedExpr` protos), type providers, abbreviations, and declarations read from
   files: none is needed to check rules, and each can come later
   without changing this API.
 - Homogeneous literals as an option (cel-go's

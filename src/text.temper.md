@@ -71,6 +71,16 @@ for them.
           out.append(durationText(v));
           out.append("\")");
         }
+        is CelOptional -> do {
+          let held = v.value;
+          if (held == null) {
+            out.append("optional.none()");
+          } else {
+            out.append("optional.of(");
+            writeText(held, out);
+            out.append(")");
+          }
+        }
         is CelError -> do {
           out.append("<error: ");
           out.append(v.message);

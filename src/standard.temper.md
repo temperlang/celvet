@@ -1,6 +1,7 @@
 # The standard library's declarations
 
-CEL's standard functions and operators, declared for the
+CEL's standard functions and operators, and cel-go's
+[optional](optional.temper.md) ones, declared for the
 [checker](checker.temper.md) as a host declares its own, with cel-go's
 overload ids.
 Ordering is declared across `int`, `uint`, and `double`, as cel-go
@@ -20,6 +21,8 @@ so `1 == 1u` doesn't check, though it evaluates to `true`.
     let tDuration = CelTypeSpec.durationType;
     let listOfA = CelTypeSpec.listOf(tA);
     let mapOfAB = CelTypeSpec.mapOf(tA, tB);
+    let optionalOfA = CelTypeSpec.optionalOf(tA);
+    let optionalOfB = CelTypeSpec.optionalOf(tB);
 
     let ov(id: String, parameters: List<CelTypeSpec>, result: CelTypeSpec): CelOverload {
       new CelOverload(id, parameters, result)
@@ -112,7 +115,12 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
       fun("_*_", numeric("multiply", [tInt, tUint, tDouble])),
       fun("_/_", numeric("divide", [tInt, tUint, tDouble])),
       fun("_%_", numeric("modulo", [tInt, tUint])),
-      fun("_[_]", [ov("index_list", [listOfA, tInt], tA), ov("index_map", [mapOfAB, tA], tB)]),
+      fun("_[_]", [
+        ov("index_list", [listOfA, tInt], tA),
+        ov("index_map", [mapOfAB, tA], tB),
+        ov("optional_list_index_int", [CelTypeSpec.optionalOf(listOfA), tInt], optionalOfA),
+        ov("optional_map_index_value", [CelTypeSpec.optionalOf(mapOfAB), tA], optionalOfB),
+      ]),
       fun("@in", [ov("in_list", [tA, listOfA], tBool), ov("in_map", [tA, mapOfAB], tBool)]),
       fun("size", [
         ov("size_string", [tString], tInt),
@@ -144,6 +152,19 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
       fun("duration", [
         ov("duration_to_duration", [tDuration], tDuration),
         ov("string_to_duration", [tString], tDuration),
+      ]),
+      fun("optional.of", [ov("optional_of", [tA], optionalOfA)]),
+      fun("optional.ofNonZeroValue", [ov("optional_ofNonZeroValue", [tA], optionalOfA)]),
+      fun("optional.none", [ov("optional_none", [], optionalOfA)]),
+      fun("hasValue", [member("optional_hasValue", [optionalOfA], tBool)]),
+      fun("value", [member("optional_value", [optionalOfA], tA)]),
+      fun("or", [member("optional_or_optional", [optionalOfA, optionalOfA], optionalOfA)]),
+      fun("orValue", [member("optional_orValue_value", [optionalOfA, tA], tA)]),
+      fun("_[?_]", [
+        ov("list_optindex_optional_int", [listOfA, tInt], optionalOfA),
+        ov("optional_list_optindex_optional_int", [CelTypeSpec.optionalOf(listOfA), tInt], optionalOfA),
+        ov("map_optindex_optional_value", [mapOfAB, tA], optionalOfB),
+        ov("optional_map_optindex_optional_value", [CelTypeSpec.optionalOf(mapOfAB), tA], optionalOfB),
       ]),
       fun("getFullYear", timestampParts("timestamp_to_year")),
       fun("getMonth", timestampParts("timestamp_to_month")),
@@ -188,4 +209,5 @@ Type names are variables whose values are types: `int` is the
       new CelVariable("uint", CelTypeSpec.typeOf(tUint)),
       new CelVariable("google.protobuf.Timestamp", CelTypeSpec.typeOf(tTimestamp)),
       new CelVariable("google.protobuf.Duration", CelTypeSpec.typeOf(tDuration)),
+      new CelVariable("optional_type", CelTypeSpec.typeOf(CelTypeSpec.optionalOf(tDyn))),
     ];

@@ -26,13 +26,15 @@ the root, not in the container or among comprehension variables.
 
     class CelIdent(public offset: Int, public name: String) extends CelExpr {}
 
-`operand.field`, or with `testOnly`, `has(operand.field)`.
+`operand.field`, or with `testOnly`, `has(operand.field)`, or with
+`optional`, `operand.?field` (see [optionals](optional.temper.md)).
 
     class CelSelect(
       public offset: Int,
       public operand: CelExpr,
       public field: String,
       public testOnly: Boolean,
+      public optional: Boolean = false,
     ) extends CelExpr {}
 
 A call of a function, as `f(args)`, or on a receiver, as
@@ -45,13 +47,28 @@ A call of a function, as `f(args)`, or on a receiver, as
       public args: List<CelExpr>,
     ) extends CelExpr {}
 
-    class CelListExpr(public offset: Int, public elements: List<CelExpr>) extends CelExpr {}
+A list or map literal's `optionals` say which elements or entries are
+optional, written `[?e]` and `{?k: e}`, which add `e`'s value only if
+it has one; they're empty when none is.
+
+    class CelListExpr(
+      public offset: Int,
+      public elements: List<CelExpr>,
+      public optionals: List<Boolean> = [],
+    ) extends CelExpr {}
 
     class CelMapExpr(
       public offset: Int,
       public keys: List<CelExpr>,
       public values: List<CelExpr>,
+      public optionals: List<Boolean> = [],
     ) extends CelExpr {}
+
+Whether item `i` is optional, by `optionals`.
+
+    let isOptionalItem(optionals: List<Boolean>, i: Int): Boolean {
+      i < optionals.length && optionals[i]
+    }
 
 A list or map literal whose elements are all constants is itself a
 constant: the parser makes it with `listExpr` and `mapExpr`, which
@@ -62,7 +79,8 @@ the wrong type) stays a `CelMapExpr`, giving its error when evaluated,
 as before. Nested literals fold from the inside out, so
 `[[1, 2], x]` keeps a prebuilt `[1, 2]`.
 
-    let listExpr(offset: Int, elements: List<CelExpr>): CelExpr {
+    let listExpr(offset: Int, elements: List<CelExpr>, optionals: List<Boolean> = []): CelExpr {
+      if (!optionals.isEmpty) { return new CelListExpr(offset, elements, optionals); }
       let values = literalValues(elements);
       if (values == null) {
         new CelListExpr(offset, elements)
@@ -71,7 +89,8 @@ as before. Nested literals fold from the inside out, so
       }
     }
 
-    let mapExpr(offset: Int, keys: List<CelExpr>, values: List<CelExpr>): CelExpr {
+    let mapExpr(offset: Int, keys: List<CelExpr>, values: List<CelExpr>, optionals: List<Boolean> = []): CelExpr {
+      if (!optionals.isEmpty) { return new CelMapExpr(offset, keys, values, optionals); }
       let k = literalValues(keys);
       let v = literalValues(values);
       if (k != null && v != null) {

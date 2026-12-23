@@ -15,9 +15,10 @@ semantics: 64-bit integers whose overflow is an error, `uint`, IEEE
 doubles, numbers equal across types, commutative `&&` and `||` that
 absorb errors, strings, bytes, lists, maps, `in`, field selection,
 `has`, the comprehension macros, the type conversions, `matches`
-with RE2 patterns, and timestamps and durations to the nanosecond,
-in UTC or fixed offsets (IANA time-zone names not yet). Values go to
-and from JSON. All 1,269 conformance cases in reach pass on all
+with RE2 patterns, timestamps and durations to the nanosecond,
+in UTC or fixed offsets (IANA time-zone names not yet), and cel-go's
+optional values (`m.?key.orValue('none')`, `[?x]`). Values go to
+and from JSON. All 1,392 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
 It stays beta until Temper's translations reach 1.0, and the API
@@ -61,6 +62,10 @@ CelProgram.compile("x + 1", { container: "com.example" }) orelse panic();
 (CelProgram.compile("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')") orelse panic())
   .evaluate(noVars);  // timestamp("2009-02-14T01:01:30Z")
 
+// Optional values, for data that may not be there.
+(CelProgram.compile("{'en': 'native'}.?fr.orValue('none')") orelse panic())
+  .evaluate(noVars);  // "none"
+
 // Plain JSON in, as variables, and results out (std/json's trees).
 let data = new MapBuilder<String, CelValue>();
 data.set("user", celFromJson(parseJson("{\"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
@@ -99,7 +104,8 @@ as CEL says, so `&&` and `||` absorb them.
 
 Every value's `toString()` is CEL text for it, which evaluates back
 to the same value (errors aside): `"Ada"`, `36`, `36.0`, `1u`,
-`b"\x00"`, `[1, "a"]`, `{"en": "native"}`, `double("NaN")`. Hosts
+`b"\x00"`, `[1, "a"]`, `{"en": "native"}`, `double("NaN")`,
+`optional.of(1)`. Hosts
 show values that way too (`str` in Python, `tostring` in Lua,
 `ToString` in C#), so none needs a formatter of its own. Hosts make
 variables from their own data with the value classes
@@ -180,8 +186,8 @@ reads its textproto files, with a small reader of its own, into JSON in
 turns that into one Temper test per suite, run on every backend. Cases
 Celvet can't run yet are skipped with their reasons, counted in
 [tests/conformance/README.md](tests/conformance/README.md): extensions,
-protobuf messages (out of scope), cases that need optional types,
-and five that need IANA time-zone names. Every other case runs both unchecked and
+protobuf messages (out of scope), and five that need IANA time-zone
+names. Every other case runs both unchecked and
 type-checked against its declarations, comparing the checker's result
 type with the suite's where it gives one. Hand-written tests cover the
 rest: edges of integer and double arithmetic, syntax errors, and
@@ -230,6 +236,7 @@ expression tree, `parser.temper.md` the lexer, parser, and macros,
 `eval.temper.md` the `CelProgram` entry point and evaluation,
 `plan.temper.md` the plan it evaluates, with names and calls resolved
 once, `time.temper.md` timestamps, durations, and time zones,
+`optional.temper.md` optional values,
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the

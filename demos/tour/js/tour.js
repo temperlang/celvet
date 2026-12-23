@@ -127,6 +127,12 @@ run("[1, 2, 3, 4, 5, 6].filter(n, n % 2 == 0).map(n, n * n)", ada);
 run("langs.all(code, code.size() == 2)", ada);
 
 console.log();
+console.log("== Optional values");
+run("langs.?de.orValue('-') + ' ' + langs.?fr.orValue('-')", ada);
+run("[?langs.?de, ?langs.?fr, ?tags[?5]]", ada);
+run("langs.?fr.optMap(l, l + '!')", ada);
+
+console.log();
 console.log("== Strings and RE2 patterns");
 run("name.startsWith('A') && name.endsWith('a') && name.contains('d')", ada);
 run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada);

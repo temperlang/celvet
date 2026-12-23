@@ -352,8 +352,7 @@
    "type": "list(optional_type(int))",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/optional_none_2",
@@ -366,8 +365,7 @@
    "type": "list(optional_type(int))",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/optional_dyn_promotion",
@@ -380,8 +378,7 @@
    "type": "list(optional_type(dyn))",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/optional_dyn_promotion_2",
@@ -394,8 +391,7 @@
    "type": "list(optional_type(dyn))",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "flexible_type_parameter_assignment/optional_in_ternary",
@@ -408,8 +404,7 @@
    "type": "optional_type(dyn)",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "wrappers/wrapper_promotion",
@@ -681,8 +676,7 @@
    "type": "optional_type(int)",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "type_parameters_in_type_type/type_param_in_type_type_int",
@@ -950,8 +944,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_nested_or_value_index",
@@ -964,8 +957,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_or_value_map_index",
@@ -978,8 +970,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_or_value_optional_index",
@@ -992,8 +983,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_or_value_optindex",
@@ -1006,8 +996,7 @@
    "type": "optional_type(dyn)",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/list_concat_dyn_rhs",
@@ -1046,8 +1035,7 @@
    "type": "int",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/ternary_asymmetric_dyn_maps",
@@ -1086,8 +1074,7 @@
    "type": "string",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_none_optmap_or_value",
@@ -1100,8 +1087,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_of_optmap_or_value",
@@ -1114,8 +1100,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/optional_none_optflatmap_or_value",
@@ -1128,8 +1113,7 @@
    "type": "string",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_of_optflatmap_or_value",
@@ -1142,8 +1126,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_nested_optflatmap_or_value",
@@ -1156,8 +1139,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/list_three_asymmetric_dyn_maps",
@@ -1183,8 +1165,7 @@
    "type": "optional_type(dyn)",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/optional_or_dyn",
@@ -1197,8 +1178,7 @@
    "type": "optional_type(dyn)",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/optional_none_or_dyn",
@@ -1211,8 +1191,7 @@
    "type": "optional_type(dyn)",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/dyn_optional_value",
@@ -1225,8 +1204,7 @@
    "type": "dyn",
    "expect": {
     "check": true
-   },
-   "skip": "optional types: phase 4"
+   }
   },
   {
    "name": "dyn_type_parameter_unification/type_param_in_type_type_dyn_arg",

@@ -190,10 +190,16 @@ being absorbed.
           is PList -> do {
             if (charge(listCreateCost)) { return costExceeded; }
             let items = new ListBuilder<CelValue>();
-            for (let el of p.items) {
-              let v = eval(el, scope);
+            for (var i = 0; i < p.items.length; i += 1) {
+              let v = eval(p.items[i], scope);
               if (v is CelError) { return v; }
-              items.add(v);
+              if (isOptionalItem(p.optionals, i)) {
+                if (!(v is CelOptional)) { return notOptional(v); }
+                let held = (v as CelOptional orelse panic()).value;
+                if (held != null) { items.add(held); }
+              } else {
+                items.add(v);
+              }
             }
             new CelList(items.toList())
           }
@@ -204,8 +210,14 @@ being absorbed.
             for (var i = 0; i < p.keys.length; i += 1) {
               let k = eval(p.keys[i], scope);
               if (k is CelError) { return k; }
-              let v = eval(p.values[i], scope);
+              var v = eval(p.values[i], scope);
               if (v is CelError) { return v; }
+              if (isOptionalItem(p.optionals, i)) {
+                if (!(v is CelOptional)) { return notOptional(v); }
+                let held = (v as CelOptional orelse panic()).value;
+                if (held == null) { continue; }
+                v = held;
+              }
               keys.add(k);
               values.add(v);
             }
@@ -257,6 +269,7 @@ key is there.
           if (isTypeName(name)) { return new CelType(name); }
         }
         let operand = eval(p.operand, scope);
+        if (p.optional || operand is CelOptional) { return optionalSelect(operand, p.field, p.testOnly); }
         when (operand) {
           is CelError -> operand;
           is CelMap -> do {
@@ -278,11 +291,18 @@ result. A host overload the values fit is called; otherwise the
 standard function, unless the host declared the name and the
 standard library doesn't have it.
 
+An optional receiver that holds a value decides `or` and `orValue`
+without their argument.
+
       private call(p: PCall, scope: Scope?): CelValue {
         let values = new ListBuilder<CelValue>();
         for (let a of p.args) {
           let v = eval(a, scope);
           if (v is CelError) { return if (charge(1)) { costExceeded } else { v }; }
+          if (values.isEmpty && (p.code == fnOr || p.code == fnOrValue) && v is CelOptional) {
+            let decided = optionalShortCut(p.code, v as CelOptional orelse panic());
+            if (decided != null) { return if (charge(1)) { costExceeded } else { decided }; }
+          }
           values.add(v);
         }
         let args = values.toList();
@@ -374,6 +394,10 @@ a name without dots.
         i = name.next(i);
       }
       if (found) { name.slice(String.begin, last) } else { "" }
+    }
+
+    let notOptional(v: CelValue): CelError {
+      new CelError("cannot initialize an optional item with a non-optional value of type '${typeName(v)}'")
     }
 
     let noOverload(name: String, args: List<CelValue>): CelError {
