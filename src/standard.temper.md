@@ -188,12 +188,13 @@ declarations, codes, implementations, and costs in a file of its own:
 [strings](ext-strings.temper.md), [math](ext-math.temper.md),
 [lists](ext-lists.temper.md), [sets](ext-sets.temper.md),
 [encoders](ext-encoders.temper.md),
-[bindings](ext-bindings.temper.md), and two-variable
-[comprehensions](ext-comprehensions.temper.md). A disabled extension's functions
+[bindings](ext-bindings.temper.md), two-variable
+[comprehensions](ext-comprehensions.temper.md), and
+[regex](ext-regex.temper.md). A disabled extension's functions
 and macros are unknown, to the checker and when unchecked programs
 run, as in cel-go. An unknown name throws a `CelDeclarationError`.
 
-    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings", "comprehensions"];
+    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings", "comprehensions", "regex"];
 
 `Builtins` are what an environment's extensions make of it: the
 functions' declarations, their overloads by name, the overloads' ids,
@@ -242,6 +243,10 @@ and the functions' codes, for the [planner](plan.temper.md).
       if (isOneOf("comprehensions", on)) {
         functions.addAll(comprehensionsFunctions);
         addComprehensionsCodes(codes);
+      }
+      if (isOneOf("regex", on)) {
+        functions.addAll(regexFunctions);
+        addRegexCodes(codes);
       }
       let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
       let ids = new MapBuilder<String, Boolean>();
@@ -300,7 +305,9 @@ not.
       assert(runIn("'a'.charAt(0)", checking) == "1:4: undeclared reference to 'charAt' (in container '')");
       assert(runIn("lists.range(2)", checking) == "1:1: undeclared reference to 'lists' (in container ''); 1:6: undeclared reference to 'range' (in container '')");
       assert(runIn("lists.range(2)", extensionsEnv(["lists"], new CelDeclarations([], []))) == "[0, 1]");
-      assert(runIn("1", extensionsEnv(["regex"])) == "declaration error: unknown extension 'regex'");
+      assert(runIn("regex.extract('a', 'a')", none) == "error(undeclared reference to 'regex' (in container ''))");
+      assert(runIn("regex.extract('a', 'a')", extensionsEnv(["regex"])) == "optional.of(\"a\")");
+      assert(runIn("1", extensionsEnv(["network"])) == "declaration error: unknown extension 'network'");
     }
 
 A timestamp accessor's two overloads, in UTC and with a time zone

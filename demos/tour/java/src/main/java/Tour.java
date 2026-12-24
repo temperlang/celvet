@@ -121,6 +121,7 @@ public class Tour {
         run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
         run("name.matches('(?i)^ADA$')", ada);
         run("name.matches('[')", ada);
+        run("regex.extract('release-1.2', '-([0-9.]+)$')", ada);
 
         System.out.println();
         System.out.println("== Extensions");

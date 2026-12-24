@@ -71,6 +71,8 @@ true
 true
 > name.matches('[')
 error: invalid regular expression: at position 1: missing ']'
+> regex.extract('release-1.2', '-([0-9.]+)$')
+optional.of("1.2")
 
 == Extensions
 > '%s is %d, scoring %.2f'.format([name, age, score])

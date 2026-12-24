@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extract/capture_group",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extract/named_capture_group",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extract/non_capturing_group",
@@ -56,8 +53,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extract/no_match",
@@ -70,8 +66,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extract/multiple_capturing_groups_error",
@@ -86,8 +81,7 @@
     "error": [
      "regular expression has more than one capturing group"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extract/invalid_regex_error",
@@ -102,8 +96,7 @@
     "error": [
      "invalid regular expression"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/no_match",
@@ -116,8 +109,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/full_match",
@@ -130,8 +122,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/capture_group",
@@ -144,8 +135,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/non_overlapping",
@@ -158,8 +148,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/empty_capture_group_skipped",
@@ -173,7 +162,7 @@
    "expect": {
     "value": "true"
    },
-   "skip": "extension library: phase 4"
+   "skip": "C# std/regex sets ranging from '-': not yet"
   },
   {
    "name": "extractAll/start_anchor",
@@ -186,8 +175,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/word_boundary_anchor",
@@ -200,8 +188,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/utf8_zero_length_capture",
@@ -214,8 +201,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/end_anchor_zero_length_capture",
@@ -228,8 +214,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/multiple_capturing_groups_error",
@@ -244,8 +229,7 @@
     "error": [
      "regular expression has more than one capturing group"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "extractAll/invalid_regex_error",
@@ -260,8 +244,7 @@
     "error": [
      "invalid regular expression"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/basic",
@@ -274,8 +257,7 @@
    "type": "",
    "expect": {
     "value": "\"hi world hi\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/no_match",
@@ -288,8 +270,7 @@
    "type": "",
    "expect": {
     "value": "\"hello world\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/non_overlapping",
@@ -302,8 +283,7 @@
    "type": "",
    "expect": {
     "value": "\"bxna\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/capture_groups",
@@ -316,8 +296,7 @@
    "type": "",
    "expect": {
     "value": "\"ba fo\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/whole_match_backreference",
@@ -330,8 +309,7 @@
    "type": "",
    "expect": {
     "value": "\"(foo) (bar) (baz)\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/named_capture_groups_by_number",
@@ -344,8 +322,7 @@
    "type": "",
    "expect": {
     "value": "\"Alice (30)\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/literal_dollar_not_interpolated",
@@ -358,8 +335,7 @@
    "type": "",
    "expect": {
     "value": "\"${name} is ${age} years old\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/escaped_backslash",
@@ -372,8 +348,7 @@
    "type": "",
    "expect": {
     "value": "\"\\\\2 def\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/unmatched_optional_capture_group",
@@ -386,8 +361,7 @@
    "type": "",
    "expect": {
     "value": "\"[]\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/empty_target",
@@ -400,8 +374,7 @@
    "type": "",
    "expect": {
     "value": "\"\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/start_anchor",
@@ -414,8 +387,7 @@
    "type": "",
    "expect": {
     "value": "\"start_abc\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/end_anchor",
@@ -428,8 +400,7 @@
    "type": "",
    "expect": {
     "value": "\"abc_end\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/word_boundary",
@@ -442,8 +413,7 @@
    "type": "",
    "expect": {
     "value": "\"|a|-|b|\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/unicode",
@@ -456,8 +426,7 @@
    "type": "",
    "expect": {
     "value": "\"hello ❄\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/invalid_regex_error",
@@ -472,8 +441,7 @@
     "error": [
      "invalid regular expression"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/invalid_replacement_group_error",
@@ -488,8 +456,7 @@
     "error": [
      "invalid replacement string"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/invalid_replacement_escape_error",
@@ -504,8 +471,7 @@
     "error": [
      "invalid replacement string"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace/invalid_replacement_trailing_backslash_error",
@@ -520,8 +486,7 @@
     "error": [
      "invalid replacement string"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/count_zero",
@@ -534,8 +499,7 @@
    "type": "",
    "expect": {
     "value": "\"banana\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/count_two",
@@ -548,8 +512,7 @@
    "type": "",
    "expect": {
     "value": "\"bxnxna\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/count_negative_one",
@@ -562,8 +525,7 @@
    "type": "",
    "expect": {
     "value": "\"bxnxnx\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/count_max_int64",
@@ -576,8 +538,7 @@
    "type": "",
    "expect": {
     "value": "\"barbar\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/capture_groups_count_one",
@@ -590,8 +551,7 @@
    "type": "",
    "expect": {
     "value": "\"dog-cat dog-cat cat-dog\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/more_than_nine_capture_groups",
@@ -604,8 +564,7 @@
    "type": "",
    "expect": {
     "value": "\"1-9-X\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/zero_length_count_two",
@@ -618,8 +577,7 @@
    "type": "",
    "expect": {
     "value": "\"ZaZbc\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/zero_length_count_max_int64",
@@ -632,8 +590,7 @@
    "type": "",
    "expect": {
     "value": "\"ZaZbZcZ\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/zero_length_count_min_int64",
@@ -646,8 +603,7 @@
    "type": "",
    "expect": {
     "value": "\"ZaZbZcZ\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/zero_length_empty_target_max_int64",
@@ -660,8 +616,7 @@
    "type": "",
    "expect": {
     "value": "\"Z\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/non_empty_then_empty_match_middle",
@@ -674,8 +629,7 @@
    "type": "",
    "expect": {
     "value": "\"ZaZcZ\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/non_empty_then_empty_match_end",
@@ -688,8 +642,7 @@
    "type": "",
    "expect": {
     "value": "\"abZ\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/start_anchor_non_empty",
@@ -702,8 +655,7 @@
    "type": "",
    "expect": {
     "value": "\"Xa\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/end_anchor",
@@ -716,8 +668,7 @@
    "type": "",
    "expect": {
     "value": "\"abc_end\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/word_boundary_limited",
@@ -730,8 +681,7 @@
    "type": "",
    "expect": {
     "value": "\"|a|-b\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/word_boundary_non_empty",
@@ -744,8 +694,7 @@
    "type": "",
    "expect": {
     "value": "\"Xello\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/utf8_emoji_zero_length_max_int64",
@@ -758,8 +707,7 @@
    "type": "",
    "expect": {
     "value": "\"ZaZ😀ZbZ\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/utf8_accented_zero_length_limited",
@@ -772,8 +720,7 @@
    "type": "",
    "expect": {
     "value": "\"-h-é-llo\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/invalid_regex_error",
@@ -788,8 +735,7 @@
     "error": [
      "invalid regular expression"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "replace_count/invalid_replacement_error",
@@ -804,8 +750,7 @@
     "error": [
      "invalid replacement string"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   }
  ]
 }

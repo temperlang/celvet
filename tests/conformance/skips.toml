@@ -12,3 +12,9 @@
 "timestamp_selectors_tz/getDayOfMonth_name_neg" = "IANA time zones: not yet"
 "timestamp_selectors_tz/getDayOfYear" = "IANA time zones: not yet"
 "timestamp_selectors_tz/getMinutes" = "IANA time zones: not yet"
+
+[regex_ext]
+# On C#, std/regex's set [^,] doesn't match 'a': its negation is a range
+# from '-', which C#'s set formatting breaks (Temper to-do t1936). The
+# same case with ';' is in src/ext-regex.temper.md's tests.
+"extractAll/empty_capture_group_skipped" = "C# std/regex sets ranging from '-': not yet"

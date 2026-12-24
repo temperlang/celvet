@@ -18,13 +18,13 @@ absorb errors, strings, bytes, lists, maps, `in`, field selection,
 with RE2 patterns, timestamps and durations to the nanosecond,
 in UTC or fixed offsets (IANA time-zone names not yet), and cel-go's
 optional values (`m.?key.orValue('none')`, `[?x]`), and cel-go's
-strings, math, lists, sets, encoders, bindings, and two-variable
-comprehensions extensions
+strings, math, lists, sets, encoders, bindings, two-variable
+comprehensions, and regex extensions
 (`'%.2f'.format([x])`, `math.greatest(a, b)`, `xs.sortBy(x, -x)`,
 `sets.contains(a, b)`, `base64.encode(b)`, `cel.bind(x, e, x + x)`,
-`m.transformMap(k, v, v + 1)`),
+`m.transformMap(k, v, v + 1)`, `regex.extract(s, 'id:(\\d+)')`),
 on unless an environment names fewer. Values go to
-and from JSON. All 2,011 conformance cases in reach pass on all
+and from JSON. All 2,066 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
 It stays beta until Temper's translations reach 1.0, and the API
@@ -104,8 +104,8 @@ leaves `has`, `all`, and the other macros as plain calls, and
 the type checker: names must be declared, and a program's
 `resultType` is its static type (`dyn` when unchecked). Its
 `extensions` name the extensions to enable, from `"strings"`,
-`"math"`, `"lists"`, `"sets"`, `"encoders"`, `"bindings"`, and
-`"comprehensions"`: all of
+`"math"`, `"lists"`, `"sets"`, `"encoders"`, `"bindings"`,
+`"comprehensions"`, and `"regex"`: all of
 them by default, none for `[]`, as in a plain cel-go environment, or
 those a host's rules expect, as Kubernetes enables its own set. A
 disabled extension's functions and macros are unknown, checked or not
@@ -258,7 +258,8 @@ once, `time.temper.md` timestamps, durations, and time zones,
 `optional.temper.md` optional values,
 `ext-strings.temper.md`, `ext-math.temper.md`, `ext-lists.temper.md`,
 `ext-sets.temper.md`, `ext-encoders.temper.md`,
-`ext-bindings.temper.md`, and `ext-comprehensions.temper.md` the extensions (each with its declarations,
+`ext-bindings.temper.md`, `ext-comprehensions.temper.md`, and
+`ext-regex.temper.md` the extensions (each with its declarations,
 codes, and costs, which an environment's `extensions` choose among),
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,

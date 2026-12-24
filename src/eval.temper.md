@@ -16,8 +16,8 @@ expand as `macros` or stay plain calls, the
 the `costLimit` past which evaluation stops (see
 [cost](cost.temper.md)), if any, and the
 [`extensions`](standard.temper.md#extensions) to enable, by name
-(`"strings"`, `"math"`, `"lists"`, `"sets"`, `"encoders"`, and
-`"bindings"`), or null, the default, for all. It's a property bag,
+(`"strings"`, `"math"`, `"lists"`, `"sets"`, `"encoders"`,
+`"bindings"`, `"comprehensions"`, and `"regex"`), or null, the default, for all. It's a property bag,
 written `{ container: "com.example" }`.
 
     export class CelEnv(
@@ -47,7 +47,8 @@ cel-go and cel-java do, so hosts never mistake an error for a value.
 
 The parsed tree and its [plan](plan.temper.md) are private fields, so
 their types stay out of the public API. The plan is made once, with
-the program, and with it its literal `matches` patterns, so that
+the program, and with it its literal patterns (of `matches` and the
+regex extension), so that
 running it doesn't. The constructor is private,
 and takes only public types (the source and environment), since C#
 makes Temper's private constructors public; once Temper's C# backend

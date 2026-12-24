@@ -177,17 +177,18 @@ only, convert it: textproto to JSON (`tests/conformance/*.json`), then
 JSON to one Temper test per suite. Each case's values are written as
 CEL expressions, which Celvet evaluates and compares by type and value.
 Skips are recorded per case with a reason, found by the converter or
-listed by hand in `tests/conformance/skips.toml` (empty now). The goal
-is no backend-specific skips: a case failing in one language and not
-another is a bug.
+listed by hand in `tests/conformance/skips.toml`. The goal is no
+backend-specific skips: a case failing in one language and not
+another is a bug, so the one case only C# fails, from a bug in
+Temper's `std/regex` there, is skipped everywhere until it's fixed.
 
-Today, 2,011 of the suite's 2,923 cases run, and all pass on all seven
+Today, 2,066 of the suite's 2,923 cases run, and all pass on all seven
 backends. Each runs both unchecked and type-checked against its
 declarations, except 106 marked to run unchecked only and 43 that
-only check (their deduced types). The rest are skipped: 180 cases of
-extensions not yet built (`block_ext`, `network_ext`, `proto2_ext`,
-and `regex_ext`), 727
-needing protobuf messages, and 5 IANA time zones (question 3).
+only check (their deduced types). The rest are skipped: 124 cases of
+extensions not yet built (`block_ext`, `network_ext`, and
+`proto2_ext`), 727 needing protobuf messages, 5 IANA time zones
+(question 3), and 1 a C# bug in Temper's `std/regex` (`[^,]`).
 
 ## Phases
 
@@ -259,7 +260,13 @@ needing protobuf messages, and 5 IANA time zones (question 3).
    `TwoVarComprehensions` as `"comprehensions"` (`all`, `exists`,
    `existsOne` with an index or key and a value, `transformList`,
    `transformMap`, `transformMapEntry`), checked and costed; all 46
-   `macros2` cases pass. Next: `cel.@block`, network, and regex.
+   `macros2` cases pass.
+   *Regex done* (2026-12-24): cel-go's regex extension
+   (`regex.extract`, `regex.extractAll`, `regex.replace` with a count
+   and `\0` to `\9`), with Go's empty-match rules, cel-go's overload
+   ids, and its cost models; captures through the RE2 dialect's
+   `parseRe2Captures`; the suite's 56 `regex_ext` cases pass but for
+   one C# can't run yet. Next: `cel.@block` and network.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
@@ -270,22 +277,20 @@ needing protobuf messages, and 5 IANA time zones (question 3).
 ## The regex extension
 
 cel-go's regex extension (`regex.extract`, `regex.extractAll`, and
-`regex.replace` with `\1` to `\9`; conformance file
-`regex_ext.textproto`, 56 cases) is future work: unlike `matches`, it
-exposes captures, so the RE2 dialect must emit them (today its groups
-never capture), with RE2's meaning (a capture keeps its last value).
+`regex.replace` with `\0` to `\9`; [ext-regex.temper.md](../src/ext-regex.temper.md))
+needs captures, which `matches` doesn't: the RE2 dialect's
+`parseRe2Captures` makes each group a `std/regex` capture, `g1`, `g2`,
+and so on, numbered by its `(` as RE2 numbers groups, named or not.
+Matches are found one at a time with `find(text, begin)`, by Go's
+rules for empty matches.
 
-Hosts disagree on captures inside repeats: JavaScript clears a
-repeat's captures before each pass, so `(?:(a)|b)+` on `ab` captures
-nothing, while the others keep the last value set (`a`); and they
-differ on passes that match the empty string. `std/regex` should
-settle this before the extension lands, most likely by accepting only
-repeats where every host agrees: a repeat holding a capture must not
-match the empty string where it has optional passes, and each capture
-inside it must be set on every pass (not under `|` or a `?`, `*`, or
-`{0,n}`). The extension's conformance cases put no capture inside a
-repeat, so they'd all pass; a user pattern that breaks the rule would
-be an evaluation error, a documented departure from cel-go.
+Hosts disagree on captures inside repeats, so `std/regex` accepts
+only repeats where every host agrees: a repeat holding a capture must
+not match the empty string where it has optional passes, and each
+capture inside it must be set on every pass (not under `|` or a `?`,
+`*`, or `{0,n}`). The suite's cases put no capture inside such a
+repeat; a user pattern that breaks the rule, as `(a?)*`, is an
+invalid pattern, a documented departure from cel-go.
 
 ## Known gaps
 

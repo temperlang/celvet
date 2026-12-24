@@ -140,6 +140,7 @@ fn main() {
     run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", &ada, None);
     run("name.matches('(?i)^ADA$')", &ada, None);
     run("name.matches('[')", &ada, None);
+    run("regex.extract('release-1.2', '-([0-9.]+)$')", &ada, None);
 
     println!();
     println!("== Extensions");

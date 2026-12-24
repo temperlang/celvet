@@ -139,6 +139,7 @@ run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada);
 run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
 run("name.matches('(?i)^ADA$')", ada);
 run("name.matches('[')", ada);
+run("regex.extract('release-1.2', '-([0-9.]+)$')", ada);
 
 console.log();
 console.log("== Extensions");

@@ -6,7 +6,8 @@ variables, by how far out they are, or to the program variables they
 may be, in the order the container gives them; calls to the logical
 operators, the conditional, and the macros' `@not_strictly_false`
 are nodes of their own; every other call has its function's code,
-its host overloads, and a literal `matches` pattern compiled. The
+its host overloads, and a literal pattern compiled, for `matches` or
+the regex extension. The
 [evaluator](eval.temper.md#the-evaluator) runs the plan.
 
     sealed interface Plan {}
@@ -111,6 +112,8 @@ walks the tree.
       private codes: Map<String, Int>,
     ) {
       private patterns: MapBuilder<String, Pattern> = new MapBuilder<String, Pattern>();
+      // The regex extension's, whose groups capture.
+      private capturePatterns: MapBuilder<String, Pattern> = new MapBuilder<String, Pattern>();
 
       public plan(e: CelExpr, scope: PlanScope?): Plan {
         when (e) {
@@ -240,7 +243,14 @@ expression can write, so nothing else reads it.
           let last = args[args.length - 1];
           if (last is CelLiteral) {
             let value = last.value;
-            if (value is CelString) { pattern = compiled(value.value); }
+            if (value is CelString) { pattern = compiled(value.value, false); }
+          }
+        }
+        if (code >= fnRegexExtract && target == null && args.length >= 2) {
+          let second = args[1];
+          if (second is CelLiteral) {
+            let value = second.value;
+            if (value is CelString) { pattern = compiled(value.value, true); }
           }
         }
         new PCall(code, e.function, target != null, planned.toList(), host.getOr(e.function, null), pattern)
@@ -249,11 +259,12 @@ expression can write, so nothing else reads it.
 Each literal pattern compiles once per program, however often it
 appears.
 
-      private compiled(source: String): Pattern {
-        let found = patterns.getOr(source, null);
+      private compiled(source: String, captures: Boolean): Pattern {
+        let cache = if (captures) { capturePatterns } else { patterns };
+        let found = cache.getOr(source, null);
         if (found != null) { return found; }
-        let pattern = compilePattern(source);
-        patterns.set(source, pattern);
+        let pattern = if (captures) { compileCaptures(source) } else { compilePattern(source) };
+        cache.set(source, pattern);
         pattern
       }
     }

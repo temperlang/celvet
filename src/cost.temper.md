@@ -30,8 +30,9 @@ exceeded", once past it, so an untrusted expression can't run long.
   lists costs 1.
 - The extensions' functions ([strings](ext-strings.temper.md#costs),
   [math](ext-math.temper.md#costs), [lists](ext-lists.temper.md#costs),
-  [sets](ext-sets.temper.md#costs), and
-  [encoders](ext-encoders.temper.md#costs)) cost as in cel-go's latest
+  [sets](ext-sets.temper.md#costs),
+  [encoders](ext-encoders.temper.md#costs), and
+  [regex](ext-regex.temper.md#costs)) cost as in cel-go's latest
   versions of them, by sizes too.
 - A comprehension (the macros) costs its parts as they run: the range
   and the accumulator's start, then the condition and step on every
@@ -61,6 +62,7 @@ What a call of standard function `code` costs, from its arguments
 and, for the extensions, its result.
 
     let callCost(code: Int, args: List<CelValue>, result: CelValue): Int {
+      if (code >= fnRegexExtract) { return regexCost(code, args, result); }
       if (code >= fnMapInsert) { return 1; }
       if (code >= fnBase64Encode) { return encodersCost(args); }
       if (code >= fnSetsContains) { return setsCost(code, args); }
@@ -448,7 +450,8 @@ An enabled extension's estimate of a call of `name`, or null.
         let math = if (builtins.has("math")) { mathEstimate(name, args) } else { null };
         let sets = if (builtins.has("sets")) { setsEstimate(name, args) } else { null };
         let encoders = if (builtins.has("encoders")) { encodersEstimate(name, args) } else { null };
-        lists ?? strings ?? math ?? sets ?? encoders
+        let regex = if (builtins.has("regex")) { regexEstimate(name, args) } else { null };
+        lists ?? strings ?? math ?? sets ?? encoders ?? regex
       }
 
 What a standard function costs beyond its arguments, by the overloads

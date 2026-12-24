@@ -3,10 +3,11 @@
 CEL's standard functions and operators, chosen by name and then by the
 types of their arguments (a receiver, as in `s.size()`, comes first).
 Arguments here are never errors: the evaluator has already passed
-those on. `pattern` is a literal pattern for `matches`, compiled with
-the program.
+those on. `pattern` is a literal pattern for `matches` or the regex
+extension, compiled with the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnRegexExtract) { return regexFunction(code, name, args, pattern); }
       if (code >= fnMapInsert) { return comprehensionsFunction(code, name, args); }
       if (code >= fnBase64Encode) { return encodersFunction(code, name, args); }
       if (code >= fnSetsContains) { return setsFunction(code, name, args); }
@@ -86,8 +87,10 @@ extensions' codes come after the standard library's, each in a range
 of its own: the [strings](ext-strings.temper.md) extension's from 100,
 the [math](ext-math.temper.md) extension's from 200, the
 [lists](ext-lists.temper.md) extension's from 300, the
-[sets](ext-sets.temper.md) extension's from 400, and the
-[encoders](ext-encoders.temper.md) extension's from 500. Which of
+[sets](ext-sets.temper.md) extension's from 400, the
+[encoders](ext-encoders.temper.md) extension's from 500, the
+[comprehensions](ext-comprehensions.temper.md) extension's from 600,
+and the [regex](ext-regex.temper.md) extension's from 700. Which of
 them a program may call depends on its environment's
 [extensions](standard.temper.md#extensions).
 
@@ -201,8 +204,8 @@ matches some part of `s`; anchors (`^`, `$`, `\A`, `\z`) pin it
 to the start or end. A pattern that isn't valid RE2 is an error when evaluated,
 not when compiled, as CEL says.
 
-Patterns are parsed by the RE2 dialect of the Temper regex parser,
-copied into [`regex/`](regex/README.md), and matched by `std/regex`,
+Patterns are parsed by the RE2 dialect of the Temper regex parser
+(in `deps/temper-regex-parser`), and matched by `std/regex`,
 so they mean the same in every language. The dialect rejects, with an
 error, what `std/regex` can't yet express the same way everywhere:
 `^` and `$` under `(?m)`, `\B`, Unicode classes like `\pL`, and
@@ -212,10 +215,11 @@ captures.
     let { Regex } = import("std/regex");
     let { parseRe2 } = import("../deps/temper-regex-parser/re2");
 
-A compiled pattern, or, with a null `regex`, why it isn't one. As its
-groups don't capture, `new Regex` takes any node the dialect gives.
+A compiled pattern, or, with a null `regex`, why it isn't one, and how
+many groups capture (none for `matches`). As `matches`'s groups don't
+capture, `new Regex` takes any node the dialect gives.
 
-    class Pattern(public regex: Regex?, public error: String) {}
+    class Pattern(public regex: Regex?, public error: String, public groups: Int = 0) {}
 
     let compilePattern(source: String): Pattern {
       do {

@@ -149,6 +149,7 @@ int main() {
   run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
   run("name.matches('(?i)^ADA$')", ada);
   run("name.matches('[')", ada);
+  run("regex.extract('release-1.2', '-([0-9.]+)$')", ada);
 
   std::cout << "\n== Extensions\n";
   run("'%s is %d, scoring %.2f'.format([name, age, score])", ada);

@@ -13,8 +13,8 @@ or the error:
   division by zero, a bad RE2 pattern), while `||` and `&&` absorb
   errors inside the expression;
 - `has()`, the macros (`all`, `exists`, `exists_one`, `map`, and
-  `filter`), string functions, conversions, and `matches` with RE2
-  patterns;
+  `filter`), string functions, conversions, and `matches` and
+  `regex.extract` with RE2 patterns;
 - optional values: `langs.?de.orValue('-')`, optional list
   elements, and `optMap`;
 - the extensions: `format`, `join`, `upperAscii`,

@@ -65,6 +65,7 @@ Cel.Run("string(score) + '/' + string(age) + '/' + string(int('42') + 1)", ada);
 Cel.Run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
 Cel.Run("name.matches('(?i)^ADA$')", ada);
 Cel.Run("name.matches('[')", ada);
+Cel.Run("regex.extract('release-1.2', '-([0-9.]+)$')", ada);
 
 Console.WriteLine();
 Console.WriteLine("== Extensions");

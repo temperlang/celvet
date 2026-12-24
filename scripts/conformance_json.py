@@ -49,7 +49,7 @@ OUT = ROOT / "tests" / "conformance"
 
 # Suites of extensions Celvet doesn't have yet (docs/plan.md, phase 4).
 EXTENSIONS = {
-    "block_ext", "network_ext", "proto2_ext", "regex_ext",
+    "block_ext", "network_ext", "proto2_ext",
 }
 REASONS = {
     "extension": "extension library: phase 4",
