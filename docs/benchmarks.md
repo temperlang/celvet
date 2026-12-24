@@ -115,6 +115,42 @@ rest is the planner's: no container walk, dotted-name building, or
 name dispatch per evaluation. Compiling does a little more, the plan
 itself.
 
+**Building in place (2026-12-24).** The list and map macros (`map`,
+`filter`, `transformList`, `transformMap`, …) built their results by
+copying the accumulator at every step, so n items took time in n²;
+they now build in place, with the same results and costs
+([plan.temper.md](../src/plan.temper.md#the-planner)). Celvet alone,
+before (0373b9b) and after, back to back
+([bench/results/2026-12-24-in-place.md](../bench/results/2026-12-24-in-place.md);
+medians, with the range over passes or rounds, on a noisy machine),
+the macros over 50 maps evaluate in:
+
+| Language | before | after | after / before |
+|---|---|---|---|
+| C# | 235 µs | 93 µs | 0.35 (0.33 to 0.42) |
+| Python | 4.5 ms | 1.8 ms | 0.40 |
+| JavaScript | 740 µs | 312 µs | 0.42 |
+| Java | 74 µs | 44 µs | 0.59 (0.47 to 1.12) |
+| Lua | 8.0 ms | 5.4 ms | 0.68 (0.40 to 1.06) |
+| C++ | 727 µs | 706 µs | 0.89 (0.88 to 1.08) |
+| Rust | 1.37 ms | 1.36 ms | 0.92 (0.72 to 1.03) |
+
+The other workloads, which the change doesn't touch, stayed within
+noise, or moved by more than it can explain (0.5 to 0.8 in
+JavaScript and Python, in both directions between runs elsewhere);
+compiling is the same.
+
+Two more changes were tried with it and dropped, as they didn't win
+everywhere: evaluating each kind of plan node by a method of its own,
+in place of testing which kind it is (1.0 to 1.4 times as long in
+Rust, slower than building in place alone in JavaScript, about the
+same in Python), and deciding a dotted name's type at compile, with
+common cases tested first (no gain in Rust, Python, or JavaScript).
+In JavaScript and Python much of the evaluator's time is Temper's
+translation rather than Celvet: every `is` test of a Temper class
+goes through a custom `instanceof` (JavaScript) or an `ABCMeta` check
+(Python); Temper's to-dos have repros.
+
 Celvet's own times in all seven languages, median over all samples
 (C++ and Lua have no other CEL implementation here; see below):
 
@@ -180,7 +216,7 @@ in [bench/README.md](../bench/README.md#javascript-size-and-conformance)):
 
 | Library | Minified | Gzipped | What's in it |
 |---|---|---|---|
-| Celvet | 172 KB | 49 KB | parser, type checker, planner, cost model, optionals, timestamps, all seven extensions, RE2 patterns checked and translated to JavaScript's regular expressions, JSON; Temper's runtime and std (26 KB) |
+| Celvet | 174 KB | 50 KB | parser, type checker, planner, cost model, optionals, timestamps, all seven extensions, RE2 patterns checked and translated to JavaScript's regular expressions, JSON; Temper's runtime and std (26 KB) |
 | cel-js 0.8.2 | 156 KB | 46 KB | parser and evaluator, no checker; Chevrotain (103 KB) and lodash-es (30 KB) |
 | `@bufbuild/cel` 0.6.2 | 284 KB | 70 KB | parser, planner, protobuf messages (`@bufbuild/protobuf`, 106 KB), its own RE2 engine (`@bufbuild/re2`, 50 KB); no checker exported; strings extension separate (`@bufbuild/cel/ext`, +7 KB, +2 KB gzipped) |
 | `@marcbachmann/cel-js` 8.0.1 | 85 KB | 25 KB | parser, type checker, evaluator, optionals, some of the strings extension; no dependencies; `matches` uses JavaScript's regular expressions as they are, not RE2 |

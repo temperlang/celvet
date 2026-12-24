@@ -136,12 +136,50 @@ keeps them private, it could take the parsed tree.
 ## Scopes
 
 Comprehension variables' values, innermost first, in front of the
-program's variables. The plan knows how far out each is.
+program's variables. The plan knows how far out each is. A macro's
+accumulator that [builds](plan.temper.md#the-planner) its list or map
+in place holds it in `built`; until then, its value is the empty list
+or map it starts from, or an error.
 
     class Scope(
       public value: CelValue,
       public parent: Scope?,
+      public built: Built? = null,
     ) {}
+
+    class Built {
+      public keys: ListBuilder<CelValue> = new ListBuilder<CelValue>();
+      /** The values of a map, or the items of a list. */
+      public values: ListBuilder<CelValue> = new ListBuilder<CelValue>();
+      public index: MapBuilder<String, Int> = new MapBuilder<String, Int>();
+
+Adds `keys` with `values`, or gives the error making a new map with
+them would.
+
+      public insert(keys: List<CelValue>, values: List<CelValue>): CelError? {
+        for (let k of keys) {
+          let key = mapKey(k);
+          if (key != null && index.has(key)) { return new CelError("insert failed: key ${celText(k)} already exists"); }
+        }
+        for (var i = 0; i < keys.length; i += 1) {
+          let k = keys[i];
+          if (!isKeyType(k)) { return new CelError("unsupported key type"); }
+          index.set(mapKey(k) ?? "", this.keys.length);
+          this.keys.add(k);
+          this.values.add(values[i]);
+        }
+        null
+      }
+
+What's built, a map or list like `empty`.
+
+      public result(empty: CelValue): CelValue {
+        when (empty) {
+          is CelMap -> new CelMap(keys.toList(), values.toList(), index.toMap());
+          else -> new CelList(values.toList());
+        }
+      }
+    }
 
 ## The evaluator
 
@@ -195,6 +233,7 @@ being absorbed.
             if (v is CelBool) { v } else if (exceeded) { costExceeded } else { celTrue }
           }
           is PComprehension -> comprehension(p, scope);
+          is PAdd -> add(p, scope);
           is PList -> do {
             if (charge(listCreateCost)) { return costExceeded; }
             let items = new ListBuilder<CelValue>();
@@ -239,8 +278,12 @@ being absorbed.
 ### Names
 
       private local(scope: Scope?, depth: Int): CelValue {
-        if (scope == null) { return new CelError("no such comprehension variable"); }
-        if (depth == 0) { scope.value } else { local(scope.parent, depth - 1) }
+        let at = scopeAt(scope, depth);
+        if (at == null) { new CelError("no such comprehension variable") } else { at.value }
+      }
+
+      private scopeAt(scope: Scope?, depth: Int): Scope? {
+        if (scope == null || depth == 0) { scope } else { scopeAt(scope.parent, depth - 1) }
       }
 
 A name no variable has: a type, for a type's name, or an error.
@@ -357,11 +400,12 @@ error on the other; otherwise an error passes on.
           else -> return noOverload("comprehension", [range]);
         };
         var accu = eval(p.init, scope);
+        let built = if (p.builds) { new Built() } else { null };
         for (var i = 0; i < items.length; i += 1) {
           if (exceeded) { return costExceeded; }
           let item = items[i];
           let s = if (!p.two) {
-            new Scope(item, new Scope(accu, scope))
+            new Scope(item, new Scope(accu, scope, built))
           } else {
             // An index and its item, or a key and its value.
             let second = when (range) {
@@ -369,13 +413,45 @@ error on the other; otherwise an error passes on.
               else -> item;
             };
             let first = if (range is CelMap) { item } else { new CelInt(i.toInt64()) };
-            new Scope(second, new Scope(first, new Scope(accu, scope)))
+            new Scope(second, new Scope(first, new Scope(accu, scope, built)))
           };
           let more = eval(p.condition, s);
           if (isBool(more, false)) { break; }
           accu = eval(p.step, s);
         }
-        eval(p.result, new Scope(accu, scope))
+        let result = eval(p.result, new Scope(accu, scope));
+        if (built == null || result is CelError) { result } else { built.result(result) }
+      }
+
+A list or map macro's step adds to what's built, as the call
+`accu + [x]` or `cel.@mapInsert(accu, k, v)` would to a new list or
+map, and charges the same: reading the accumulator, which passes an
+error on, the arguments, and the call.
+
+      private add(p: PAdd, scope: Scope?): CelValue {
+        if (charge(1)) { return costExceeded; }
+        let at = scopeAt(scope, p.depth);
+        if (at == null) { return new CelError("no such comprehension variable"); }
+        let accu = at.value;
+        let built = at.built;
+        if (accu is CelError || built == null) { return if (charge(1)) { costExceeded } else { accu }; }
+        let args = new ListBuilder<CelValue>();
+        for (let a of p.args) {
+          let v = eval(a, scope);
+          if (v is CelError) { return if (charge(1)) { costExceeded } else { v }; }
+          args.add(v);
+        }
+        let b = args[0];
+        let result = if (args.length == 2) {
+          built.insert([b], [args[1]]) ?? accu
+        } else {
+          when (b) {
+            is CelList -> if (accu is CelList) { built.values.addAll(b.items); accu } else { noOverload(p.name, [accu, b]) };
+            is CelMap -> if (accu is CelMap) { built.insert(b.keys, b.values) ?? accu } else { noOverload(p.name, [accu, b]) };
+            else -> noOverload(p.name, [accu, b]);
+          }
+        };
+        if (charge(1)) { costExceeded } else { result }
       }
     }
 
@@ -469,6 +545,24 @@ evaluation throws.
       assert(run("[[1], [2, 3]].all(l, l.exists(x, x > 0))") == "true");
       assert(run("has({'a': 1}.a) && !has({'a': 1}.b)") == "true");
       assert(isError("has(1.a)"));
+    }
+
+The list and map macros build their results in place, but give what
+building a new list or map at each step would: once the accumulator is
+an error, a step keeps it (`map`), or replaces it with its condition's
+error (`filter`).
+
+    test("macros build results") {
+      assert(run("[1, 2].map(x, [x])") == "[[1], [2]]");
+      assert(run("[1, 2].map(x, [1, 2].filter(y, y >= x))") == "[[1, 2], [2]]");
+      assert(run("[].map(x, x)") == "[]");
+      assert(run("[1, 0, 2].map(x, 1 / x)") == "error(division by zero)");
+      assert(run("[0, 'a'].map(x, 1 / x)") == "error(division by zero)");
+      assert(run("[0, 'a'].filter(x, 1 / x > 0)") == "error(found no matching overload for '_/_' applied to '(int, string)')");
+      assert(run("[0, 1].filter(x, 1 / x > 0 || x == 0)") == "[0, 1]");
+      assert(run("[0, 2].map(x, x > 0, 1 / x)") == "[0]");
+      assert(run("[1, 2].transformMap(i, v, v / i)") == "error(division by zero)");
+      assert(run("[1, 2].transformMapEntry(i, v, {v: i}).transformMap(k, v, k + v)") == "{1: 1, 2: 3}");
     }
 
     test("variables and containers") {

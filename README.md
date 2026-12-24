@@ -180,7 +180,7 @@ on seven typical workloads giving the same results
   `@bufbuild/cel`, and evaluates from 10 times faster (rules with
   `matches`) to 2.8 times as long; `@marcbachmann/cel-js`, written for
   JavaScript, compiles 5 to 13 and evaluates 4 to 18 times faster than
-  Celvet, and is half Celvet's size (25 KB gzipped against 49 KB).
+  Celvet, and is half Celvet's size (25 KB gzipped against 50 KB).
   On 1,248 of CEL's core conformance cases, run unchecked, Celvet
   passes all, Buf 1,215, and `@marcbachmann/cel-js` 1,093.
 - **C#:** compiles 3 to 8 times faster than Cel.NET; Celly, built for
@@ -190,9 +190,10 @@ on seven typical workloads giving the same results
 
 Except JavaScript's, these numbers predate Celvet's planner; all compare
 each library's unchecked programs (and cel-java's checked ones too);
-docs/benchmarks.md has the planner's later gains. Timings are from
-one shared, noisy machine; ratios are ranges over workloads and
-rounds.
+docs/benchmarks.md has the planner's later gains, and since, the list
+and map macros build their results in place: 1.1 to 2.9 times faster
+over 50 maps. Timings are from one shared, noisy machine; ratios are
+ranges over workloads and rounds.
 
 ## Tests
 

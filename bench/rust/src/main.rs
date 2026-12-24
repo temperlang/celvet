@@ -24,7 +24,7 @@ fn compile(source: &str) -> CelProgram {
 }
 
 fn evaluate(program: &CelProgram, vars: &Vars) -> Result<CelValue, String> {
-    program.evaluate(vars.clone()).map_err(|error| error.message().to_string())
+    program.evaluate(vars.clone(), None).map_err(|error| error.message().to_string())
 }
 
 /// A workload's variables, from its literal, evaluated once.

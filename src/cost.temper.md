@@ -707,6 +707,9 @@ model.
       assert(actualCost("[1, 2, 3].all(i, true)") == 20);
       assert(actualCost("xs.all(i, i > 0)") == 17);
       assert(actualCost("xs.map(i, i * 2)") == 54);
+      assert(actualCost("xs.map(i, [i])") == 81);
+      assert(actualCost("xs.filter(i, i > 1)") == 45);
+      assert(actualCost("xs.transformMapEntry(i, v, {v: i})") == 134);
       assert(actualCost("'123'.matches('[0-9]')") == 2);
       assert(actualCost("'abcd'.matches('b+')") == 1);
     }
@@ -763,4 +766,10 @@ can't absorb; without a limit, nothing is counted.
       assert(limitedRun("true || xs.all(i, i > 0)", 10) == "true");
       assert(limitedRun("[1, 2, 3, 4, 5, 6, 7, 8].map(i, [i, i].map(j, j * i))", 50) == "error: actual cost limit exceeded");
       assert(limitedRun("[1, 2, 3, 4, 5, 6, 7, 8].map(i, i * 2).size()", null) == "8");
+      assert(limitedRun("xs.map(i, 1 / (i - 2))", 44) == "error: division by zero");
+      assert(limitedRun("xs.map(i, 1 / (i - 2))", 43) == "error: actual cost limit exceeded");
+      assert(limitedRun("xs.filter(i, 1 / (i - 1) > 0)", 27) == "error: division by zero");
+      assert(limitedRun("xs.filter(i, 1 / (i - 1) > 0)", 26) == "error: actual cost limit exceeded");
+      assert(limitedRun("xs.transformMapEntry(i, v, {1: i})", 100) == "error: insert failed: key 1 already exists");
+      assert(limitedRun("xs.transformMapEntry(i, v, {1: i})", 99) == "error: actual cost limit exceeded");
     }

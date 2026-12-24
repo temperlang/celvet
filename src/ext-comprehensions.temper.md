@@ -24,8 +24,9 @@ unknown functions (or of `all` and the rest with three arguments).
 They expand as in cel-go, to a comprehension with a second variable,
 and the transforms to the internal `cel.@mapInsert(m, k, v)` (`m` with
 `k` set to `v`) and `cel.@mapInsert(m, n)` (`m` with `n`'s entries).
-Each insert copies the map, so a map of n entries takes time in n²,
-as the list macros' accumulators do. Left out: cel-go's check that a
+The [planner](plan.temper.md#the-planner) has these maps, like the
+list macros' lists, built in place, not copied at each insert. Left
+out: cel-go's check that a
 variable isn't named `__result__`, its old accumulator's name, since
 Celvet's accumulator is `@result`, a name no expression can write.
 

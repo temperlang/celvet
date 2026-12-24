@@ -64,7 +64,8 @@ List and map literals, with which items are
 
     class PMap(public keys: List<Plan>, public values: List<Plan>, public optionals: List<Boolean>) extends Plan {}
 
-A comprehension, with one variable or `two`.
+A comprehension, with one variable or `two`, that `builds` its result
+in place when it's a list or map macro's.
 
     class PComprehension(
       public range: Plan,
@@ -73,7 +74,14 @@ A comprehension, with one variable or `two`.
       public step: Plan,
       public result: Plan,
       public two: Boolean,
+      public builds: Boolean,
     ) extends Plan {}
+
+A list or map macro's step: the accumulator, `depth` scopes out, with
+`args` added, a list's items (`_+_`) or a map's entries
+(`cel.@mapInsert`, with a key and value, or a map).
+
+    class PAdd(public depth: Int, public name: String, public args: List<Plan>) extends Plan {}
 
 An expression that's always this error, such as a message literal.
 
@@ -117,9 +125,11 @@ walks the tree.
             let first = new PlanScope(e.iterVar, accu);
             let iterVar2 = e.iterVar2;
             let loop = if (iterVar2 == null) { first } else { new PlanScope(iterVar2, first) };
+            let init = plan(e.accuInit, scope);
+            let step = building(e, init, loop);
             new PComprehension(
-              plan(e.iterRange, scope), plan(e.accuInit, scope),
-              plan(e.loopCondition, loop), plan(e.loopStep, loop), plan(e.result, accu), iterVar2 != null,
+              plan(e.iterRange, scope), init, plan(e.loopCondition, loop),
+              step ?? plan(e.loopStep, loop), plan(e.result, accu), iterVar2 != null, step != null,
             )
           }
           is CelStructExpr -> new PFail(new CelError("unknown type '${e.typeName}': Celvet has no message types yet"));
@@ -171,6 +181,44 @@ unless its first part is a comprehension variable.
         new PSelect(plan(e.operand, scope), new CelString(e.field), e.testOnly, names, e.optional)
       }
 
+The macros build lists by `accu + [x]` and maps by
+`cel.@mapInsert(accu, k, v)`, each step copying the accumulator, so
+n items would take time in n². Instead, a comprehension that starts
+from an empty list or map, steps by adding to it (unless a condition
+says not to: `c ? add : accu`), and gives it as its result builds it
+in place; the [evaluator](eval.temper.md#comprehensions) does that
+with the same results and costs. The accumulator's name is one no
+expression can write, so nothing else reads it.
+
+      private building(e: CelComprehension, init: Plan, scope: PlanScope): Plan? {
+        let accu = e.accuVar;
+        let step = e.loopStep;
+        if (!(init is PConst && isName(e.result, accu) && isTrue(e.loopCondition) && step is CelCall)) { return null; }
+        let empty = (init as PConst orelse panic()).value;
+        let call = step as CelCall orelse panic();
+        let args = call.args;
+        if (call.function == "_?_:_" && args.length == 3 && isName(args[2], accu)) {
+          let add = adding(args[1], accu, empty, scope);
+          if (add == null) { return null; }
+          return new PConditional(plan(args[0], scope), add, plan(args[2], scope));
+        }
+        adding(step, accu, empty, scope)
+      }
+
+      private adding(e: CelExpr, accu: String, empty: CelValue, scope: PlanScope): Plan? {
+        if (!(e is CelCall)) { return null; }
+        let call = e as CelCall orelse panic();
+        let args = call.args;
+        let name = call.function;
+        let fits = when (empty) {
+          is CelList -> empty.items.isEmpty && name == "_+_" && args.length == 2;
+          is CelMap -> empty.length == 0 && name == "cel.@mapInsert" && (args.length == 2 || args.length == 3);
+          else -> false;
+        };
+        if (!fits || call.target != null || !isName(args[0], accu) || host.has(name)) { return null; }
+        new PAdd(localDepth(scope, accu), name, plans(args.slice(1, args.length), scope))
+      }
+
       private call(e: CelCall, scope: PlanScope?): Plan {
         let target = e.target;
         let args = e.args;
@@ -207,5 +255,19 @@ appears.
         let pattern = compilePattern(source);
         patterns.set(source, pattern);
         pattern
+      }
+    }
+
+    let isName(e: CelExpr, name: String): Boolean {
+      when (e) {
+        is CelIdent -> e.name == name;
+        else -> false;
+      }
+    }
+
+    let isTrue(e: CelExpr): Boolean {
+      when (e) {
+        is CelLiteral -> isBool(e.value, true);
+        else -> false;
       }
     }
