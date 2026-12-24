@@ -61,6 +61,7 @@ What a call of standard function `code` costs, from its arguments
 and, for the extensions, its result.
 
     let callCost(code: Int, args: List<CelValue>, result: CelValue): Int {
+      if (code >= fnMapInsert) { return 1; }
       if (code >= fnBase64Encode) { return encodersCost(args); }
       if (code >= fnSetsContains) { return setsCost(code, args); }
       if (code >= fnListSlice) { return listsCost(code, args, result); }
@@ -575,7 +576,8 @@ library's from its own.
 The range and the accumulator's start, then the condition and step
 for each item, then the result. The macros' accumulators grow by at
 most one item a pass, so an accumulator's size is bounded by the
-range's. A pass may stop the loop unless the condition is the literal
+range's (except `transformMapEntry`'s, which may grow by more, and is
+estimated as if it didn't; its actual cost is still counted). A pass may stop the loop unless the condition is the literal
 `true`, so the least cost counts no passes then.
 
       private comprehension(e: CelComprehension, scope: EstimateScope?): Estimate {
@@ -584,7 +586,16 @@ range's. A pass may stop the loop unless the condition is the literal
         let accu = new Estimate(0.0, 0.0, init.minSize, maxOf(init.maxSize, range.maxSize), init.type);
         let accuScope = new EstimateScope(e.accuVar, accu, scope);
         let item = itemOf(range, 0, 0.0, 0.0);
-        let loopScope = new EstimateScope(e.iterVar, item, accuScope);
+        let iterVar2 = e.iterVar2;
+        let loopScope = if (iterVar2 == null) {
+          new EstimateScope(e.iterVar, item, accuScope)
+        } else {
+          // A list's index and item, or a map's key and value.
+          let t = range.type;
+          let listRange = t != null && !t.isParameter && t.name == "list";
+          let first = if (listRange) { sizedBy(CelTypeSpec.intType, 0.0, 0.0) } else { item };
+          new EstimateScope(iterVar2, itemOf(range, 1, 0.0, 0.0), new EstimateScope(e.iterVar, first, accuScope))
+        };
         let condition = estimate(e.loopCondition, loopScope);
         let step = estimate(e.loopStep, loopScope);
         let result = estimate(e.result, accuScope);

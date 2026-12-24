@@ -357,9 +357,20 @@ error on the other; otherwise an error passes on.
           else -> return noOverload("comprehension", [range]);
         };
         var accu = eval(p.init, scope);
-        for (let item of items) {
+        for (var i = 0; i < items.length; i += 1) {
           if (exceeded) { return costExceeded; }
-          let s = new Scope(item, new Scope(accu, scope));
+          let item = items[i];
+          let s = if (!p.two) {
+            new Scope(item, new Scope(accu, scope))
+          } else {
+            // An index and its item, or a key and its value.
+            let second = when (range) {
+              is CelMap -> range.values[i];
+              else -> item;
+            };
+            let first = if (range is CelMap) { item } else { new CelInt(i.toInt64()) };
+            new Scope(second, new Scope(first, new Scope(accu, scope)))
+          };
           let more = eval(p.condition, s);
           if (isBool(more, false)) { break; }
           accu = eval(p.step, s);

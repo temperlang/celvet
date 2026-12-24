@@ -9,7 +9,7 @@ what they mean, are in [docs/benchmarks.md](../docs/benchmarks.md).
 | C++ | (none here: cel-cpp builds only with Bazel; Celvet alone) | `cpp/`, CMake |
 | C# | Celly and Cel.NET, parsed only | `csharp/`, `packages.lock.json` |
 | Java | cel-java, parsed only and type-checked | `java/`, Gradle, `gradle.lockfile` |
-| JavaScript | cel-js | `js/`, `package-lock.json` |
+| JavaScript | cel-js, `@bufbuild/cel`, and `@marcbachmann/cel-js` | `js/`, `package-lock.json` |
 | Lua | (none usual; Celvet alone) | `lua/` |
 | Python | cel-python (`celpy`) | `py/`, the repo's top-level `pyproject.toml` and `uv.lock` |
 | Rust | cel-rust (the `cel` crate) | `rust/`, `Cargo.lock` |
@@ -50,15 +50,21 @@ Kubernetes-style validation rule over eight containers (nested `all`),
 name in a 200-string list literal (long source). Each has its variables
 as one CEL map literal, which each worker evaluates once, outside the
 timing, into its library's own values (cel-js gets plain JavaScript
-data, converted from Celvet's). Results are bools, ints, and strings.
+data, converted from Celvet's, with ints as numbers; `@bufbuild/cel`
+and `@marcbachmann/cel-js` the same with ints as bigints). Results are
+bools, ints, and strings.
 
 Two tasks, since CEL is usually compiled once and evaluated many times:
 
 - **compile:** from the source to a program ready to evaluate. Celvet
-  has no type checker yet, so this is parsing and planning; cel-java
+  compiles without declarations, so unchecked: parsing and planning; cel-java
   also parses only (`cel-java`), or parses and type-checks with every
   variable declared `dyn` (`cel-java-checked`), both on its planner
   runtime; cel-python parses and builds its program; cel-js parses;
+  `@bufbuild/cel` parses and plans, in a default environment (its
+  0.6 doesn't export its checker); `@marcbachmann/cel-js` parses into
+  a function, in an environment that allows mixed list and map
+  literals and undeclared variables, as CEL does unchecked;
   cel-rust parses (it has no type checker); Celly and Cel.NET parse and
   plan without their type checkers.
 - **eval:** evaluating that program with the variables, made once.
@@ -99,3 +105,22 @@ spread over all libraries. The summary gives medians over all samples
 of all rounds, with the fastest and slowest sample. Ratios are per
 round, Celvet's median over the other library's: the summary gives the
 median round's, with the lowest and highest.
+
+## JavaScript: size and conformance
+
+Two more measures for JavaScript, outside `scripts/bench.py`. Size:
+each library's whole public API (`export * from "<package>"`, and for
+Celvet `celvet`, from `temper.out/js` after `temper build -b js`)
+bundled with its dependencies by esbuild, then gzipped at level 9:
+
+    esbuild entry.js --bundle --minify --format=esm --platform=neutral \
+      --main-fields=module,main --preserve-symlinks --outfile=out.js
+
+with `NODE_PATH=bench/js/node_modules`. Conformance: `js/conformance.js`
+runs `@bufbuild/cel`, `@marcbachmann/cel-js`, and, as a check of the
+runner, Celvet over the core suites' cases that Celvet runs, unchecked:
+
+    node --preserve-symlinks js/conformance.js [-v] [SUITE ...]
+
+`-v` lists each failure. Results are in
+[docs/benchmarks.md](../docs/benchmarks.md#javascript-four-libraries).

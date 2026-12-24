@@ -187,12 +187,13 @@ as in a plain cel-go environment). Each extension keeps its
 declarations, codes, implementations, and costs in a file of its own:
 [strings](ext-strings.temper.md), [math](ext-math.temper.md),
 [lists](ext-lists.temper.md), [sets](ext-sets.temper.md),
-[encoders](ext-encoders.temper.md), and
-[bindings](ext-bindings.temper.md). A disabled extension's functions
+[encoders](ext-encoders.temper.md),
+[bindings](ext-bindings.temper.md), and two-variable
+[comprehensions](ext-comprehensions.temper.md). A disabled extension's functions
 and macros are unknown, to the checker and when unchecked programs
 run, as in cel-go. An unknown name throws a `CelDeclarationError`.
 
-    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings"];
+    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings", "comprehensions"];
 
 `Builtins` are what an environment's extensions make of it: the
 functions' declarations, their overloads by name, the overloads' ids,
@@ -237,6 +238,10 @@ and the functions' codes, for the [planner](plan.temper.md).
       if (isOneOf("encoders", on)) {
         functions.addAll(encodersFunctions);
         addEncodersCodes(codes);
+      }
+      if (isOneOf("comprehensions", on)) {
+        functions.addAll(comprehensionsFunctions);
+        addComprehensionsCodes(codes);
       }
       let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
       let ids = new MapBuilder<String, Boolean>();

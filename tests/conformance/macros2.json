@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/list_elem_some_true",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/list_elem_none_true",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/list_elem_type_shortcircuit",
@@ -56,8 +53,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/list_elem_type_exhaustive",
@@ -70,8 +66,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/list_elem_exists_error",
@@ -86,8 +81,7 @@
     "error": [
      "divide by zero"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/list_empty",
@@ -100,8 +94,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/map_key",
@@ -114,8 +107,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/not_map_key",
@@ -128,8 +120,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/map_key_type_shortcircuit",
@@ -142,8 +133,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "exists/map_key_type_exhaustive",
@@ -156,8 +146,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_all_true",
@@ -170,8 +159,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_some_true",
@@ -184,8 +172,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_none_true",
@@ -198,8 +185,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_type_shortcircuit",
@@ -212,8 +198,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_type_exhaustive",
@@ -226,8 +211,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_type_error_exhaustive",
@@ -242,8 +226,7 @@
     "error": [
      "no_such_overload"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_error_shortcircuit",
@@ -256,8 +239,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_elem_error_exhaustive",
@@ -272,8 +254,7 @@
     "error": [
      "divide by zero"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/list_empty",
@@ -286,8 +267,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "all/map_key",
@@ -300,8 +280,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_empty",
@@ -314,8 +293,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_one_true",
@@ -328,8 +306,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_one_false",
@@ -342,8 +319,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_none",
@@ -356,8 +332,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_one",
@@ -370,8 +345,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_many",
@@ -384,8 +358,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_all",
@@ -398,8 +371,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/list_no_shortcircuit",
@@ -414,8 +386,7 @@
     "error": [
      "divide by zero"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "existsOne/map_one",
@@ -428,8 +399,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/empty",
@@ -442,8 +412,7 @@
    "type": "",
    "expect": {
     "value": "[]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/empty_filter",
@@ -456,8 +425,7 @@
    "type": "",
    "expect": {
     "value": "[]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/one",
@@ -470,8 +438,7 @@
    "type": "",
    "expect": {
     "value": "[9]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/one_filter",
@@ -484,8 +451,7 @@
    "type": "",
    "expect": {
     "value": "[9]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/many",
@@ -498,8 +464,7 @@
    "type": "",
    "expect": {
     "value": "[1, 3, 5]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/many_filter",
@@ -512,8 +477,7 @@
    "type": "",
    "expect": {
     "value": "[1, 5]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/error",
@@ -528,8 +492,7 @@
     "error": [
      "divide by zero"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformList/error_filter",
@@ -544,8 +507,7 @@
     "error": [
      "divide by zero"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/empty",
@@ -558,8 +520,7 @@
    "type": "",
    "expect": {
     "value": "{}"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/empty_filter",
@@ -572,8 +533,7 @@
    "type": "",
    "expect": {
     "value": "{}"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/one",
@@ -586,8 +546,7 @@
    "type": "",
    "expect": {
     "value": "{\"foo\": \"foobar\"}"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/one_filter",
@@ -600,8 +559,7 @@
    "type": "",
    "expect": {
     "value": "{\"foo\": \"foobar\"}"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/many",
@@ -614,8 +572,7 @@
    "type": "",
    "expect": {
     "value": "{\"foo\": \"foobar\", \"baz\": \"bazbux\", \"hello\": \"helloworld\"}"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/many_filter",
@@ -628,8 +585,7 @@
    "type": "",
    "expect": {
     "value": "{\"foo\": \"foobar\", \"hello\": \"helloworld\"}"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/error",
@@ -644,8 +600,7 @@
     "error": [
      "divide by zero"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "transformMap/error_filter",
@@ -660,8 +615,7 @@
     "error": [
      "divide by zero"
     ]
-   },
-   "skip": "extension library: phase 4"
+   }
   }
  ]
 }

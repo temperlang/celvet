@@ -7,6 +7,7 @@ those on. `pattern` is a literal pattern for `matches`, compiled with
 the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnMapInsert) { return comprehensionsFunction(code, name, args); }
       if (code >= fnBase64Encode) { return encodersFunction(code, name, args); }
       if (code >= fnSetsContains) { return setsFunction(code, name, args); }
       if (code >= fnListSlice) { return listsFunction(code, name, args); }

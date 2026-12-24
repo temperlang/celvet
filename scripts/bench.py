@@ -80,7 +80,7 @@ LANGUAGES = {
         # The generated packages find each other in node_modules, where
         # `npm ci` links them.
         "run": ["node", "--expose-gc", "--preserve-symlinks", "bench.js"],
-        "libraries": ["celvet", "cel-js"],
+        "libraries": ["celvet", "cel-js", "@bufbuild/cel", "@marcbachmann/cel-js"],
         "warmup_ms": 1000,
     },
     "lua": {
@@ -435,7 +435,8 @@ def packages(languages):
                 found["cel-java"] = found["cel-java-checked"] = line[len("dev.cel:cel:"):].split("=")[0]
     if "js" in languages:
         lock = json.loads((BENCH / "js" / "package-lock.json").read_text())["packages"]
-        found["cel-js"] = lock["node_modules/cel-js"]["version"]
+        for name in ("cel-js", "@bufbuild/cel", "@marcbachmann/cel-js"):
+            found[name] = lock[f"node_modules/{name}"]["version"]
     if "csharp" in languages:
         lock = json.loads((BENCH / "csharp" / "packages.lock.json").read_text())["dependencies"]
         for framework in lock.values():

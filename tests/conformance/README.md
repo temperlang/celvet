@@ -38,7 +38,7 @@ checked only), and checked, its result type must be its
 | lists_ext | 52 | 52 |  |
 | logic | 30 | 30 |  |
 | macros | 44 | 44 |  |
-| macros2 | 46 | 0 | extension library: phase 4 (46) |
+| macros2 | 46 | 46 |  |
 | math_ext | 199 | 199 |  |
 | namespace | 14 | 14 |  |
 | network_ext | 69 | 0 | extension library: phase 4 (69) |
@@ -56,5 +56,5 @@ checked only), and checked, its result type must be its
 | type_deduction | 106 | 69 | protobuf messages: out of scope (37) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 1965 | 958 |
+| **all** | 2923 | 2011 | 912 |
 <!-- /table -->

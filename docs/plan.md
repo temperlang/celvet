@@ -138,13 +138,15 @@ vendored at a pinned commit:
   messages), and cel-go's `optSelect` costs (optional selection costs
   1, as selection does). The zero timestamp, for `ofNonZeroValue`, is
   the epoch, as cel-go documents; its code takes Go's zero time, year 1.
-- **Extensions:** cel-go's strings, math, lists, sets, encoders, and
-  bindings extensions, each in a file of its own
+- **Extensions:** cel-go's strings, math, lists, sets, encoders,
+  bindings, and two-variable comprehensions extensions, each in a file
+  of its own
   ([strings](../src/ext-strings.temper.md),
   [math](../src/ext-math.temper.md), [lists](../src/ext-lists.temper.md),
   [sets](../src/ext-sets.temper.md),
   [encoders](../src/ext-encoders.temper.md),
-  [bindings](../src/ext-bindings.temper.md)) with its declarations
+  [bindings](../src/ext-bindings.temper.md),
+  [comprehensions](../src/ext-comprehensions.temper.md)) with its declarations
   (cel-go's overload ids), codes, implementations, and costs. All are
   on by default; `CelEnv`'s `extensions` names those to enable
   (`["strings", "lists"]`, or `[]` for none, as in a plain cel-go
@@ -179,12 +181,12 @@ listed by hand in `tests/conformance/skips.toml` (empty now). The goal
 is no backend-specific skips: a case failing in one language and not
 another is a bug.
 
-Today, 1,965 of the suite's 2,923 cases run, and all pass on all seven
+Today, 2,011 of the suite's 2,923 cases run, and all pass on all seven
 backends. Each runs both unchecked and type-checked against its
 declarations, except 106 marked to run unchecked only and 43 that
-only check (their deduced types). The rest are skipped: 226 cases of
-extensions not yet built (`block_ext`, `macros2`, the two-variable
-comprehensions, `network_ext`, `proto2_ext`, and `regex_ext`), 727
+only check (their deduced types). The rest are skipped: 180 cases of
+extensions not yet built (`block_ext`, `network_ext`, `proto2_ext`,
+and `regex_ext`), 727
 needing protobuf messages, and 5 IANA time zones (question 3).
 
 ## Phases
@@ -252,8 +254,12 @@ needing protobuf messages, and 5 IANA time zones (question 3).
    encoders, and `cel.bind`, with cel-go's overload ids and latest
    costs, and the `extensions` option; all the suite's `lists_ext`,
    `encoders_ext`, and `bindings_ext` cases, and `sets_ext`'s but for
-   15 needing messages, pass. Next: the two-variable comprehensions,
-   `cel.@block`, network, and regex.
+   15 needing messages, pass.
+   *Two-variable comprehensions done* (2026-12-23): cel-go's
+   `TwoVarComprehensions` as `"comprehensions"` (`all`, `exists`,
+   `existsOne` with an index or key and a value, `transformList`,
+   `transformMap`, `transformMapEntry`), checked and costed; all 46
+   `macros2` cases pass. Next: `cel.@block`, network, and regex.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.

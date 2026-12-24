@@ -361,8 +361,10 @@ the same fresh one for each name.
 ### Comprehensions
 
 The variable ranges over a list's elements or a map's keys; over
-`dyn`, or a parameter still free (as for `[]`), it's `dyn`. The loop
-condition must be a `bool`, and the step keep the accumulator's type.
+`dyn`, or a parameter still free (as for `[]`), it's `dyn`. With two
+variables, they're a list's `int` index and its item, a map's key and
+value, or `dyn` and `dyn`. The loop condition must be a `bool`, and the
+step keep the accumulator's type.
 
       private comprehension(e: CelComprehension, scope: TypeScope?): CelTypeSpec {
         let range = substitute(check(e.iterRange, scope), false);
@@ -376,7 +378,15 @@ condition must be a `bool`, and the step keep the accumulator's type.
         } else {
           error("expression of type '${display(range)}' cannot be the range of a comprehension (must be list, map, or dynamic)", e.iterRange.offset)
         };
-        let loopScope = new TypeScope(e.iterVar, varType, accuScope);
+        let iterVar2 = e.iterVar2;
+        let loopScope = if (iterVar2 == null) {
+          new TypeScope(e.iterVar, varType, accuScope)
+        } else {
+          // An index and an item, a key and a value, or dyn and dyn.
+          let second = if (!range.isParameter && range.name == "map") { range.parameters[1] } else { varType };
+          let first = if (!range.isParameter && range.name == "list") { CelTypeSpec.intType } else { varType };
+          new TypeScope(iterVar2, second, new TypeScope(e.iterVar, first, accuScope))
+        };
         assertType(e.loopCondition, check(e.loopCondition, loopScope), CelTypeSpec.boolType);
         assertType(e.loopStep, check(e.loopStep, loopScope), accuType);
         substitute(check(e.result, accuScope), false)

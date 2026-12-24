@@ -818,7 +818,8 @@ unless macros are off. `has(e.f)` becomes a test-only select.
 
 The comprehension macros, after a receiver: `e.all(x, p)`,
 `e.exists(x, p)`, `e.exists_one(x, p)`, `e.map(x, t)`,
-`e.map(x, p, t)`, and `e.filter(x, p)`. The accumulator is
+`e.map(x, p, t)`, and `e.filter(x, p)`, and, with that extension, the
+[two-variable](ext-comprehensions.temper.md) ones. The accumulator is
 `@result`, a name no expression can write. `below` is the greatest
 height of the target and arguments; an expansion is at most three
 levels higher than its arguments.
@@ -850,6 +851,13 @@ levels higher than its arguments.
         }
         if (macros && name == "sortBy" && n == 2 && builtins.has("lists")) {
           return try sortByMacro(offset, target, args, below);
+        }
+        if (macros && builtins.has("comprehensions") && isTwoVarMacro(name, n)) {
+          try rise(below + 3, offset);
+          let x = try macroVariable(args[0], offset);
+          let y = try macroVariable(args[1], offset);
+          if (x == y) { throw failAt("duplicate variable name: ${x}", offset); }
+          return twoVarMacro(offset, target, name, x, y, args.slice(2, n));
         }
         let isMacro = macros && (
           (name == "all" || name == "exists" || name == "exists_one" || name == "filter") && n == 2 ||

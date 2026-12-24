@@ -18,11 +18,13 @@ absorb errors, strings, bytes, lists, maps, `in`, field selection,
 with RE2 patterns, timestamps and durations to the nanosecond,
 in UTC or fixed offsets (IANA time-zone names not yet), and cel-go's
 optional values (`m.?key.orValue('none')`, `[?x]`), and cel-go's
-strings, math, lists, sets, encoders, and bindings extensions
+strings, math, lists, sets, encoders, bindings, and two-variable
+comprehensions extensions
 (`'%.2f'.format([x])`, `math.greatest(a, b)`, `xs.sortBy(x, -x)`,
-`sets.contains(a, b)`, `base64.encode(b)`, `cel.bind(x, e, x + x)`),
+`sets.contains(a, b)`, `base64.encode(b)`, `cel.bind(x, e, x + x)`,
+`m.transformMap(k, v, v + 1)`),
 on unless an environment names fewer. Values go to
-and from JSON. All 1,965 conformance cases in reach pass on all
+and from JSON. All 2,011 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
 It stays beta until Temper's translations reach 1.0, and the API
@@ -102,7 +104,8 @@ leaves `has`, `all`, and the other macros as plain calls, and
 the type checker: names must be declared, and a program's
 `resultType` is its static type (`dyn` when unchecked). Its
 `extensions` name the extensions to enable, from `"strings"`,
-`"math"`, `"lists"`, `"sets"`, `"encoders"`, and `"bindings"`: all of
+`"math"`, `"lists"`, `"sets"`, `"encoders"`, `"bindings"`, and
+`"comprehensions"`: all of
 them by default, none for `[]`, as in a plain cel-go environment, or
 those a host's rules expect, as Kubernetes enables its own set. A
 disabled extension's functions and macros are unknown, checked or not
@@ -173,15 +176,19 @@ on seven typical workloads giving the same results
 - **Java:** compiles 4 to 17 times faster than Google's cel-java, and
   evaluates from twice as fast to 1.2 times as long, except a 200-name
   list, 2.7 times as long.
-- **JavaScript:** compiles 1.1 to 1.9 times faster than cel-js, and
-  evaluates from 4 times faster to twice as long, on the 3 of 7
-  workloads cel-js runs.
+- **JavaScript:** compiles 6 to 36 times faster than Buf's
+  `@bufbuild/cel`, and evaluates from 10 times faster (rules with
+  `matches`) to 2.8 times as long; `@marcbachmann/cel-js`, written for
+  JavaScript, compiles 5 to 13 and evaluates 4 to 18 times faster than
+  Celvet, and is half Celvet's size (25 KB gzipped against 49 KB).
+  On 1,248 of CEL's core conformance cases, run unchecked, Celvet
+  passes all, Buf 1,215, and `@marcbachmann/cel-js` 1,093.
 - **C#:** compiles 3 to 8 times faster than Cel.NET; Celly, built for
   speed in C#, evaluates 1.2 to 6 times faster than Celvet.
 - **Rust:** compiles about as fast as cel-rust (1.9 times faster to
   1.2 times as long); cel-rust evaluates up to 25 times faster.
 
-These numbers predate Celvet's checker and planner, so they compare
+Except JavaScript's, these numbers predate Celvet's planner; all compare
 each library's unchecked programs (and cel-java's checked ones too);
 docs/benchmarks.md has the planner's later gains. Timings are from
 one shared, noisy machine; ratios are ranges over workloads and
@@ -229,8 +236,8 @@ their output (see [demos](demos/README.md)):
 
     uv run demos/run.py [LANGUAGE ...]
 
-Benchmark Celvet against cel-java, cel-js, cel-python, cel-rust, Celly,
-and Cel.NET, after the same builds (see [bench](bench/README.md); results in
+Benchmark Celvet against cel-java, cel-js, `@bufbuild/cel`,
+`@marcbachmann/cel-js`, cel-python, cel-rust, Celly, and Cel.NET, after the same builds (see [bench](bench/README.md); results in
 [docs/benchmarks.md](docs/benchmarks.md)):
 
     uv run scripts/bench.py [LANGUAGE ...]
@@ -249,8 +256,8 @@ expression tree, `parser.temper.md` the lexer, parser, and macros,
 once, `time.temper.md` timestamps, durations, and time zones,
 `optional.temper.md` optional values,
 `ext-strings.temper.md`, `ext-math.temper.md`, `ext-lists.temper.md`,
-`ext-sets.temper.md`, `ext-encoders.temper.md`, and
-`ext-bindings.temper.md` the extensions (each with its declarations,
+`ext-sets.temper.md`, `ext-encoders.temper.md`,
+`ext-bindings.temper.md`, and `ext-comprehensions.temper.md` the extensions (each with its declarations,
 codes, and costs, which an environment's `extensions` choose among),
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,

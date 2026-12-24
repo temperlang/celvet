@@ -7,6 +7,8 @@
 // See ../README.md for the formats and what each task does.
 
 import { readFileSync } from "node:fs";
+import { celEnv, isCelError, parse as bufParse, plan as bufPlan } from "@bufbuild/cel";
+import { Environment } from "@marcbachmann/cel-js";
 import * as celJs from "cel-js";
 import { CelBool, CelInt, CelList, CelMap, CelProgram, CelString } from "celvet";
 
@@ -31,22 +33,30 @@ function celvetLibrary() {
   };
 }
 
-// Celvet's values as cel-js takes them: plain data, numbers for ints.
-function plain(value) {
-  if (value instanceof CelInt) return Number(value.value);
-  if (value instanceof CelList) return value.items.map(plain);
+// Celvet's values as plain data: objects for maps, and ints as numbers
+// for cel-js or as bigints for the others.
+function plain(value, int) {
+  if (value instanceof CelInt) return int(value.value);
+  if (value instanceof CelList) return value.items.map((item) => plain(item, int));
   if (value instanceof CelMap) {
-    return Object.fromEntries(value.keys.map((key, i) => [key.value, plain(value.values[i])]));
+    return Object.fromEntries(value.keys.map((key, i) => [key.value, plain(value.values[i], int)]));
   }
   return value.value;
 }
 
+function plainVariables(literal, int) {
+  const vars = {};
+  for (const [name, value] of celvetVariables(literal)) vars[name] = plain(value, int);
+  return vars;
+}
+
+const showPlain = (value) => {
+  if (typeof value === "string") return `"${value}"`;
+  if (Array.isArray(value)) return `[${value.map(showPlain).join(", ")}]`;
+  return String(value);
+};
+
 function celJsLibrary() {
-  const show = (value) => {
-    if (typeof value === "string") return `"${value}"`;
-    if (Array.isArray(value)) return `[${value.map(show).join(", ")}]`;
-    return String(value);
-  };
   return {
     // Parsing gives a concrete syntax tree, which evaluate walks.
     compile: (source) => {
@@ -54,17 +64,48 @@ function celJsLibrary() {
       if (!parsed.isSuccess) throw new Error(parsed.errors.join("; "));
       return parsed.cst;
     },
-    variables: (literal) => {
-      const vars = {};
-      for (const [name, value] of celvetVariables(literal)) vars[name] = plain(value);
-      return vars;
-    },
+    variables: (literal) => plainVariables(literal, Number),
     evaluate: (cst, vars) => celJs.evaluate(cst, vars),
-    show,
+    show: showPlain,
   };
 }
 
-const libraries = { celvet: celvetLibrary, "cel-js": celJsLibrary };
+// Buf's CEL: parsing, then planning in a default environment, without
+// its checker (which 0.6 doesn't export); evaluating gives a value or
+// returns an error.
+function bufLibrary() {
+  const env = celEnv();
+  return {
+    compile: (source) => bufPlan(env, bufParse(source)),
+    variables: (literal) => plainVariables(literal, BigInt),
+    evaluate: (program, vars) => {
+      const result = program(vars);
+      if (isCelError(result)) throw new Error(result.message);
+      return result;
+    },
+    show: showPlain,
+  };
+}
+
+// Marc Bachmann's cel-js: parsing gives a function that evaluates. Its
+// environment allows mixed list and map literals and undeclared
+// variables, as CEL does unchecked.
+function marcLibrary() {
+  const env = new Environment({ homogeneousAggregateLiterals: false, unlistedVariablesAreDyn: true });
+  return {
+    compile: (source) => env.parse(source),
+    variables: (literal) => plainVariables(literal, BigInt),
+    evaluate: (program, vars) => program(vars),
+    show: showPlain,
+  };
+}
+
+const libraries = {
+  celvet: celvetLibrary,
+  "cel-js": celJsLibrary,
+  "@bufbuild/cel": bufLibrary,
+  "@marcbachmann/cel-js": marcLibrary,
+};
 
 const read = (path) => readFileSync(path, "utf8");
 

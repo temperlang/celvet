@@ -142,7 +142,10 @@ message types to build yet.
 A comprehension, which the macros expand to: for each element of
 `iterRange` (each key, for a map), bound to `iterVar`, while
 `loopCondition` holds, set `accuVar` to `loopStep`, starting from
-`accuInit`; then evaluate `result`.
+`accuInit`; then evaluate `result`. With a second variable `iterVar2`,
+from the [two-variable](ext-comprehensions.temper.md) macros,
+`iterVar` is each index of a list, or key of a map, and `iterVar2` its
+item, or value.
 
     class CelComprehension(
       public offset: Int,
@@ -153,4 +156,5 @@ A comprehension, which the macros expand to: for each element of
       public loopCondition: CelExpr,
       public loopStep: CelExpr,
       public result: CelExpr,
+      public iterVar2: String? = null,
     ) extends CelExpr {}

@@ -64,12 +64,15 @@ List and map literals, with which items are
 
     class PMap(public keys: List<Plan>, public values: List<Plan>, public optionals: List<Boolean>) extends Plan {}
 
+A comprehension, with one variable or `two`.
+
     class PComprehension(
       public range: Plan,
       public init: Plan,
       public condition: Plan,
       public step: Plan,
       public result: Plan,
+      public two: Boolean,
     ) extends Plan {}
 
 An expression that's always this error, such as a message literal.
@@ -111,10 +114,12 @@ walks the tree.
           is CelMapExpr -> new PMap(plans(e.keys, scope), plans(e.values, scope), e.optionals);
           is CelComprehension -> do {
             let accu = new PlanScope(e.accuVar, scope);
-            let loop = new PlanScope(e.iterVar, accu);
+            let first = new PlanScope(e.iterVar, accu);
+            let iterVar2 = e.iterVar2;
+            let loop = if (iterVar2 == null) { first } else { new PlanScope(iterVar2, first) };
             new PComprehension(
               plan(e.iterRange, scope), plan(e.accuInit, scope),
-              plan(e.loopCondition, loop), plan(e.loopStep, loop), plan(e.result, accu),
+              plan(e.loopCondition, loop), plan(e.loopStep, loop), plan(e.result, accu), iterVar2 != null,
             )
           }
           is CelStructExpr -> new PFail(new CelError("unknown type '${e.typeName}': Celvet has no message types yet"));

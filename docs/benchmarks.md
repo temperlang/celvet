@@ -3,7 +3,9 @@
 Celvet against the other CEL implementations in each language, on the
 same expressions and variables, after checking that every library gives
 the same results. How to run them, and exactly what each task times, is
-in [bench/README.md](../bench/README.md). Every number below is from
+in [bench/README.md](../bench/README.md). Every number below, but
+for [four JavaScript libraries](#javascript-four-libraries) on
+2026-12-24, is from
 [bench/results/2026-12-22.md](../bench/results/2026-12-22.md), which
 has the full tables per language (each workload and task, times with
 their ranges, and peak memory), and its `.json` has every sample;
@@ -64,7 +66,8 @@ What that means:
 - **JavaScript: cel-js runs only 3 of the 7 workloads** (below). On
   those, Celvet evaluates the allowlist in a quarter of cel-js's time
   and the role check a little faster, and takes twice as long on the
-  macros over 50 maps.
+  macros over 50 maps. Two more JavaScript libraries, compared later,
+  are [below](#javascript-four-libraries).
 - **C#: Celly, a native C# implementation tuned for speed, evaluates
   1.2 to 6 times faster** (the policy in 0.9 µs against 2.5 µs), with
   the most on the macros over 50 maps. Against Cel.NET, a port of
@@ -134,6 +137,83 @@ than allocating with a tracing garbage collector. C# now runs on
 1.7 times faster than it did on .NET 6 earlier in the day, on workloads
 the folding doesn't touch.
 
+## JavaScript: four libraries
+
+On 2026-12-24, two more JavaScript libraries joined cel-js:
+`@bufbuild/cel` 0.6.2 (Buf's cel-es) and `@marcbachmann/cel-js` 8.0.1
+(a newer implementation that replaces cel-js). Both run all seven
+workloads with the same results. The numbers are from
+[bench/results/2026-12-24.md](../bench/results/2026-12-24.md), three
+rounds on the same machine (Node.js 24) with the heavy-job lock held,
+and Celvet built by Temper at 94e172d3e (the summary's header shows
+the `temper` on `PATH`, not the one that built Celvet). An earlier run
+that evening, under more load, gave ratios within those ranges.
+
+How many times longer Celvet takes than each library (the same
+measure as above):
+
+| Against | Workloads | compile | eval |
+|---|---|---|---|
+| cel-js 0.8.2 | 3 | 0.56 to 1.3 (0.5 to 1.6) | 0.23 to 1.8 (0.2 to 1.8) |
+| `@bufbuild/cel` 0.6.2 | 7 | 0.028 to 0.16 (0.026 to 0.17) | 0.1 to 2.8 (0.069 to 3) |
+| `@marcbachmann/cel-js` 8.0.1 | 7 | 4.9 to 13 (4.3 to 16) | 4.2 to 18 (4.2 to 18) |
+
+- **`@marcbachmann/cel-js` is the fastest: 4 to 18 times faster
+  to evaluate and 5 to 13 times faster to compile.** It evaluates the
+  policy in 1.4 µs against Celvet's 13 µs, and the macros over 50 maps
+  in 47 µs against 833 µs. It is written for JavaScript, parsing
+  straight into closures over plain values, where Celvet's JavaScript
+  is translated from Temper, with its own value classes.
+- **`@bufbuild/cel` compiles 6 to 36 times slower than Celvet** (the
+  policy in 522 µs against 89 µs; the 200-name allowlist in 7.2 ms
+  against 0.2 ms). Evaluating, Celvet is 5 to 10 times faster on the
+  policy and string rule, which use `matches` (Buf compiles the RE2
+  pattern on every call, with its own RE2 engine), and Buf is 1.2 to
+  2.8 times faster on the other five.
+- Compile and eval add up for a rule run once: the policy takes
+  102 µs in Celvet, 8 µs in `@marcbachmann/cel-js`, and 595 µs in
+  `@bufbuild/cel`.
+
+**Size**, each library's whole public API bundled with its
+dependencies by esbuild 0.28, minified, then gzipped (level 9; how is
+in [bench/README.md](../bench/README.md#javascript-size-and-conformance)):
+
+| Library | Minified | Gzipped | What's in it |
+|---|---|---|---|
+| Celvet | 172 KB | 49 KB | parser, type checker, planner, cost model, optionals, timestamps, all seven extensions, RE2 patterns checked and translated to JavaScript's regular expressions, JSON; Temper's runtime and std (26 KB) |
+| cel-js 0.8.2 | 156 KB | 46 KB | parser and evaluator, no checker; Chevrotain (103 KB) and lodash-es (30 KB) |
+| `@bufbuild/cel` 0.6.2 | 284 KB | 70 KB | parser, planner, protobuf messages (`@bufbuild/protobuf`, 106 KB), its own RE2 engine (`@bufbuild/re2`, 50 KB); no checker exported; strings extension separate (`@bufbuild/cel/ext`, +7 KB, +2 KB gzipped) |
+| `@marcbachmann/cel-js` 8.0.1 | 85 KB | 25 KB | parser, type checker, evaluator, optionals, some of the strings extension; no dependencies; `matches` uses JavaScript's regular expressions as they are, not RE2 |
+
+**Conformance**, from `bench/js/conformance.js`: each library over
+the cases of CEL's core suites (no extensions or protobuf messages)
+that Celvet runs, unchecked, parsing and evaluating as the benchmark
+does. A case passes with the expected value, or any error where the
+suite expects one. Celvet runs through the same runner, as its check.
+
+| Suite | Cases | Celvet | `@bufbuild/cel` | `@marcbachmann/cel-js` |
+|---|---:|---:|---:|---:|
+| basic | 42 | 42 | 42 | 41 |
+| comparisons | 452 | 452 | 448 | 413 |
+| conversions | 109 | 109 | 109 | 96 |
+| fields | 60 | 60 | 53 | 43 |
+| fp_math | 30 | 30 | 30 | 30 |
+| integer_math | 64 | 64 | 64 | 62 |
+| lists | 39 | 39 | 39 | 34 |
+| logic | 30 | 30 | 30 | 25 |
+| macros | 44 | 44 | 44 | 42 |
+| namespace | 14 | 14 | 4 | 2 |
+| parse | 193 | 193 | 193 | 167 |
+| plumbing | 5 | 5 | 5 | 5 |
+| string | 51 | 51 | 51 | 51 |
+| timestamps | 89 | 89 | 77 | 58 |
+| type_deduction | 26 | 26 | 26 | 24 |
+| **all** | 1248 | 1248 | 1215 | 1093 |
+
+Extension suites aren't compared: each library has its own set, and
+turning them on differs. What fails is in
+[Semantic differences](#semantic-differences).
+
 **Peak memory** keeping 100 compiled programs of each workload, above a
 worker that only loads the libraries: Celvet 3 MiB in Python, 10 to 26
 MiB in C++, Rust, C#, JavaScript, Lua, and Java; against 11 MiB for
@@ -185,6 +265,33 @@ own cases), each with its reason.
 
   So cel-js's times cover only the three workloads it runs the same
   way.
+- **`@bufbuild/cel` 0.6.2** fails 33 of the 1,248 core cases above:
+  - `timestamp(n)` from an int reads `n` as milliseconds, not seconds
+    (`timestamp(10)` isn't `timestamp('1970-01-01T00:00:10Z')`), so
+    out-of-range ints aren't errors;
+  - durations stop at protobuf's ±10,000 years, short of CEL's
+    range, so the suite's largest durations are errors;
+  - a list or map holding NaN equals itself when compared as one
+    variable (`x == x`, with `x` bound to `[NaN]`);
+  - a variable named like a container's member (`com.example.y`)
+    shadows a comprehension's own `y`, and `.y` finds the container's;
+  - no quoted field names (`` m.`content-type` ``), and `{0: 1, 0u:
+    2}` isn't the error for a repeated key.
+- **`@marcbachmann/cel-js` 8.0.1** fails 155, run with mixed list and
+  map literals allowed and variables undeclared:
+  - numbers don't compare across types (`1.0 == 1` has no overload,
+    `[1.0, 2.0, 3] == [1u, 2, 3u]` is false), nor do bytes order;
+  - non-ASCII text in a bytes literal is one byte per character
+    (`b'ÿ'` is `ff`, not UTF-8's `c3bf`), and `br'...'` (raw bytes)
+    doesn't parse;
+  - `false && 32` and `'horses' || true` are errors, not `false` and
+    `true`;
+  - no containers, variables with dotted names (`a.b`), or quoted
+    field names; `int(1e99)` isn't an error; `int(uint)` has no
+    overload;
+  - timestamps in milliseconds, with no `string()` of a timestamp or
+    duration, and durations not range-checked;
+  - receiver calls named like reserved words (`a.function()`) fail.
 - **cel-rust 0.16.1** matched on every probe, and accepts RE2's Unicode
   classes in `matches` (`\pL`, `\p{L}`), which Celvet doesn't yet (`not
   supported yet`); Celly and Cel.NET reject `\pL` too, from .NET's
@@ -211,7 +318,6 @@ measured.
 - **C++ (cel-cpp):** builds only with Bazel, which isn't installed;
   it would also need its dependencies (Abseil, protobuf, RE2, ANTLR)
   fetched by Bazel.
-- **Lua:** no CEL implementation known. For JavaScript, a candidate
-  for later is `@marcbachmann/cel-js`, more complete than cel-js.
+- **Lua:** no CEL implementation known.
 - cel-rust is the `cel` crate; it was `cel-interpreter` until 0.10.0,
   which is no longer released.

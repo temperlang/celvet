@@ -157,6 +157,8 @@ Errors are worded as cel-go words them.
 
 `list`'s items sorted by `keys`, one for each, which must be of one
 type that orders, and not NaN; `sort` is a list sorted by itself.
+Temper's `==` treats NaN as equal to itself, in every language, so
+`k.value == NaN` finds a NaN key (the tests check it, first and later).
 
     let sortableTypes = ["int", "uint", "double", "bool", "string", "bytes", durationTypeName, timestampTypeName];
 
@@ -374,6 +376,9 @@ Sorting is stable, and keys must be of one type that orders.
       assert(run("[1, 2.0].sort()") == "error(list elements must have the same type)");
       assert(run("[null].sort()") == "error(list elements must be comparable)");
       assert(run("[1.0, double('NaN')].sort()") == "error(NaN values cannot be ordered)");
+      assert(run("[double('NaN'), 1.0].sort()") == "error(NaN values cannot be ordered)");
+      assert(run("[1, 2, 3].sortBy(x, x == 2 ? -double('NaN') : 1.0)") == "error(NaN values cannot be ordered)");
+      assert(run("[1, 2].sortBy(x, 0.0 / 0.0)") == "error(NaN values cannot be ordered)");
       assert(run("{'a': 1}.sortBy(k, k)") == "syntax error at 0: sortBy can only be applied to a list, identifier, comprehension, call or select expression");
       assert(run("[1].sortBy(1, 1)") == "syntax error at 3: argument must be a simple name");
       assert(run("[2, 1].map(x, x).sortBy(x, x)") == "[1, 2]");

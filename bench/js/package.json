@@ -2,8 +2,10 @@
   "name": "celvet-bench",
   "private": true,
   "type": "module",
-  "description": "Times Celvet against cel-js; see ../README.md.",
+  "description": "Times Celvet against cel-js, @bufbuild/cel, and @marcbachmann/cel-js; see ../README.md.",
   "dependencies": {
+    "@bufbuild/cel": "0.6.2",
+    "@marcbachmann/cel-js": "8.0.1",
     "@temperlang/core": "file:../../temper.out/js/temper-core",
     "@temperlang/std": "file:../../temper.out/js/std",
     "cel-js": "0.8.2",

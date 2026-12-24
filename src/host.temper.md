@@ -114,10 +114,12 @@ evaluator see the full names.
           is CelStructExpr -> new CelStructExpr(e.offset, e.typeName, e.fields, all(e.values, locals));
           is CelComprehension -> do {
             let withAccu = plus(locals, e.accuVar);
-            let withBoth = plus(withAccu, e.iterVar);
+            let withIter = plus(withAccu, e.iterVar);
+            let iterVar2 = e.iterVar2;
+            let withBoth = if (iterVar2 == null) { withIter } else { plus(withIter, iterVar2) };
             new CelComprehension(
               e.offset, e.iterVar, resolve(e.iterRange, locals), e.accuVar, resolve(e.accuInit, locals),
-              resolve(e.loopCondition, withBoth), resolve(e.loopStep, withBoth), resolve(e.result, withAccu),
+              resolve(e.loopCondition, withBoth), resolve(e.loopStep, withBoth), resolve(e.result, withAccu), iterVar2,
             )
           }
           else -> e;
