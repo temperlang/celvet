@@ -83,6 +83,8 @@ optional.of("1.2")
 48
 > tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))
 ["bWF0aA==", "ZW5naW5lcw=="]
+> [cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]
+[true, ip("2001:db8::1")]
 
 == Timestamps and durations
 > timestamp('2009-02-13T23:31:30Z') + duration('1h30m')

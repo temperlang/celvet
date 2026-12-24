@@ -118,6 +118,7 @@ name has `%`), which its arguments bind.
       public constructor(source: String, container: String, declarations: CelDeclarations, used: MapBuilder<String, Boolean>, builtins: Builtins) {
         let variables = new MapBuilder<String, CelTypeSpec>();
         for (let v of standardVariables) { variables.set(v.name, v.type); }
+        for (let t of builtins.types) { variables.set(t.name, CelTypeSpec.typeOf(t)); }
         for (let v of declarations.variables) { variables.set(v.name, v.type); }
         let functions = new MapBuilder<String, ListBuilder<CelOverload>>();
         for (let f of builtins.functions) { addOverloads(functions, f); }
@@ -169,6 +170,14 @@ error is reported, and gives `dyn`, so it doesn't cascade.
             CelTypeSpec.mapOf(orElse(key, newParam()), orElse(value, newParam()))
           }
           is CelComprehension -> comprehension(e, scope);
+          is CelBlock -> do {
+            // Each slot sees those before it, by its own type.
+            var slots: TypeScope? = scope;
+            for (var i = 0; i < e.slots.length; i += 1) {
+              slots = new TypeScope("${slotPrefix}${i.toString()}", check(e.slots[i], slots), slots);
+            }
+            check(e.result, slots)
+          }
           is CelStructExpr -> do {
             for (let v of e.values) { check(v, scope); }
             error("undeclared reference to '${e.typeName}' (in container '${container}')", e.offset)

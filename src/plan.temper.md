@@ -20,14 +20,22 @@ A comprehension variable, `depth` scopes out from the innermost.
 
     class PLocal(public depth: Int) extends Plan {}
 
-A program variable: the first of `names` that's set, or else, for
-`bare` a type's name like `int`, that type.
+A program variable: the first of `names` that's set, or else, when
+`bare` is a type's name like `int`, that type.
 
-    class PGlobal(public names: List<String>, public bare: String) extends Plan {}
+    class PGlobal(public names: List<String>, public bare: String, public isType: Boolean) extends Plan {}
+
+A [block](ext-block.temper.md)'s slot, `index` of the block `depth`
+scopes out, and a block, whose slots run when first used.
+
+    class PSlot(public depth: Int, public index: Int) extends Plan {}
+
+    class PBlock(public slots: List<Plan>, public result: Plan) extends Plan {}
 
 `operand.field`, or with `testOnly`, `has(operand.field)`, or with
 `optional`, `operand.?field`. When the whole is a dotted name
-(`a.b.c`), `names` are the variables it may be, tried first.
+(`a.b.c`), `names` are the variables it may be, tried first, and
+`isType` whether it's a type's name.
 
     class PSelect(
       public operand: Plan,
@@ -35,6 +43,7 @@ A program variable: the first of `names` that's set, or else, for
       public testOnly: Boolean,
       public names: List<String>,
       public optional: Boolean,
+      public isType: Boolean,
     ) extends Plan {}
 
 `left && right`, or with `decider` true, `left || right`.
@@ -91,9 +100,10 @@ An expression that's always this error, such as a message literal.
 ## The planner
 
 Comprehension variables in scope, innermost first, as the planner
-walks the tree.
+walks the tree, and blocks, each with the number of its `slots` in
+scope (those before a slot, or all of them for the result).
 
-    class PlanScope(public name: String, public parent: PlanScope?) {}
+    class PlanScope(public name: String, public parent: PlanScope?, public slots: Int = -1) {}
 
     let localDepth(scope: PlanScope?, name: String): Int {
       if (scope == null) { return -1; }
@@ -102,14 +112,21 @@ walks the tree.
       if (outer < 0) { -1 } else { outer + 1 }
     }
 
+    let slotDepth(scope: PlanScope?, index: Int): Int {
+      if (scope == null) { return -1; }
+      if (scope.slots > index) { return 0; }
+      let outer = slotDepth(scope.parent, index);
+      if (outer < 0) { -1 } else { outer + 1 }
+    }
+
     let planOf(e: CelExpr, container: String, host: Mapped<String, List<CelOverload>>, builtins: Builtins): Plan {
-      new Planner(container, host, builtins.codes).plan(e, null)
+      new Planner(container, host, builtins).plan(e, null)
     }
 
     class Planner(
       private container: String,
       private host: Mapped<String, List<CelOverload>>,
-      private codes: Map<String, Int>,
+      private builtins: Builtins,
     ) {
       private patterns: MapBuilder<String, Pattern> = new MapBuilder<String, Pattern>();
       // The regex extension's, whose groups capture.
@@ -135,6 +152,13 @@ walks the tree.
               step ?? plan(e.loopStep, loop), plan(e.result, accu), iterVar2 != null, step != null,
             )
           }
+          is CelBlock -> do {
+            let slots = new ListBuilder<Plan>();
+            for (var i = 0; i < e.slots.length; i += 1) {
+              slots.add(plan(e.slots[i], new PlanScope("", scope, i)));
+            }
+            new PBlock(slots.toList(), plan(e.result, new PlanScope("", scope, e.slots.length)))
+          }
           is CelStructExpr -> new PFail(new CelError("unknown type '${e.typeName}': Celvet has no message types yet"));
           else -> new PFail(new CelError("unknown expression"));
         }
@@ -144,17 +168,26 @@ walks the tree.
         es.map { (x: CelExpr): Plan => plan(x, scope) }
       }
 
-As CEL resolves names: a comprehension variable, unless the name has
-a leading dot; then, in a container `a.b`, `x` as `a.b.x`, `a.x`, and
-`x`. A type's name, such as `int`, is its type when no variable has
-it.
+As CEL resolves names: a comprehension variable or a block's slot,
+unless the name has a leading dot; then, in a container `a.b`, `x` as
+`a.b.x`, `a.x`, and `x`. A type's name, such as `int`, is its type
+when no variable has it.
 
       private ident(name: String, scope: PlanScope?): Plan {
         if (!startsWithText(name, ".")) {
           let depth = localDepth(scope, name);
           if (depth >= 0) { return new PLocal(depth); }
+          let index = slotIndex(name);
+          let slot = if (index < 0) { -1 } else { slotDepth(scope, index) };
+          if (slot >= 0) { return new PSlot(slot, index); }
         }
-        new PGlobal(candidates(name), withoutDot(name))
+        let bare = withoutDot(name);
+        new PGlobal(candidates(name), bare, builtins.isType(bare))
+      }
+
+      private isLocal(scope: PlanScope?, name: String): Boolean {
+        let index = slotIndex(name);
+        localDepth(scope, name) >= 0 || (index >= 0 && slotDepth(scope, index) >= 0)
       }
 
       private candidates(name: String): List<String> {
@@ -171,17 +204,18 @@ it.
       }
 
 `a.b.c` may be one dotted variable name: the longest such name wins,
-unless its first part is a comprehension variable.
+unless its first part is a comprehension variable or a slot.
 
       private select(e: CelSelect, scope: PlanScope?): Plan {
         var names: List<String> = [];
         if (!e.testOnly) {
           let name = qualifiedName(e);
-          if (name != null && (startsWithText(name, ".") || localDepth(scope, firstPart(name)) < 0)) {
+          if (name != null && (startsWithText(name, ".") || !isLocal(scope, firstPart(name)))) {
             names = candidates(name);
           }
         }
-        new PSelect(plan(e.operand, scope), new CelString(e.field), e.testOnly, names, e.optional)
+        let isType = !names.isEmpty && builtins.isType(names[names.length - 1]);
+        new PSelect(plan(e.operand, scope), new CelString(e.field), e.testOnly, names, e.optional, isType)
       }
 
 The macros build lists by `accu + [x]` and maps by
@@ -237,7 +271,7 @@ expression can write, so nothing else reads it.
         let planned = new ListBuilder<Plan>();
         if (target != null) { planned.add(plan(target, scope)); }
         for (let a of args) { planned.add(plan(a, scope)); }
-        let code = codes.getOr(e.function, fnNone);
+        let code = builtins.codes.getOr(e.function, fnNone);
         var pattern: Pattern? = null;
         if (code == fnMatches && !args.isEmpty) {
           let last = args[args.length - 1];

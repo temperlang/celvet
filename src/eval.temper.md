@@ -17,7 +17,8 @@ the `costLimit` past which evaluation stops (see
 [cost](cost.temper.md)), if any, and the
 [`extensions`](standard.temper.md#extensions) to enable, by name
 (`"strings"`, `"math"`, `"lists"`, `"sets"`, `"encoders"`,
-`"bindings"`, `"comprehensions"`, and `"regex"`), or null, the default, for all. It's a property bag,
+`"bindings"`, `"comprehensions"`, `"regex"`, `"block"`, and
+`"network"`), or null, the default, for all. It's a property bag,
 written `{ container: "com.example" }`.
 
     export class CelEnv(
@@ -137,16 +138,25 @@ keeps them private, it could take the parsed tree.
 ## Scopes
 
 Comprehension variables' values, innermost first, in front of the
-program's variables. The plan knows how far out each is. A macro's
-accumulator that [builds](plan.temper.md#the-planner) its list or map
-in place holds it in `built`; until then, its value is the empty list
-or map it starts from, or an error.
+program's variables, and blocks' slots. The plan knows how far out
+each is. A macro's accumulator that
+[builds](plan.temper.md#the-planner) its list or map in place holds it
+in `built`; until then, its value is the empty list or map it starts
+from, or an error. A block's scope holds its `block`.
 
     class Scope(
       public value: CelValue,
       public parent: Scope?,
       public built: Built? = null,
+      public block: BlockSlots? = null,
     ) {}
+
+A block's slots, and which have run, with their values.
+
+    class BlockSlots(public slots: List<Plan>) {
+      public done: ListBuilder<Boolean> = new ListBuilder<Boolean>();
+      public values: ListBuilder<CelValue> = new ListBuilder<CelValue>();
+    }
 
     class Built {
       public keys: ListBuilder<CelValue> = new ListBuilder<CelValue>();
@@ -215,7 +225,7 @@ being absorbed.
       public eval(p: Plan, scope: Scope?): CelValue {
         when (p) {
           is PConst -> if (p.cost != 0 && charge(p.cost)) { costExceeded } else { p.value };
-          is PGlobal -> if (charge(1)) { costExceeded } else { global(p.names) ?? missing(p.bare) };
+          is PGlobal -> if (charge(1)) { costExceeded } else { global(p.names) ?? missing(p) };
           is PLocal -> if (charge(1)) { costExceeded } else { local(scope, p.depth) };
           is PCall -> call(p, scope);
           is PSelect -> if (charge(1)) { costExceeded } else { select(p, scope) };
@@ -234,6 +244,15 @@ being absorbed.
             if (v is CelBool) { v } else if (exceeded) { costExceeded } else { celTrue }
           }
           is PComprehension -> comprehension(p, scope);
+          is PSlot -> if (charge(1)) { costExceeded } else { slot(p, scope) };
+          is PBlock -> do {
+            let block = new BlockSlots(p.slots);
+            for (var i = 0; i < p.slots.length; i += 1) {
+              block.done.add(false);
+              block.values.add(celNull);
+            }
+            eval(p.result, new Scope(celNull, scope, null, block))
+          }
           is PAdd -> add(p, scope);
           is PList -> do {
             if (charge(listCreateCost)) { return costExceeded; }
@@ -289,12 +308,29 @@ being absorbed.
 
 A name no variable has: a type, for a type's name, or an error.
 
-      private missing(bare: String): CelValue {
-        if (isTypeName(bare)) {
-          new CelType(bare)
+      private missing(p: PGlobal): CelValue {
+        if (p.isType) {
+          new CelType(p.bare)
         } else {
-          new CelError("undeclared reference to '${bare}' (in container '${container}')")
+          new CelError("undeclared reference to '${p.bare}' (in container '${container}')")
         }
+      }
+
+A [block](ext-block.temper.md)'s slot runs the first time it's used,
+in its block's scope.
+
+      private slot(p: PSlot, scope: Scope?): CelValue {
+        let at = scopeAt(scope, p.depth);
+        if (at == null) { return new CelError("no such slot"); }
+        let block = at.block;
+        if (block == null) { return new CelError("no such slot"); }
+        let i = p.index;
+        if (!block.done[i]) {
+          let v = eval(block.slots[i], at);
+          block.values.set(i, v);
+          block.done.set(i, true);
+        }
+        block.values[i]
       }
 
       private global(names: List<String>): CelValue? {
@@ -317,8 +353,7 @@ key is there.
         if (!p.names.isEmpty) {
           let found = global(p.names);
           if (found != null) { return found; }
-          let name = p.names[p.names.length - 1];
-          if (isTypeName(name)) { return new CelType(name); }
+          if (p.isType) { return new CelType(p.names[p.names.length - 1]); }
         }
         let operand = eval(p.operand, scope);
         if (p.optional || operand is CelOptional) { return optionalSelect(operand, p.field, p.testOnly); }

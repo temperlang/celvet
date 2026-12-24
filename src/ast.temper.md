@@ -158,3 +158,9 @@ item, or value.
       public result: CelExpr,
       public iterVar2: String? = null,
     ) extends CelExpr {}
+
+A [block](ext-block.temper.md), cel-go's `cel.@block`: `result`, in
+which `@index0` and on name the values of `slots`, each run when
+first used.
+
+    class CelBlock(public offset: Int, public slots: List<CelExpr>, public result: CelExpr) extends CelExpr {}

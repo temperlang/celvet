@@ -3,7 +3,7 @@
 Celvet implements Google's Common Expression Language (CEL) in pure
 Temper: one source, the same behavior in C++, C#, Java, JavaScript,
 Lua, Python, and Rust. Phase 1 is built, phase 2 but for IANA time
-zones, most of phase 3, and phase 4's optional types; the rest is a
+zones, most of phase 3, and phase 4's cel-go extensions; the rest is a
 plan, and open to change.
 
 ## Why
@@ -139,14 +139,17 @@ vendored at a pinned commit:
   1, as selection does). The zero timestamp, for `ofNonZeroValue`, is
   the epoch, as cel-go documents; its code takes Go's zero time, year 1.
 - **Extensions:** cel-go's strings, math, lists, sets, encoders,
-  bindings, and two-variable comprehensions extensions, each in a file
-  of its own
+  bindings, two-variable comprehensions, regex, block (`cel.@block`),
+  and network extensions, each in a file of its own
   ([strings](../src/ext-strings.temper.md),
   [math](../src/ext-math.temper.md), [lists](../src/ext-lists.temper.md),
   [sets](../src/ext-sets.temper.md),
   [encoders](../src/ext-encoders.temper.md),
   [bindings](../src/ext-bindings.temper.md),
-  [comprehensions](../src/ext-comprehensions.temper.md)) with its declarations
+  [comprehensions](../src/ext-comprehensions.temper.md),
+  [regex](../src/ext-regex.temper.md),
+  [block](../src/ext-block.temper.md),
+  [network](../src/ext-network.temper.md)) with its declarations
   (cel-go's overload ids), codes, implementations, and costs. All are
   on by default; `CelEnv`'s `extensions` names those to enable
   (`["strings", "lists"]`, or `[]` for none, as in a plain cel-go
@@ -182,12 +185,11 @@ backend-specific skips: a case failing in one language and not
 another is a bug, so the one case only C# fails, from a bug in
 Temper's `std/regex` there, is skipped everywhere until it's fixed.
 
-Today, 2,066 of the suite's 2,923 cases run, and all pass on all seven
+Today, 2,160 of the suite's 2,923 cases run, and all pass on all seven
 backends. Each runs both unchecked and type-checked against its
 declarations, except 106 marked to run unchecked only and 43 that
-only check (their deduced types). The rest are skipped: 124 cases of
-extensions not yet built (`block_ext`, `network_ext`, and
-`proto2_ext`), 727 needing protobuf messages, 5 IANA time zones
+only check (their deduced types). The rest are skipped: 757 needing
+protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
 (question 3), and 1 a C# bug in Temper's `std/regex` (`[^,]`).
 
 ## Phases
@@ -229,7 +231,8 @@ extensions not yet built (`block_ext`, `network_ext`, and
    Next: unknowns and partial evaluation.
 4. **Extensions and Kubernetes:** cel-go's extensions (strings, math,
    lists, sets, encoders, optionals, bindings, two-variable
-   comprehensions, regex; see [below](#the-regex-extension)), then
+   comprehensions, regex, block, network; see
+   [below](#the-regex-extension)), then
    Kubernetes' libraries and structural schemas, for checking CRD rules
    offline.
    *Optional types done* (2026-12-23): values, functions, syntax,
@@ -266,7 +269,15 @@ extensions not yet built (`block_ext`, `network_ext`, and
    and `\0` to `\9`), with Go's empty-match rules, cel-go's overload
    ids, and its cost models; captures through the RE2 dialect's
    `parseRe2Captures`; the suite's 56 `regex_ext` cases pass but for
-   one C# can't run yet. Next: `cel.@block` and network.
+   one C# can't run yet.
+   *Block and network done* (2026-12-24): `cel.@block`, written with
+   the suite's `cel.block`, `cel.index`, `cel.iterVar`, and
+   `cel.accuVar` macros, with slots run once, when first used, and
+   typed one by one; cel-go's network extension (`ip`, `cidr`, and
+   their methods), IPv4 and IPv6 read as Go's `net/netip` reads them
+   and written by RFC 5952, with cel-go's overload ids and costs. All
+   69 `network_ext` cases pass, and `block_ext`'s but for 12 needing
+   messages. Next: Kubernetes' libraries.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.

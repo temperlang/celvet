@@ -9,8 +9,8 @@ over nothing, whose accumulator is `x`. `x` must be a simple name. With
 `macros: false`, or without this extension, `cel.bind` is a call of an
 unknown function on `cel`.
 
-Left out: version 1's `cel.@block`, which only cel-go's optimizer
-writes (the suite's `block_ext` cases).
+Version 1's `cel.@block`, which cel-go's optimizer writes, is an
+extension of its own here, [block](ext-block.temper.md).
 
 ## The macro
 

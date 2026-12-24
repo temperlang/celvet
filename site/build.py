@@ -95,7 +95,6 @@ PLAY_FIRST = CHIPS[0][1]
 # Why a conformance case is skipped, as tests/conformance's JSON gives
 # it, and what the page says of it, in the page's order.
 SKIPS = {
-    "extension library: phase 4": "use CEL&#8217;s extension libraries (strings, math, sets, and more), which are planned",
     "protobuf messages: out of scope": "need protobuf messages, which Celvet leaves out on purpose",
     "IANA time zones: not yet": "use IANA time-zone names, such as <code>US/Central</code>, which need a zone database",
     "C# std/regex sets ranging from '-': not yet": "meet a known bug in Temper&#8217;s regular expressions on C#",

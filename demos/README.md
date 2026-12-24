@@ -18,7 +18,8 @@ or the error:
 - optional values: `langs.?de.orValue('-')`, optional list
   elements, and `optMap`;
 - the extensions: `format`, `join`, `upperAscii`,
-  `math.greatest`, a bit shift, `sortBy`, and `base64.encode`;
+  `math.greatest`, a bit shift, `sortBy`, `base64.encode`, and a
+  CIDR range and an IPv6 address;
 - timestamps and durations, with arithmetic, a fixed-offset time
   zone, and their text;
 - JSON in and out: plain JSON text, read with Temper's `std/json`,

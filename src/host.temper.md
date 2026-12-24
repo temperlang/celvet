@@ -112,6 +112,7 @@ evaluator see the full names.
           is CelListExpr -> new CelListExpr(e.offset, all(e.elements, locals), e.optionals);
           is CelMapExpr -> new CelMapExpr(e.offset, all(e.keys, locals), all(e.values, locals), e.optionals);
           is CelStructExpr -> new CelStructExpr(e.offset, e.typeName, e.fields, all(e.values, locals));
+          is CelBlock -> new CelBlock(e.offset, all(e.slots, locals), resolve(e.result, locals));
           is CelComprehension -> do {
             let withAccu = plus(locals, e.accuVar);
             let withIter = plus(withAccu, e.iterVar);

@@ -14,8 +14,7 @@
    "type": "",
    "expect": {
     "value": "4"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/size_1",
@@ -28,8 +27,7 @@
    "type": "",
    "expect": {
     "value": "5"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/size_2",
@@ -42,8 +40,7 @@
    "type": "",
    "expect": {
     "value": "7"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/size_3",
@@ -56,8 +53,7 @@
    "type": "",
    "expect": {
     "value": "6"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/size_4",
@@ -70,8 +66,7 @@
    "type": "",
    "expect": {
     "value": "17"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/timestamp",
@@ -84,8 +79,7 @@
    "type": "",
    "expect": {
     "value": "13934"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/map_index",
@@ -98,8 +92,7 @@
    "type": "",
    "expect": {
     "value": "6"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/nested_map_construction",
@@ -112,8 +105,7 @@
    "type": "",
    "expect": {
     "value": "{\"a\": {\"b\": 1}, \"c\": {\"b\": 1}, \"d\": {\"e\": {\"b\": 1}}, \"e\": {\"e\": {\"b\": 1}}}"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/nested_list_construction",
@@ -126,8 +118,7 @@
    "type": "",
    "expect": {
     "value": "[1, [1, 2, 3, 4], 2, [1, 2, 3, 4], 5, [1, 2, 3, 4], 7, [[1, 2], [1, 2, 3, 4]], [1, 2]]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/select",
@@ -138,7 +129,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/select_nested_1",
@@ -149,7 +140,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/select_nested_2",
@@ -160,7 +151,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/select_nested_message_map_index_1",
@@ -171,7 +162,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/select_nested_message_map_index_2",
@@ -182,7 +173,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/ternary",
@@ -193,7 +184,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/nested_ternary",
@@ -204,7 +195,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/multiple_macros_1",
@@ -217,8 +208,7 @@
    "type": "",
    "expect": {
     "value": "4"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/multiple_macros_2",
@@ -231,8 +221,7 @@
    "type": "",
    "expect": {
     "value": "[true, true, true, true]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/multiple_macros_3",
@@ -245,8 +234,7 @@
    "type": "",
    "expect": {
     "value": "false"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/nested_macros_1",
@@ -259,8 +247,7 @@
    "type": "",
    "expect": {
     "value": "[[2, 3, 4], [2, 3, 4], [2, 3, 4]]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/nested_macros_2",
@@ -273,8 +260,7 @@
    "type": "",
    "expect": {
     "value": "[[1], [2]]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/adjacent_macros",
@@ -287,8 +273,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/macro_shadowed_variable_1",
@@ -305,8 +290,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/macro_shadowed_variable_2",
@@ -323,8 +307,7 @@
    "type": "",
    "expect": {
     "value": "[[[\"foofoo\", \"foofoo\", \"foofoo\", \"foofoo\"], [\"foofoo\", \"foofoo\", \"foofoo\", \"foofoo\"]], [[\"barbar\", \"barbar\", \"barbar\", \"barbar\"], [\"barbar\", \"barbar\", \"barbar\", \"barbar\"]]]"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/inclusion_list",
@@ -337,8 +320,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/inclusion_map",
@@ -351,8 +333,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/presence_test",
@@ -365,8 +346,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/presence_test_2",
@@ -379,8 +359,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/presence_test_with_ternary",
@@ -391,7 +370,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/presence_test_with_ternary_2",
@@ -402,7 +381,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/presence_test_with_ternary_3",
@@ -413,7 +392,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/presence_test_with_ternary_nested",
@@ -424,7 +403,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/optional_list",
@@ -441,8 +420,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/optional_map",
@@ -455,8 +433,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/optional_map_chained",
@@ -469,8 +446,7 @@
    "type": "",
    "expect": {
     "value": "\"test\""
-   },
-   "skip": "extension library: phase 4"
+   }
   },
   {
    "name": "basic/optional_message",
@@ -484,7 +460,7 @@
    "expect": {
     "value": "5"
    },
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "basic/call",
@@ -497,8 +473,7 @@
    "type": "",
    "expect": {
     "value": "true"
-   },
-   "skip": "extension library: phase 4"
+   }
   }
  ]
 }

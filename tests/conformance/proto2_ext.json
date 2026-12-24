@@ -12,7 +12,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/package_scoped_nested_ext",
@@ -23,7 +23,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/package_scoped_test_all_types_ext",
@@ -34,7 +34,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/package_scoped_test_all_types_nested_enum_ext",
@@ -45,7 +45,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/package_scoped_repeated_test_all_types",
@@ -56,7 +56,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/message_scoped_int64",
@@ -67,7 +67,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/message_scoped_nested_ext",
@@ -78,7 +78,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/message_scoped_nested_enum_ext",
@@ -89,7 +89,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "has_ext/message_scoped_repeated_test_all_types",
@@ -100,7 +100,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/package_scoped_int32",
@@ -111,7 +111,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/package_scoped_nested_ext",
@@ -122,7 +122,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/package_scoped_test_all_types_ext",
@@ -133,7 +133,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/package_scoped_test_all_types_nested_enum_ext",
@@ -144,7 +144,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/package_scoped_repeated_test_all_types",
@@ -155,7 +155,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/message_scoped_int64",
@@ -166,7 +166,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/message_scoped_nested_ext",
@@ -177,7 +177,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/message_scoped_nested_enum_ext",
@@ -188,7 +188,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   },
   {
    "name": "get_ext/message_scoped_repeated_test_all_types",
@@ -199,7 +199,7 @@
    "decls": [],
    "check": "both",
    "type": "",
-   "skip": "extension library: phase 4"
+   "skip": "protobuf messages: out of scope"
   }
  ]
 }

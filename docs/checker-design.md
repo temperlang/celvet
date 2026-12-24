@@ -316,8 +316,9 @@ call. Where Celvet still differs:
   a fixed cost instead.
 - The extensions cost as cel-go's latest versions of them do
   (cel-expr/cel-go 6b38501, `ext/strings.go` version 5, `ext/math.go`
-  version 3, and `ext/lists.go`, `ext/sets.go`, `ext/encoders.go`, and
-  `ext/regex.go` by their cost models from version 1 on, in its default sizing
+  version 3, and `ext/lists.go`, `ext/sets.go`, `ext/encoders.go`,
+  `ext/regex.go`, and `ext/network.go` by their cost models from
+  version 1 on, in its default sizing
   strategy, with tenths rounded up exactly), at run time and in
   estimates; see
   [ext-strings.temper.md](../src/ext-strings.temper.md#costs) and

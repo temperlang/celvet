@@ -47,12 +47,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "vendor" / "cel-conformance" / "tests" / "simple" / "testdata"
 OUT = ROOT / "tests" / "conformance"
 
-# Suites of extensions Celvet doesn't have yet (docs/plan.md, phase 4).
-EXTENSIONS = {
-    "block_ext", "network_ext", "proto2_ext",
+# Suites wholly of protobuf features: proto2_ext tests proto2's
+# extension fields, which need messages.
+PROTO_SUITES = {
+    "proto2_ext",
 }
 REASONS = {
-    "extension": "extension library: phase 4",
     "proto": "protobuf messages: out of scope",
     "unknown": "unknowns: phase 3",
 }
@@ -363,8 +363,8 @@ PROTO_EXPR = re.compile(
 
 def skip_reason(suite: str, test: Message) -> str | None:
     """Why Celvet can't run a case yet, from its contents, or None."""
-    if suite in EXTENSIONS:
-        return "extension"
+    if suite in PROTO_SUITES:
+        return "proto"
     if test.has("unknown") or test.has("any_unknowns"):
         return "unknown"
     expr = test.get("expr", b"").decode()

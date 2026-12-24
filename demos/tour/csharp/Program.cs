@@ -73,6 +73,7 @@ Cel.Run("'%s is %d, scoring %.2f'.format([name, age, score])", ada);
 Cel.Run("tags.join(' & ').upperAscii()", ada);
 Cel.Run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada);
 Cel.Run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada);
+Cel.Run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", ada);
 
 Console.WriteLine();
 Console.WriteLine("== Timestamps and durations");

@@ -31,9 +31,11 @@ exceeded", once past it, so an untrusted expression can't run long.
 - The extensions' functions ([strings](ext-strings.temper.md#costs),
   [math](ext-math.temper.md#costs), [lists](ext-lists.temper.md#costs),
   [sets](ext-sets.temper.md#costs),
-  [encoders](ext-encoders.temper.md#costs), and
-  [regex](ext-regex.temper.md#costs)) cost as in cel-go's latest
-  versions of them, by sizes too.
+  [encoders](ext-encoders.temper.md#costs),
+  [regex](ext-regex.temper.md#costs), and
+  [network](ext-network.temper.md#costs)) cost as in cel-go's latest
+  versions of them, by sizes too. A [block](ext-block.temper.md)
+  costs its slots as they first run, and each use of one 1.
 - A comprehension (the macros) costs its parts as they run: the range
   and the accumulator's start, then the condition and step on every
   pass, then the result.
@@ -62,6 +64,7 @@ What a call of standard function `code` costs, from its arguments
 and, for the extensions, its result.
 
     let callCost(code: Int, args: List<CelValue>, result: CelValue): Int {
+      if (code >= fnIp) { return networkCost(code, args); }
       if (code >= fnRegexExtract) { return regexCost(code, args, result); }
       if (code >= fnMapInsert) { return 1; }
       if (code >= fnBase64Encode) { return encodersCost(args); }
@@ -107,7 +110,8 @@ Whether `a` and `b` are both strings or both bytes.
     let smaller(a: Int, b: Int): Int { if (a < b) { a } else { b } }
 
 A value's size: a string's in code points, bytes', lists', and maps'
-in elements, and 1 for anything else.
+in elements, an IP address's in bytes, a CIDR range's its prefix in
+bytes, rounded up, and 1 for anything else.
 
     let valueSize(v: CelValue): Int {
       when (v) {
@@ -115,6 +119,8 @@ in elements, and 1 for anything else.
         is CelBytes -> v.bytes.length;
         is CelList -> v.items.length;
         is CelMap -> v.length;
+        is CelIp -> v.bytes.length;
+        is CelCidr -> (v.prefixLength + 7) / 8;
         else -> 1;
       }
     }
@@ -205,19 +211,24 @@ most its items' sizes can be. Every number is saturated at
     let factorFloat(size: Float64, f: Float64): Float64 { if (size >= unboundedFloat) { unboundedFloat } else { ceilFloat(size * f) } }
 
 Whether values of type `t` have size 1: scalars, `null`, type values,
-and opaque values.
+and opaque values, but for the [network](ext-network.temper.md) ones.
 
     let isScalar(t: CelTypeSpec?): Boolean {
       t != null && !t.isParameter &&
-        (isOneOf(t.name, ["bool", "int", "uint", "double", "null_type", "type"]) || isOpaque(t))
+        (isOneOf(t.name, ["bool", "int", "uint", "double", "null_type", "type"]) || isOpaque(t)) &&
+        networkSize(t) == null
     }
 
-The size range of a value of type `t`: 1 for scalars, any for the
-rest, and for an unknown type.
+The size range of a value of type `t`: 1 for scalars, 4 to 16 for an
+IP address, 0 to 16 for a CIDR range, any for the rest, and for an
+unknown type.
 
     let sizedBy(t: CelTypeSpec?, minCost: Float64, maxCost: Float64): Estimate {
+      let network = networkSize(t);
       if (isScalar(t)) {
         new Estimate(minCost, maxCost, 1.0, 1.0, t)
+      } else if (network != null) {
+        new Estimate(minCost, maxCost, network.min, network.max, t)
       } else {
         new Estimate(minCost, maxCost, 0.0, unboundedFloat, t)
       }
@@ -347,6 +358,7 @@ false when unknown).
             new Estimate(min, max, 0.0, e.keys.length.toFloat64(), CelTypeSpec.mapOf(CelTypeSpec.dynType, CelTypeSpec.dynType), items)
           }
           is CelComprehension -> comprehension(e, scope);
+          is CelBlock -> block(e, scope);
           else -> new Estimate(0.0, 0.0, 0.0, 0.0, null);
         }
       }
@@ -361,7 +373,7 @@ false when unknown).
         let v = lookupVariable(name);
         if (v == null) { return sizedBy(null, 1.0, 1.0); }
         let declared = sizedBy(v.type, 1.0, 1.0);
-        if (isScalar(v.type)) { return declared; }
+        if (isScalar(v.type) || networkSize(v.type) != null) { return declared; }
         let bound = v.maxSize;
         let items = v.itemMaxSize;
         new Estimate(
@@ -451,7 +463,8 @@ An enabled extension's estimate of a call of `name`, or null.
         let sets = if (builtins.has("sets")) { setsEstimate(name, args) } else { null };
         let encoders = if (builtins.has("encoders")) { encodersEstimate(name, args) } else { null };
         let regex = if (builtins.has("regex")) { regexEstimate(name, args) } else { null };
-        lists ?? strings ?? math ?? sets ?? encoders ?? regex
+        let network = if (builtins.has("network")) { networkEstimate(name, args) } else { null };
+        lists ?? strings ?? math ?? sets ?? encoders ?? regex ?? network
       }
 
 What a standard function costs beyond its arguments, by the overloads
@@ -611,6 +624,21 @@ estimated as if it didn't; its actual cost is still counted). A pass may stop th
         let min = plusCost(plusCost(range.minCost, init.minCost), plusCost(timesCost(passesMin, plusCost(condition.minCost, step.minCost)), result.minCost));
         let max = plusCost(plusCost(range.maxCost, init.maxCost), plusCost(timesCost(range.maxSize, plusCost(condition.maxCost, step.maxCost)), result.maxCost));
         new Estimate(min, max, result.minSize, result.maxSize, result.type, result.itemMaxSize)
+      }
+
+A [block](ext-block.temper.md)'s result, and each slot at most once;
+a use of a slot costs 1, as a name does.
+
+      private block(e: CelBlock, scope: EstimateScope?): Estimate {
+        var slots: EstimateScope? = scope;
+        var most = 0.0;
+        for (var i = 0; i < e.slots.length; i += 1) {
+          let slot = estimate(e.slots[i], slots);
+          most = plusCost(most, slot.maxCost);
+          slots = new EstimateScope("${slotPrefix}${i.toString()}", slot, slots);
+        }
+        let result = estimate(e.result, slots);
+        new Estimate(result.minCost, plusCost(most, result.maxCost), result.minSize, result.maxSize, result.type, result.itemMaxSize)
       }
     }
 

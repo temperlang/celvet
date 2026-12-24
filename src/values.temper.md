@@ -2,8 +2,9 @@
 
 Every CEL value is a `CelValue`: null, a bool, an int, a uint, a
 double, a string, bytes, a list, a map, a type, a
-[timestamp or duration](time.temper.md), or an
-[optional](optional.temper.md). Evaluation errors
+[timestamp or duration](time.temper.md), an
+[optional](optional.temper.md), or an
+[IP address or CIDR range](ext-network.temper.md). Evaluation errors
 are values too (`CelError`), as CEL treats them: `&&`, `||`, and the
 macros built on them may absorb an error from one side, and everything
 else passes the first error on.
@@ -131,8 +132,8 @@ strings, from a host's list.
 
 A type, by its CEL name: `int`, `uint`, `double`, `bool`, `string`,
 `bytes`, `list`, `map`, `null_type`, `type`,
-`google.protobuf.Timestamp`, `google.protobuf.Duration`, or
-`optional_type`.
+`google.protobuf.Timestamp`, `google.protobuf.Duration`,
+`optional_type`, `net.IP`, or `net.CIDR`.
 
     export class CelType(public name: String) extends CelValue {
       public toString(): String { celText(this) }
@@ -202,6 +203,8 @@ Each value's type, as `type(x)` gives it.
         is CelTimestamp -> timestampTypeName;
         is CelDuration -> durationTypeName;
         is CelOptional -> optionalTypeName;
+        is CelIp -> ipTypeName;
+        is CelCidr -> cidrTypeName;
         else -> "error";
       }
     }
@@ -224,7 +227,8 @@ The names that mean types where no variable has them.
 
 CEL's `==`: numbers equal across types by value on the number line, NaN
 equal to nothing, lists by element, maps by key and value, optionals by
-what they hold, and any other types never equal. (Errors are handled before this, by the caller.)
+what they hold, addresses by bytes, ranges by address and prefix
+length, and any other types never equal. (Errors are handled before this, by the caller.)
 
     export let celEquals(a: CelValue, b: CelValue): Boolean {
       if (isNumber(a) && isNumber(b)) {
@@ -237,6 +241,12 @@ what they hold, and any other types never equal. (Errors are handled before this
         is CelBytes -> b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0;
         is CelType -> b is CelType && a.name == (b as CelType).name orelse false;
         is CelTimestamp, is CelDuration -> compareTime(a, b) == 0;
+        is CelIp -> b is CelIp && compareBytes(a.bytes, (b as CelIp orelse panic()).bytes) == 0;
+        is CelCidr -> do {
+          if (!(b is CelCidr)) { return false; }
+          let other = b as CelCidr orelse panic();
+          a.prefixLength == other.prefixLength && compareBytes(a.ip.bytes, other.ip.bytes) == 0
+        }
         is CelOptional -> do {
           if (!(b is CelOptional)) { return false; }
           let x = a.value;

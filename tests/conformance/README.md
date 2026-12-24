@@ -25,7 +25,7 @@ checked only), and checked, its result type must be its
 |---|---:|---:|---|
 | basic | 42 | 42 |  |
 | bindings_ext | 8 | 8 |  |
-| block_ext | 37 | 0 | extension library: phase 4 (37) |
+| block_ext | 37 | 25 | protobuf messages: out of scope (12) |
 | comparisons | 524 | 452 | protobuf messages: out of scope (72) |
 | conversions | 109 | 109 |  |
 | dynamic | 226 | 0 | protobuf messages: out of scope (226) |
@@ -41,12 +41,12 @@ checked only), and checked, its result type must be its
 | macros2 | 46 | 46 |  |
 | math_ext | 199 | 199 |  |
 | namespace | 14 | 14 |  |
-| network_ext | 69 | 0 | extension library: phase 4 (69) |
+| network_ext | 69 | 69 |  |
 | optionals | 112 | 101 | protobuf messages: out of scope (11) |
 | parse | 219 | 193 | protobuf messages: out of scope (26) |
 | plumbing | 5 | 5 |  |
 | proto2 | 118 | 0 | protobuf messages: out of scope (118) |
-| proto2_ext | 18 | 0 | extension library: phase 4 (18) |
+| proto2_ext | 18 | 0 | protobuf messages: out of scope (18) |
 | proto3 | 129 | 0 | protobuf messages: out of scope (129) |
 | regex_ext | 56 | 55 | C# std/regex sets ranging from '-': not yet (1) |
 | sets_ext | 112 | 97 | protobuf messages: out of scope (15) |
@@ -56,5 +56,5 @@ checked only), and checked, its result type must be its
 | type_deduction | 106 | 69 | protobuf messages: out of scope (37) |
 | unknowns | 0 | 0 |  |
 | wrappers | 51 | 0 | protobuf messages: out of scope (51) |
-| **all** | 2923 | 2066 | 857 |
+| **all** | 2923 | 2160 | 763 |
 <!-- /table -->

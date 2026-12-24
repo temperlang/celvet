@@ -129,6 +129,7 @@ public class Tour {
         run("tags.join(' & ').upperAscii()", ada);
         run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada);
         run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada);
+        run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", ada);
 
         System.out.println();
         System.out.println("== Timestamps and durations");

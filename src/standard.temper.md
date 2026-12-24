@@ -189,16 +189,19 @@ declarations, codes, implementations, and costs in a file of its own:
 [lists](ext-lists.temper.md), [sets](ext-sets.temper.md),
 [encoders](ext-encoders.temper.md),
 [bindings](ext-bindings.temper.md), two-variable
-[comprehensions](ext-comprehensions.temper.md), and
-[regex](ext-regex.temper.md). A disabled extension's functions
-and macros are unknown, to the checker and when unchecked programs
-run, as in cel-go. An unknown name throws a `CelDeclarationError`.
+[comprehensions](ext-comprehensions.temper.md),
+[regex](ext-regex.temper.md), [block](ext-block.temper.md), and
+[network](ext-network.temper.md). A disabled extension's functions,
+macros, and type names are unknown, to the checker and when unchecked
+programs run, as in cel-go. An unknown name throws a
+`CelDeclarationError`.
 
-    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings", "comprehensions", "regex"];
+    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings", "comprehensions", "regex", "block", "network"];
 
 `Builtins` are what an environment's extensions make of it: the
 functions' declarations, their overloads by name, the overloads' ids,
-and the functions' codes, for the [planner](plan.temper.md).
+the functions' codes, for the [planner](plan.temper.md), and the types
+whose names are type values, beyond the standard library's.
 
     class Builtins(
       public extensions: List<String>,
@@ -206,8 +209,19 @@ and the functions' codes, for the [planner](plan.temper.md).
       public overloads: Map<String, List<CelOverload>>,
       public ids: Map<String, Boolean>,
       public codes: Map<String, Int>,
+      public types: List<CelTypeSpec>,
     ) {
       public has(extension: String): Boolean { isOneOf(extension, extensions) }
+
+Whether a name no variable has is a type's.
+
+      public isType(name: String): Boolean {
+        if (isTypeName(name)) { return true; }
+        for (let t of types) {
+          if (t.name == name) { return true; }
+        }
+        false
+      }
     }
 
     let builtinsFor(extensions: List<String>): Builtins throws CelDeclarationError {
@@ -248,6 +262,11 @@ and the functions' codes, for the [planner](plan.temper.md).
         functions.addAll(regexFunctions);
         addRegexCodes(codes);
       }
+      let network = isOneOf("network", on);
+      if (network) {
+        functions.addAll(networkFunctions);
+        addNetworkCodes(codes);
+      }
       let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
       let ids = new MapBuilder<String, Boolean>();
       for (let f of functions.toList()) {
@@ -256,7 +275,7 @@ and the functions' codes, for the [planner](plan.temper.md).
       }
       let overloads = new MapBuilder<String, List<CelOverload>>();
       for (let entry of byName.toList()) { overloads.set(entry.key, entry.value.toList()); }
-      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap())
+      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), if (network) { networkTypes } else { [] })
     }
 
     let allBuiltins: Builtins = doPure { builtinsFor(extensionNames) orelse panic() };
@@ -307,7 +326,11 @@ not.
       assert(runIn("lists.range(2)", extensionsEnv(["lists"], new CelDeclarations([], []))) == "[0, 1]");
       assert(runIn("regex.extract('a', 'a')", none) == "error(undeclared reference to 'regex' (in container ''))");
       assert(runIn("regex.extract('a', 'a')", extensionsEnv(["regex"])) == "optional.of(\"a\")");
-      assert(runIn("1", extensionsEnv(["network"])) == "declaration error: unknown extension 'network'");
+      assert(runIn("1", extensionsEnv(["net"])) == "declaration error: unknown extension 'net'");
+      assert(runIn("ip('::1')", none) == "error(unbound function 'ip')");
+      assert(runIn("net.IP", none) == "error(undeclared reference to 'net' (in container ''))");
+      assert(runIn("type(ip('::1')) == net.IP", extensionsEnv(["network"])) == "true");
+      assert(runIn("cel.block([1], cel.index(0))", extensionsEnv(["bindings"])) == "error(undeclared reference to 'cel' (in container ''))");
     }
 
 A timestamp accessor's two overloads, in UTC and with a time zone

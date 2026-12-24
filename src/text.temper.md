@@ -18,7 +18,9 @@ for them.
   returns, and tabs escaped, and every other octet as `\x`.
 - Lists as `[a, b]`, and maps as `{k: v}`, in their order.
 - Timestamps and durations as conversions from their text,
-  `timestamp("2009-02-13T23:31:30Z")` and `duration("1.5s")`.
+  `timestamp("2009-02-13T23:31:30Z")` and `duration("1.5s")`, and IP
+  addresses and CIDR ranges the same way, `ip("10.0.0.1")` and
+  `cidr("10.0.0.0/8")`.
 - Types by name (`int`, `null_type`), and errors as
   `<error: message>`.
 
@@ -69,6 +71,16 @@ for them.
         is CelDuration -> do {
           out.append("duration(\"");
           out.append(durationText(v));
+          out.append("\")");
+        }
+        is CelIp -> do {
+          out.append("ip(\"");
+          out.append(ipText(v));
+          out.append("\")");
+        }
+        is CelCidr -> do {
+          out.append("cidr(\"");
+          out.append(cidrText(v));
           out.append("\")");
         }
         is CelOptional -> do {

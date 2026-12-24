@@ -7,6 +7,7 @@ those on. `pattern` is a literal pattern for `matches` or the regex
 extension, compiled with the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnIp) { return networkFunction(code, name, args); }
       if (code >= fnRegexExtract) { return regexFunction(code, name, args, pattern); }
       if (code >= fnMapInsert) { return comprehensionsFunction(code, name, args); }
       if (code >= fnBase64Encode) { return encodersFunction(code, name, args); }
@@ -90,7 +91,8 @@ the [math](ext-math.temper.md) extension's from 200, the
 [sets](ext-sets.temper.md) extension's from 400, the
 [encoders](ext-encoders.temper.md) extension's from 500, the
 [comprehensions](ext-comprehensions.temper.md) extension's from 600,
-and the [regex](ext-regex.temper.md) extension's from 700. Which of
+the [regex](ext-regex.temper.md) extension's from 700, and the
+[network](ext-network.temper.md) extension's from 800. Which of
 them a program may call depends on its environment's
 [extensions](standard.temper.md#extensions).
 
@@ -499,6 +501,8 @@ text with an optional sign, and from
         is CelDouble -> new CelString(formatDouble(a.value));
         is CelTimestamp -> new CelString(timestampText(a));
         is CelDuration -> new CelString(durationText(a));
+        is CelIp -> new CelString(ipText(a));
+        is CelCidr -> new CelString(cidrText(a));
         is CelBytes -> do {
           let v = utf8Decode(a.bytes);
           if (v == null) { new CelError("invalid UTF-8 in bytes") } else { new CelString(v) }

@@ -841,6 +841,12 @@ levels higher than its arguments.
             try rise(below + 1, target.offset);
             return bind(target.offset, (args[0] as CelIdent orelse panic()).name, args[1], args[2]);
           }
+          if (macros && builtins.has("block") && space == "cel" && isBlockMacro(name, n)) {
+            let problem = blockProblem(name, args);
+            if (problem != null) { throw failAt(problem.message, problem.offset); }
+            try rise(if (name == "block") { below } else { 0 }, target.offset);
+            return blockMacro(target.offset, name, args);
+          }
           if (builtins.codes.has(full)) {
             try rise(below, target.offset);
             return new CelCall(target.offset, null, full, args);
@@ -975,7 +981,9 @@ namespaced function before a variable; and with macros,
 `math.greatest(...)` and `math.least(...)` are the
 [math](ext-math.temper.md#the-macros) extension's macros, and
 `cel.bind(x, init, e)` the [bindings](ext-bindings.temper.md)
-extension's, when those extensions are on.
+extension's, and `cel.block`, `cel.index`, `cel.iterVar`, and
+`cel.accuVar` the [block](ext-block.temper.md) extension's, when
+those extensions are on.
 
     let namespaceOf(target: CelExpr): String? {
       when (target) {
