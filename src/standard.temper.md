@@ -182,8 +182,8 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
 
 Every function built in: the standard library's, always, then those
 of the extensions an environment enables, by name, in its
-`extensions` (all of them when it's null, the default; none for `[]`,
-as in a plain cel-go environment). Each extension keeps its
+`extensions` (cel-go's, all of them, when it's null, the default; none
+for `[]`, as in a plain cel-go environment). Each extension keeps its
 declarations, codes, implementations, and costs in a file of its own:
 [strings](ext-strings.temper.md), [math](ext-math.temper.md),
 [lists](ext-lists.temper.md), [sets](ext-sets.temper.md),
@@ -197,6 +197,38 @@ programs run, as in cel-go. An unknown name throws a
 `CelDeclarationError`.
 
     let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings", "comprehensions", "regex", "block", "network"];
+
+[Kubernetes' own libraries](ext-k8s.temper.md) are off unless named,
+as Kubernetes adds them to cel-go's: `kubernetes.lists`, `kubernetes.regex`,
+`kubernetes.urls`, `kubernetes.format`, and `kubernetes.semver`, named
+as Kubernetes names them (but in lower case: its semver library is
+`kubernetes.Semver`). Its IP and CIDR libraries are cel-go's
+`network`, which mirrors them (see
+[network](ext-network.temper.md#kubernetes)). `"kubernetes"` names
+Kubernetes' environment for validation rules and admission policies,
+all at once: cel-go's strings, lists, sets, two-variable
+comprehensions, and network extensions, and Kubernetes' own libraries
+([lists](ext-k8s-lists.temper.md), [regex](ext-k8s-regex.temper.md),
+[urls](ext-k8s-urls.temper.md), [format](ext-k8s-format.temper.md),
+and [semver](ext-k8s-semver.temper.md)), each at its latest version.
+Kubernetes' strings extension is cel-go's version 2, so this has more:
+`reverse`, and `format`'s later checks. Left out: its authorizer and
+JSON patch libraries, which need Kubernetes' own objects, and its
+quantity library, for now.
+
+    let kubernetesNames = ["kubernetes.lists", "kubernetes.regex", "kubernetes.urls", "kubernetes.format", "kubernetes.semver"];
+
+    let knownExtensions: List<String> = doPure {
+      let all = extensionNames.toListBuilder();
+      all.addAll(kubernetesNames);
+      all.toList()
+    };
+
+    let kubernetesEnvironment: List<String> = doPure {
+      let all = ["strings", "lists", "sets", "comprehensions", "network"].toListBuilder();
+      all.addAll(kubernetesNames);
+      all.toList()
+    };
 
 `Builtins` are what an environment's extensions make of it: the
 functions' declarations, their overloads by name, the overloads' ids,
@@ -226,9 +258,12 @@ Whether a name no variable has is a type's.
 
     let builtinsFor(extensions: List<String>): Builtins throws CelDeclarationError {
       for (let e of extensions) {
-        if (!isOneOf(e, extensionNames)) { throw new CelDeclarationError("unknown extension '${e}'"); }
+        if (e != "kubernetes" && !isOneOf(e, knownExtensions)) { throw new CelDeclarationError("unknown extension '${e}'"); }
       }
-      let on = extensionNames.filter { (e: String): Boolean => isOneOf(e, extensions) };
+      let kubernetes = isOneOf("kubernetes", extensions);
+      let on = knownExtensions.filter { (e: String): Boolean =>
+        isOneOf(e, extensions) || kubernetes && isOneOf(e, kubernetesEnvironment)
+      };
       let functions = new ListBuilder<CelFunction>();
       functions.addAll(standardFunctions);
       let codes = new MapBuilder<String, Int>();
@@ -267,6 +302,9 @@ Whether a name no variable has is a type's.
         functions.addAll(networkFunctions);
         addNetworkCodes(codes);
       }
+      let types = new ListBuilder<CelTypeSpec>();
+      if (network) { types.addAll(networkTypes); }
+      addKubernetes(on, strings, functions, codes, types);
       let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
       let ids = new MapBuilder<String, Boolean>();
       for (let f of functions.toList()) {
@@ -275,7 +313,7 @@ Whether a name no variable has is a type's.
       }
       let overloads = new MapBuilder<String, List<CelOverload>>();
       for (let entry of byName.toList()) { overloads.set(entry.key, entry.value.toList()); }
-      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), if (network) { networkTypes } else { [] })
+      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList())
     }
 
     let allBuiltins: Builtins = doPure { builtinsFor(extensionNames) orelse panic() };

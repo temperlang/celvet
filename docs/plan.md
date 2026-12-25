@@ -277,7 +277,18 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    their methods), IPv4 and IPv6 read as Go's `net/netip` reads them
    and written by RFC 5952, with cel-go's overload ids and costs. All
    69 `network_ext` cases pass, and `block_ext`'s but for 12 needing
-   messages. Next: Kubernetes' libraries.
+   messages.
+   *Kubernetes' libraries done but quantity* (2026-12-24): Kubernetes'
+   lists, regex, URL, format, and semver libraries, at their latest
+   versions, with its overload ids and its estimator's costs, as
+   extensions off by default (`"kubernetes.lists"` and the rest, or
+   `"kubernetes"` for its whole environment); its IP and CIDR
+   libraries are the network extension. Tests from Kubernetes' own,
+   beside the code. Left out: `quantity` (arbitrary-precision
+   decimals, a chunk of its own), `authz` and `jsonpatch`, older
+   library versions, and its estimator's prices for cel-go's string
+   functions but `indexOf` and `lastIndexOf`. Next: quantity, then
+   structural schemas.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
@@ -322,6 +333,12 @@ invalid pattern, a documented departure from cel-go.
   `&&` and `||` chains parse to balanced trees, so they can be any
   length; unlike cel-go, which drops pairs of `!` or `-` (so `!!1` is
   `1`), each prefix counts, and `!!1` is an error.
+
+- Kubernetes' libraries: an empty list's `sum()` is the int 0, where
+  Kubernetes' dispatch would pick by the list's declared type; an
+  invalid literal regex, URL, or version is an evaluation error, not
+  Kubernetes' compile-time error; URLs are read as Go 1.21's
+  `net/url` reads them.
 
 ## Open questions
 

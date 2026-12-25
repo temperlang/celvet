@@ -280,7 +280,14 @@ expression can write, so nothing else reads it.
             if (value is CelString) { pattern = compiled(value.value, false); }
           }
         }
-        if (code >= fnRegexExtract && target == null && args.length >= 2) {
+        if ((code == fnFind || code == fnFindAll) && target != null && !args.isEmpty) {
+          let first = args[0];
+          if (first is CelLiteral) {
+            let value = first.value;
+            if (value is CelString) { pattern = compiled(value.value, false); }
+          }
+        }
+        if (code >= fnRegexExtract && code < fnIp && target == null && args.length >= 2) {
           let second = args[1];
           if (second is CelLiteral) {
             let value = second.value;

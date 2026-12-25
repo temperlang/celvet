@@ -34,7 +34,8 @@ exceeded", once past it, so an untrusted expression can't run long.
   [encoders](ext-encoders.temper.md#costs),
   [regex](ext-regex.temper.md#costs), and
   [network](ext-network.temper.md#costs)) cost as in cel-go's latest
-  versions of them, by sizes too. A [block](ext-block.temper.md)
+  versions of them, by sizes too, and [Kubernetes'](ext-k8s.temper.md)
+  libraries' as Kubernetes' estimator prices them. A [block](ext-block.temper.md)
   costs its slots as they first run, and each use of one 1.
 - A comprehension (the macros) costs its parts as they run: the range
   and the accumulator's start, then the condition and step on every
@@ -64,6 +65,7 @@ What a call of standard function `code` costs, from its arguments
 and, for the extensions, its result.
 
     let callCost(code: Int, args: List<CelValue>, result: CelValue): Int {
+      if (code >= fnIsSorted) { return kubernetesCost(code, args); }
       if (code >= fnIp) { return networkCost(code, args); }
       if (code >= fnRegexExtract) { return regexCost(code, args, result); }
       if (code >= fnMapInsert) { return 1; }
@@ -255,10 +257,23 @@ A literal's type, as far as costs need it.
         is CelBytes -> CelTypeSpec.bytesType;
         is CelTimestamp -> CelTypeSpec.timestampType;
         is CelDuration -> CelTypeSpec.durationType;
-        is CelList -> CelTypeSpec.listOf(CelTypeSpec.dynType);
+        is CelList -> CelTypeSpec.listOf(commonType(v.items.map { (item: CelValue): CelTypeSpec? => literalType(item) }));
         is CelMap -> CelTypeSpec.mapOf(CelTypeSpec.dynType, CelTypeSpec.dynType);
         else -> null;
       }
+    }
+
+The type all of `types` have, or `dyn`, as for a list's items, which
+the checker would find.
+
+    let commonType(types: List<CelTypeSpec?>): CelTypeSpec {
+      if (types.isEmpty) { return CelTypeSpec.dynType; }
+      let first = types[0];
+      if (first == null) { return CelTypeSpec.dynType; }
+      for (let t of types) {
+        if (t == null || !sameType(t, first)) { return CelTypeSpec.dynType; }
+      }
+      first
     }
 
     let largestItem(values: List<CelValue>): Float64 {
@@ -334,14 +349,16 @@ false when unknown).
             var min = listCreateCost.toFloat64();
             var max = min;
             var items = 0.0;
+            let types = new ListBuilder<CelTypeSpec?>();
             for (let item of e.elements) {
               let x = estimate(item, scope);
               min = plusCost(min, x.minCost);
               max = plusCost(max, x.maxCost);
               items = maxOf(items, x.maxSize);
+              types.add(x.type);
             }
             let n = e.elements.length.toFloat64();
-            new Estimate(min, max, n, n, CelTypeSpec.listOf(CelTypeSpec.dynType), items)
+            new Estimate(min, max, n, n, CelTypeSpec.listOf(commonType(types.toList())), items)
           }
           is CelMapExpr -> do {
             var min = mapCreateCost.toFloat64();
@@ -457,6 +474,8 @@ An enabled extension's estimate of a call of `name`, or null.
       private extensionEstimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
         if (!builtins.overloads.has(name)) { return null; }
         let withStrings = builtins.has("strings");
+        let kubernetes = kubernetesEstimate(builtins, name, args);
+        if (kubernetes != null) { return kubernetes; }
         let lists = if (builtins.has("lists")) { listsEstimate(name, args, literals, withStrings) } else { null };
         let strings = if (withStrings) { stringsEstimate(name, args) } else { null };
         let math = if (builtins.has("math")) { mathEstimate(name, args) } else { null };
@@ -557,6 +576,10 @@ A call's result: its sizes, from its arguments or its type.
           let a = args[0];
           when (name) {
             "dyn" -> return a;
+            "value" -> do {
+              let t = a.type;
+              if (t != null && !t.isParameter && t.name == optionalTypeName && t.parameters.length == 1) { return sizedBy(t.parameters[0], 0.0, 0.0); }
+            }
             "string" -> return if (isKnown(a.type, ["string"])) {
               a
             } else if (isKnown(a.type, ["bytes"])) {
@@ -683,14 +706,18 @@ The type of a list's items, or of a map's keys (`which` 0) or values
 
 What `source` costs with `costVars()`: the least limit it runs within.
 
-    let actualCost(source: String): Int {
+    let actualCost(source: String): Int { leastLimit(source, { declarations: costDeclarations }) }
+
+The least limit `source` runs within in `env`, with `costVars()`.
+
+    let leastLimit(source: String, env: CelEnv): Int {
       var low = 0;
       var high = 1000;
       while (low < high) {
         let mid = (low + high) / 2;
-        let env: CelEnv = { declarations: costDeclarations, costLimit: mid };
+        let limited: CelEnv = { declarations: env.declarations, extensions: env.extensions, costLimit: mid };
         let fits = do {
-          CelProgram.compile(source, env).evaluate(costVars());
+          CelProgram.compile(source, limited).evaluate(costVars());
           true
         } catch (e) {
           false

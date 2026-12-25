@@ -7,6 +7,7 @@ those on. `pattern` is a literal pattern for `matches` or the regex
 extension, compiled with the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnIsSorted) { return kubernetesFunction(code, name, args, pattern); }
       if (code >= fnIp) { return networkFunction(code, name, args); }
       if (code >= fnRegexExtract) { return regexFunction(code, name, args, pattern); }
       if (code >= fnMapInsert) { return comprehensionsFunction(code, name, args); }
@@ -91,8 +92,9 @@ the [math](ext-math.temper.md) extension's from 200, the
 [sets](ext-sets.temper.md) extension's from 400, the
 [encoders](ext-encoders.temper.md) extension's from 500, the
 [comprehensions](ext-comprehensions.temper.md) extension's from 600,
-the [regex](ext-regex.temper.md) extension's from 700, and the
-[network](ext-network.temper.md) extension's from 800. Which of
+the [regex](ext-regex.temper.md) extension's from 700, the
+[network](ext-network.temper.md) extension's from 800, and
+[Kubernetes'](ext-k8s.temper.md) libraries' from 900. Which of
 them a program may call depends on its environment's
 [extensions](standard.temper.md#extensions).
 

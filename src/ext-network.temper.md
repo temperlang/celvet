@@ -34,6 +34,18 @@ cel-go's validators, which make an invalid literal (`ip('x')`) a
 compile error in its `Compile`: here it's an evaluation error, as the
 suite has it.
 
+## Kubernetes
+
+Kubernetes' IP and CIDR libraries (`library.IP()` and `library.CIDR()`
+in `k8s.io/apiserver/pkg/cel/library`) are this extension: cel-go
+copied them, with the same functions, overload ids, type names, and
+costs, and Kubernetes' `extensions: ["kubernetes"]` environment turns
+it on (see [Kubernetes' libraries](ext-k8s.temper.md)). They differ
+only where Celvet follows cel-go: errors' wording (Kubernetes writes
+`IP Address 'x' parse error during conversion from string: ...`), and
+comparing two IPv6 addresses, which Kubernetes' estimator prices at 1
+and cel-go's by size.
+
 A host passes addresses and ranges as values too: a `CelIp` holds an
 address's bytes, 4 for IPv4 or 16 for IPv6, each an `Int` from 0 to
 255, and a `CelCidr` an address and a prefix length.

@@ -83,6 +83,17 @@ for them.
           out.append(cidrText(v));
           out.append("\")");
         }
+        is CelUrl -> do {
+          out.append("url(");
+          writeString(urlText(v), out);
+          out.append(")");
+        }
+        is CelFormat -> out.append("format.${v.name}()");
+        is CelSemver -> do {
+          out.append("semver(");
+          writeString(v.text, out);
+          out.append(")");
+        }
         is CelOptional -> do {
           let held = v.value;
           if (held == null) {

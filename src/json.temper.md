@@ -127,6 +127,9 @@ strings, doubles, and lists and maps of those.
         is CelOptional -> throw new CelEvaluationError("optional values have no JSON form");
         is CelIp -> throw new CelEvaluationError("net.IP values have no JSON form");
         is CelCidr -> throw new CelEvaluationError("net.CIDR values have no JSON form");
+        is CelUrl -> throw new CelEvaluationError("kubernetes.URL values have no JSON form");
+        is CelFormat -> throw new CelEvaluationError("kubernetes.NamedFormat values have no JSON form");
+        is CelSemver -> throw new CelEvaluationError("kubernetes.Semver values have no JSON form");
         is CelError -> throw new CelEvaluationError(value.message);
       }
     }

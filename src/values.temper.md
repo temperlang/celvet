@@ -205,6 +205,9 @@ Each value's type, as `type(x)` gives it.
         is CelOptional -> optionalTypeName;
         is CelIp -> ipTypeName;
         is CelCidr -> cidrTypeName;
+        is CelUrl -> urlTypeName;
+        is CelFormat -> formatTypeName;
+        is CelSemver -> semverTypeName;
         else -> "error";
       }
     }
@@ -228,7 +231,8 @@ The names that mean types where no variable has them.
 CEL's `==`: numbers equal across types by value on the number line, NaN
 equal to nothing, lists by element, maps by key and value, optionals by
 what they hold, addresses by bytes, ranges by address and prefix
-length, and any other types never equal. (Errors are handled before this, by the caller.)
+length, Kubernetes' URLs by their text, formats by name, and versions
+by precedence, and any other types never equal. (Errors are handled before this, by the caller.)
 
     export let celEquals(a: CelValue, b: CelValue): Boolean {
       if (isNumber(a) && isNumber(b)) {
@@ -247,6 +251,9 @@ length, and any other types never equal. (Errors are handled before this, by the
           let other = b as CelCidr orelse panic();
           a.prefixLength == other.prefixLength && compareBytes(a.ip.bytes, other.ip.bytes) == 0
         }
+        is CelUrl -> b is CelUrl && urlText(a) == urlText(b as CelUrl orelse panic());
+        is CelFormat -> b is CelFormat && a.name == (b as CelFormat orelse panic()).name;
+        is CelSemver -> b is CelSemver && semverEquals(a, b as CelSemver orelse panic());
         is CelOptional -> do {
           if (!(b is CelOptional)) { return false; }
           let x = a.value;

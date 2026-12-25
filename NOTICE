@@ -43,14 +43,90 @@ the license's text is in vendor/cel-spec/LICENSE, and at
 https://www.apache.org/licenses/LICENSE-2.0.
 
 ==============================================================================
+Kubernetes
+==============================================================================
+
+src/ext-k8s.temper.md and src/ext-k8s-*.temper.md translate
+Kubernetes' CEL libraries (https://github.com/kubernetes/kubernetes,
+staging/src/k8s.io/apiserver/pkg/cel/library and pkg/cel) at commit
+99bf58449c7bc01d5de02b645c60b9f9ab7c2a98, with the validators they
+use from k8s.io/apimachinery (pkg/util/validation and
+pkg/api/validate/content) and k8s.io/kube-openapi (pkg/validation/strfmt),
+and their tests' cases.
+
+Copyright The Kubernetes Authors. Licensed under the Apache License,
+Version 2.0, at https://www.apache.org/licenses/LICENSE-2.0.
+
+==============================================================================
+blang/semver
+==============================================================================
+
+src/ext-k8s-semver.temper.md translates the reading and ordering of
+versions from blang/semver (https://github.com/blang/semver, v4),
+which Kubernetes' semver library uses. It is licensed under the MIT
+License:
+
+Copyright (c) 2014 Benedikt Lang <github at benediktlang.de>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+==============================================================================
+govalidator
+==============================================================================
+
+src/ext-k8s-format.temper.md translates govalidator's base64 pattern
+(https://github.com/asaskevich/govalidator), which kube-openapi's
+byte format uses. It is licensed under the MIT License:
+
+Copyright (c) 2014 Alex Saskevich
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
 Go
 ==============================================================================
 
 src/ext-network.temper.md translates parts of the Go standard
 library's net/netip package (https://go.dev/src/net/netip/), which
 cel-go's network extension uses: reading IPv4 and IPv6 addresses
-(parseIPv4Fields and parseIPv6) and writing them (Addr.String). Go is
-licensed under the BSD 3-Clause License:
+(parseIPv4Fields and parseIPv6) and writing them (Addr.String).
+src/ext-k8s-urls.temper.md translates parts of its net/url package
+(as of Go 1.21), which Kubernetes' URL library uses: reading URLs
+(Parse and ParseRequestURI), escaping, writing them (URL.String), and
+reading queries (ParseQuery). Go is licensed under the BSD 3-Clause
+License:
 
 Copyright 2009 The Go Authors.
 

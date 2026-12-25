@@ -24,7 +24,11 @@ comprehensions, regex, block, and network extensions
 `sets.contains(a, b)`, `base64.encode(b)`, `cel.bind(x, e, x + x)`,
 `m.transformMap(k, v, v + 1)`, `regex.extract(s, 'id:(\\d+)')`,
 `cidr('10.0.0.0/8').containsIP(addr)`),
-on unless an environment names fewer. Values go to
+on unless an environment names fewer, and, when asked for,
+Kubernetes' lists, regex, URL, format, and semver libraries
+(`xs.sum()`, `s.findAll('[0-9]+')`, `url(s).getHost()`,
+`format.dns1123Label().validate(name)`,
+`semver(v).isLessThan(semver('1.30.0'))`), with its costs. Values go to
 and from JSON. All 2,160 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
@@ -108,7 +112,11 @@ the type checker: names must be declared, and a program's
 `"math"`, `"lists"`, `"sets"`, `"encoders"`, `"bindings"`,
 `"comprehensions"`, `"regex"`, `"block"`, and `"network"`: all of
 them by default, none for `[]`, as in a plain cel-go environment, or
-those a host's rules expect, as Kubernetes enables its own set. A
+those a host's rules expect. Kubernetes' own libraries are off by
+default: `"kubernetes.lists"`, `"kubernetes.regex"`, `"kubernetes.urls"`,
+`"kubernetes.format"`, and `"kubernetes.semver"` each enable one, and
+`"kubernetes"` is Kubernetes' whole environment, those and the cel-go
+extensions it enables. A
 disabled extension's functions and macros are unknown, checked or not
 ([details](src/standard.temper.md#extensions)); the standard library
 is always on. `evaluate`
@@ -260,8 +268,9 @@ once, `time.temper.md` timestamps, durations, and time zones,
 `ext-strings.temper.md`, `ext-math.temper.md`, `ext-lists.temper.md`,
 `ext-sets.temper.md`, `ext-encoders.temper.md`,
 `ext-bindings.temper.md`, `ext-comprehensions.temper.md`,
-`ext-regex.temper.md`, `ext-block.temper.md`, and
-`ext-network.temper.md` the extensions (each with its declarations,
+`ext-regex.temper.md`, `ext-block.temper.md`,
+`ext-network.temper.md`, and `ext-k8s.temper.md` with its
+`ext-k8s-*.temper.md` the extensions (each with its declarations,
 codes, and costs, which an environment's `extensions` choose among),
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,
