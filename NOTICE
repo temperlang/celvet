@@ -50,9 +50,9 @@ src/ext-k8s.temper.md and src/ext-k8s-*.temper.md translate
 Kubernetes' CEL libraries (https://github.com/kubernetes/kubernetes,
 staging/src/k8s.io/apiserver/pkg/cel/library and pkg/cel) at commit
 99bf58449c7bc01d5de02b645c60b9f9ab7c2a98, with the validators they
-use from k8s.io/apimachinery (pkg/util/validation and
-pkg/api/validate/content) and k8s.io/kube-openapi (pkg/validation/strfmt),
-and their tests' cases.
+use from k8s.io/apimachinery (pkg/util/validation,
+pkg/api/validate/content, and pkg/api/resource, for quantities) and
+k8s.io/kube-openapi (pkg/validation/strfmt), and their tests' cases.
 
 Copyright The Kubernetes Authors. Licensed under the Apache License,
 Version 2.0, at https://www.apache.org/licenses/LICENSE-2.0.

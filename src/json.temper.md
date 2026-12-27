@@ -130,6 +130,7 @@ strings, doubles, and lists and maps of those.
         is CelUrl -> throw new CelEvaluationError("kubernetes.URL values have no JSON form");
         is CelFormat -> throw new CelEvaluationError("kubernetes.NamedFormat values have no JSON form");
         is CelSemver -> throw new CelEvaluationError("kubernetes.Semver values have no JSON form");
+        is CelQuantity -> throw new CelEvaluationError("kubernetes.Quantity values have no JSON form");
         is CelError -> throw new CelEvaluationError(value.message);
       }
     }

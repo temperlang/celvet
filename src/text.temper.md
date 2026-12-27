@@ -94,6 +94,11 @@ for them.
           writeString(v.text, out);
           out.append(")");
         }
+        is CelQuantity -> do {
+          out.append("quantity(");
+          writeString(v.text, out);
+          out.append(")");
+        }
         is CelOptional -> do {
           let held = v.value;
           if (held == null) {

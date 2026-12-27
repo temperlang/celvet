@@ -25,10 +25,11 @@ comprehensions, regex, block, and network extensions
 `m.transformMap(k, v, v + 1)`, `regex.extract(s, 'id:(\\d+)')`,
 `cidr('10.0.0.0/8').containsIP(addr)`),
 on unless an environment names fewer, and, when asked for,
-Kubernetes' lists, regex, URL, format, and semver libraries
+Kubernetes' lists, regex, URL, format, semver, and quantity libraries
 (`xs.sum()`, `s.findAll('[0-9]+')`, `url(s).getHost()`,
 `format.dns1123Label().validate(name)`,
-`semver(v).isLessThan(semver('1.30.0'))`), with its costs. Values go to
+`semver(v).isLessThan(semver('1.30.0'))`,
+`quantity(mem).isLessThan(quantity('2Gi'))`), with its costs. Values go to
 and from JSON. All 2,160 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
@@ -114,7 +115,8 @@ the type checker: names must be declared, and a program's
 them by default, none for `[]`, as in a plain cel-go environment, or
 those a host's rules expect. Kubernetes' own libraries are off by
 default: `"kubernetes.lists"`, `"kubernetes.regex"`, `"kubernetes.urls"`,
-`"kubernetes.format"`, and `"kubernetes.semver"` each enable one, and
+`"kubernetes.format"`, `"kubernetes.semver"`, and `"kubernetes.quantity"`
+each enable one, and
 `"kubernetes"` is Kubernetes' whole environment, those and the cel-go
 extensions it enables. A
 disabled extension's functions and macros are unknown, checked or not

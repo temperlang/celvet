@@ -200,7 +200,8 @@ programs run, as in cel-go. An unknown name throws a
 
 [Kubernetes' own libraries](ext-k8s.temper.md) are off unless named,
 as Kubernetes adds them to cel-go's: `kubernetes.lists`, `kubernetes.regex`,
-`kubernetes.urls`, `kubernetes.format`, and `kubernetes.semver`, named
+`kubernetes.urls`, `kubernetes.format`, `kubernetes.semver`, and
+`kubernetes.quantity`, named
 as Kubernetes names them (but in lower case: its semver library is
 `kubernetes.Semver`). Its IP and CIDR libraries are cel-go's
 `network`, which mirrors them (see
@@ -210,13 +211,15 @@ all at once: cel-go's strings, lists, sets, two-variable
 comprehensions, and network extensions, and Kubernetes' own libraries
 ([lists](ext-k8s-lists.temper.md), [regex](ext-k8s-regex.temper.md),
 [urls](ext-k8s-urls.temper.md), [format](ext-k8s-format.temper.md),
-and [semver](ext-k8s-semver.temper.md)), each at its latest version.
+[semver](ext-k8s-semver.temper.md), and
+[quantity](ext-k8s-quantity.temper.md)), each at its latest version.
 Kubernetes' strings extension is cel-go's version 2, so this has more:
 `reverse`, and `format`'s later checks. Left out: its authorizer and
-JSON patch libraries, which need Kubernetes' own objects, and its
-quantity library, for now.
+JSON patch libraries, which need Kubernetes' own objects.
 
-    let kubernetesNames = ["kubernetes.lists", "kubernetes.regex", "kubernetes.urls", "kubernetes.format", "kubernetes.semver"];
+    let kubernetesNames = [
+      "kubernetes.lists", "kubernetes.regex", "kubernetes.urls", "kubernetes.format", "kubernetes.semver", "kubernetes.quantity",
+    ];
 
     let knownExtensions: List<String> = doPure {
       let all = extensionNames.toListBuilder();

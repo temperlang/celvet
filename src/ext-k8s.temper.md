@@ -2,12 +2,13 @@
 
 Kubernetes adds libraries of its own to cel-go's for validation rules
 and admission policies, in `k8s.io/apiserver/pkg/cel/library` (read at
-commit 99bf58449c7bc01d5de02b645c60b9f9ab7c2a98). Celvet has five, each an extension of
+commit 99bf58449c7bc01d5de02b645c60b9f9ab7c2a98). Celvet has six, each an extension of
 its own, off by default: [lists](ext-k8s-lists.temper.md) (`sum`,
 `min`, `isSorted`, ...), [regex](ext-k8s-regex.temper.md) (`find`,
 `findAll`), [urls](ext-k8s-urls.temper.md) (`url`),
 [format](ext-k8s-format.temper.md) (`format.dns1123Label()` and the
-rest), and [semver](ext-k8s-semver.temper.md) (`semver`). Its IP and
+rest), [semver](ext-k8s-semver.temper.md) (`semver`), and
+[quantity](ext-k8s-quantity.temper.md) (`quantity`). Its IP and
 CIDR libraries are cel-go's [network](ext-network.temper.md#kubernetes)
 extension. `extensions: ["kubernetes"]` is Kubernetes' whole
 environment (see [extensions](standard.temper.md#extensions)).
@@ -18,12 +19,12 @@ declarations line up with Kubernetes', and Kubernetes' costs: its
 `CostEstimator` (`library/cost.go`) for these functions, which
 Celvet's [cost model](cost.temper.md) runs where cel-go would ask it.
 Like Kubernetes, the libraries' functions and their types' names
-(`kubernetes.URL`, `kubernetes.NamedFormat`, and `kubernetes.Semver`)
+(`kubernetes.URL`, `kubernetes.NamedFormat`, `kubernetes.Semver`, and
+`kubernetes.Quantity`)
 are unknown until they're enabled.
 
 Left out: the `authz` and `jsonpatch` libraries, which need
-Kubernetes' objects and authorizers; `quantity`, whose arbitrary
-precision decimals are a library of their own; Kubernetes' older
+Kubernetes' objects and authorizers; Kubernetes' older
 versions of each library, chosen by its compatibility version; and
 Kubernetes' estimator's prices for cel-go's own string functions
 (`lowerAscii`, `replace`, `split`, `join`, and the rest), which it
@@ -65,6 +66,11 @@ and types' names.
         addK8sSemverCodes(codes);
         types.add(tSemver);
       }
+      if (isOneOf("kubernetes.quantity", on)) {
+        functions.addAll(k8sQuantityFunctions);
+        addK8sQuantityCodes(codes);
+        types.add(tQuantity);
+      }
     }
 
 ## Calls
@@ -72,6 +78,7 @@ and types' names.
 Each library's codes are a range of their own, from 900.
 
     let kubernetesFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+      if (code >= fnQuantity) { return k8sQuantityFunction(code, name, args); }
       if (code >= fnSemver) { return k8sSemverFunction(code, name, args); }
       if (code >= fnFormatNamed) { return k8sFormatFunction(code, name, args); }
       if (code >= fnUrl) { return k8sUrlsFunction(code, name, args); }
@@ -80,6 +87,7 @@ Each library's codes are a range of their own, from 900.
     }
 
     let kubernetesCost(code: Int, args: List<CelValue>): Int {
+      if (code >= fnQuantity) { return k8sQuantityCost(code, args); }
       if (code >= fnSemver) { return k8sSemverCost(code, args); }
       if (code >= fnFormatNamed) { return k8sFormatCost(code, args); }
       if (code >= fnUrl) { return k8sUrlsCost(code, args); }
@@ -96,11 +104,13 @@ An enabled library's estimate of a call of `name`, or null.
       let urls = if (builtins.has("kubernetes.urls")) { k8sUrlsEstimate(name, args) } else { null };
       let format = if (builtins.has("kubernetes.format")) { k8sFormatEstimate(name, args) } else { null };
       let semver = if (builtins.has("kubernetes.semver")) { k8sSemverEstimate(name, args) } else { null };
-      lists ?? regex ?? urls ?? format ?? semver
+      let quantity = if (builtins.has("kubernetes.quantity")) { k8sQuantityEstimate(name, args) } else { null };
+      lists ?? regex ?? urls ?? format ?? semver ?? quantity
     }
 
 Kubernetes prices `==` on its own types by type: formats up to a
-tenth of 64, the longest name it allows, rounded up; versions 1; URLs
+tenth of 64, the longest name it allows, rounded up; versions and
+quantities 1; URLs
 up to a tenth of the right side's size, rounded up. Null for any other
 types, which the standard library prices.
 
@@ -110,7 +120,7 @@ types, which the standard library prices.
       let b = args[1].type;
       let cost = if (isKnown(a, [formatTypeName]) && isKnown(b, [formatTypeName])) {
         new CostRange(1.0, factorFloat(64.0, traversalFactor))
-      } else if (isKnown(a, [semverTypeName]) && isKnown(b, [semverTypeName])) {
+      } else if (isKnown(a, [semverTypeName]) && isKnown(b, [semverTypeName]) || isKnown(a, [quantityTypeName]) && isKnown(b, [quantityTypeName])) {
         fixedCost(1.0)
       } else if (isKnown(a, [urlTypeName]) && isKnown(b, [urlTypeName])) {
         new CostRange(1.0, maxOf(1.0, factorFloat(args[1].maxSize, traversalFactor)))
@@ -132,7 +142,9 @@ all at once with the rest of Kubernetes' environment.
       assert(runIn("[1, 2].sum()", extensionsEnv(["kubernetes.lists"])) == "3");
       assert(runIn("url('/').getScheme()", extensionsEnv(["kubernetes.lists"])) == "error(unbound function 'url')");
       assert(runIn("semver('1.0.0').major()", extensionsEnv(["kubernetes.semver"])) == "1");
-      assert(runIn("1", extensionsEnv(["kubernetes.quantity"])) == "declaration error: unknown extension 'kubernetes.quantity'");
+      assert(runIn("quantity('1k').add(1).asInteger()", extensionsEnv(["kubernetes.quantity"])) == "1001");
+      assert(runIn("quantity('1k')", extensionsEnv(["kubernetes.semver"])) == "error(unbound function 'quantity')");
+      assert(run("kubernetes.Quantity") == "error(undeclared reference to 'kubernetes' (in container ''))");
       assert(k8sRun("'a'.charAt(0) + ['b'].max() + string(sets.contains([1], [1]))") == "\"abtrue\"");
       assert(k8sRun("[1].all(i, v, v > i) && cidr('10.0.0.0/8').containsIP(ip('10.1.2.3'))") == "true");
       assert(k8sRun("[3, 1].sort()") == "[1, 3]");

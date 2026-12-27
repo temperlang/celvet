@@ -289,6 +289,15 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    library versions, and its estimator's prices for cel-go's string
    functions but `indexOf` and `lastIndexOf`. Next: quantity, then
    structural schemas.
+   *Quantity done* (2026-12-25): Kubernetes' quantity library, with
+   `resource.Quantity`'s reading, writing, arithmetic, and comparisons
+   in pure Temper: decimal digits and a scale, with Kubernetes' choice
+   of `int64` or `inf.Dec` kept where it shows (`isInteger`,
+   `asApproximateFloat`, canonical text). Tests from Kubernetes' own,
+   with expected values from Kubernetes' code; 28,000 more cases (its
+   tests' inputs, sums, and fuzzed text) matched it on every language
+   (7,400 of them on C++), in a one-off run against its Go code.
+   Next: structural schemas.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
@@ -338,7 +347,8 @@ invalid pattern, a documented departure from cel-go.
   Kubernetes' dispatch would pick by the list's declared type; an
   invalid literal regex, URL, or version is an evaluation error, not
   Kubernetes' compile-time error; URLs are read as Go 1.21's
-  `net/url` reads them.
+  `net/url` reads them; `==` compares any two quantities, where
+  Kubernetes' errs when the right side is a sum or difference.
 
 ## Open questions
 
