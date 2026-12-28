@@ -14,6 +14,22 @@ enables), at the version CEL's conformance suite expects: base64.
 Left out: later versions' `base64.encodeUrl` and `base64.decodeUrl`,
 and the JSON and YAML functions, which the suite doesn't test.
 
+## The extension
+
+An [extension object](extensions.temper.md), which `encodersExtension()`
+gives.
+
+    export let encodersExtension(): CelExtension { new EncodersExtension() }
+
+    class EncodersExtension extends Extension {
+      public get name(): String { "encoders" }
+      public functions(): List<CelFunction> { encodersFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addEncodersCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { encodersFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { encodersCost(args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { encodersEstimate(name, args) }
+    }
+
 ## Functions
 
     let encodersFunction(code: Int, name: String, args: List<CelValue>): CelValue {
@@ -95,10 +111,12 @@ The codes of the extension's functions, which the
 
 For the [checker](checker.temper.md), with cel-go's overload ids.
 
-    let encodersFunctions: List<CelFunction> = [
-      fun("base64.decode", [ov("base64_decode_string", [tString], tBytes)]),
-      fun("base64.encode", [ov("base64_encode_bytes", [tBytes], tString)]),
-    ];
+    let encodersFunctions(): List<CelFunction> {
+      [
+        fun("base64.decode", [ov("base64_decode_string", [tString], tBytes)]),
+        fun("base64.encode", [ov("base64_encode_bytes", [tBytes], tString)]),
+      ]
+    }
 
 ## Costs
 

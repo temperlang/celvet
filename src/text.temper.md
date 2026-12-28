@@ -73,32 +73,7 @@ for them.
           out.append(durationText(v));
           out.append("\")");
         }
-        is CelIp -> do {
-          out.append("ip(\"");
-          out.append(ipText(v));
-          out.append("\")");
-        }
-        is CelCidr -> do {
-          out.append("cidr(\"");
-          out.append(cidrText(v));
-          out.append("\")");
-        }
-        is CelUrl -> do {
-          out.append("url(");
-          writeString(urlText(v), out);
-          out.append(")");
-        }
-        is CelFormat -> out.append("format.${v.name}()");
-        is CelSemver -> do {
-          out.append("semver(");
-          writeString(v.text, out);
-          out.append(")");
-        }
-        is CelQuantity -> do {
-          out.append("quantity(");
-          writeString(v.text, out);
-          out.append(")");
-        }
+        is CelOpaque -> out.append(v.toString());
         is CelOptional -> do {
           let held = v.value;
           if (held == null) {

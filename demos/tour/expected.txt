@@ -71,8 +71,6 @@ true
 true
 > name.matches('[')
 error: invalid regular expression: at position 1: missing ']'
-> regex.extract('release-1.2', '-([0-9.]+)$')
-optional.of("1.2")
 
 == Extensions
 > '%s is %d, scoring %.2f'.format([name, age, score])
@@ -85,6 +83,8 @@ optional.of("1.2")
 ["bWF0aA==", "ZW5naW5lcw=="]
 > [cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]
 [true, ip("2001:db8::1")]
+> regex.extract('release-1.2', '-([0-9.]+)$')
+optional.of("1.2")
 
 == Timestamps and durations
 > timestamp('2009-02-13T23:31:30Z') + duration('1h30m')

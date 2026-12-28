@@ -23,13 +23,13 @@ comprehensions, regex, block, and network extensions
 (`'%.2f'.format([x])`, `math.greatest(a, b)`, `xs.sortBy(x, -x)`,
 `sets.contains(a, b)`, `base64.encode(b)`, `cel.bind(x, e, x + x)`,
 `m.transformMap(k, v, v + 1)`, `regex.extract(s, 'id:(\\d+)')`,
-`cidr('10.0.0.0/8').containsIP(addr)`),
-on unless an environment names fewer, and, when asked for,
+`cidr('10.0.0.0/8').containsIP(addr)`), and
 Kubernetes' lists, regex, URL, format, semver, and quantity libraries
 (`xs.sum()`, `s.findAll('[0-9]+')`, `url(s).getHost()`,
 `format.dns1123Label().validate(name)`,
 `semver(v).isLessThan(semver('1.30.0'))`,
-`quantity(mem).isLessThan(quantity('2Gi'))`), with its costs, and
+`quantity(mem).isLessThan(quantity('2Gi'))`), with its costs, each
+brought in by an environment that asks for it, and
 Kubernetes' structural schemas, for CRD rules on `self`. Values go to
 and from JSON. All 2,160 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
@@ -71,6 +71,10 @@ CelProgram.compile("x + 1", { container: "com.example" }) orelse panic();
 
 // Syntax errors throw: "1 +" gives CelSyntaxError("unexpected end of input", 3).
 
+// Extensions come in by the environment: one, several, or allExtensions().
+(CelProgram.compile("'%s is %d'.format(['Ada', 36])", { extensions: [stringsExtension()] }) orelse panic())
+  .evaluate(noVars);  // "Ada is 36"
+
 // Timestamps and durations, to the nanosecond.
 (CelProgram.compile("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')") orelse panic())
   .evaluate(noVars);  // timestamp("2009-02-14T01:01:30Z")
@@ -109,25 +113,32 @@ leaves `has`, `all`, and the other macros as plain calls, and
 `declarations` (a `CelDeclarations` of `CelVariable`s and
 `CelFunction`s with `CelOverload`s, typed by `CelTypeSpec`s) turns on
 the type checker: names must be declared, and a program's
-`resultType` is its static type (`dyn` when unchecked). Its
-`extensions` name the extensions to enable, from `"strings"`,
-`"math"`, `"lists"`, `"sets"`, `"encoders"`, `"bindings"`,
-`"comprehensions"`, `"regex"`, `"block"`, and `"network"`: all of
-them by default, none for `[]`, as in a plain cel-go environment, or
-those a host's rules expect. Kubernetes' own libraries are off by
-default: `"kubernetes.lists"`, `"kubernetes.regex"`, `"kubernetes.urls"`,
-`"kubernetes.format"`, `"kubernetes.semver"`, and `"kubernetes.quantity"`
-each enable one, and
-`"kubernetes"` is Kubernetes' whole environment, those and the cel-go
-extensions it enables, with `celGoCompatible`. Celvet follows the CEL
-language definition; `celGoCompatible: true` does as cel-go does where
-they differ (a duration's `getMilliseconds()` and the zero timestamp,
-so far; [details](src/eval.temper.md#cel-go-compatibility)). A
-disabled extension's functions and macros are unknown, checked or not
-([details](src/standard.temper.md#extensions)); the standard library
-is always on. For now every app carries every extension's code, even
-with `extensions: []`; letting bundlers and linkers drop the unused
-ones is [under way](docs/plan.md#open-questions). `evaluate`
+`resultType` is its static type (`dyn` when unchecked). By default an
+environment has the standard library alone, as cel-go's does; its
+`extensions` bring others in, each a `CelExtension` from a function
+of its own: `stringsExtension()`, `mathExtension()`,
+`listsExtension()`, `setsExtension()`, `encodersExtension()`,
+`bindingsExtension()`, `comprehensionsExtension()`,
+`regexExtension()`, `blockExtension()`, and `networkExtension()`,
+cel-go's, and `kubernetesListsExtension()`, `kubernetesRegexExtension()`,
+`kubernetesUrlsExtension()`, `kubernetesFormatExtension()`,
+`kubernetesSemverExtension()`, and `kubernetesQuantityExtension()`,
+Kubernetes'. `allExtensions()` is every one, and
+`kubernetesExtensions()` Kubernetes' whole environment, the cel-go
+extensions it has and its libraries, with `celGoCompatible`.
+`extensionsNamed(["strings", "kubernetes"])` gives them by name, for
+apps that choose by name. (Until 2026-12-28, cel-go's ten extensions were
+on by default, and `extensions` took names; now `allExtensions()`
+brings those in, with Kubernetes' libraries, and
+`extensionsNamed(names)` takes the names.) So an app carries only the extensions it
+names (once bundlers and linkers can drop the rest, which for
+JavaScript waits on Temper; [details](docs/plan.md#open-questions)).
+Celvet follows the CEL language definition; `celGoCompatible: true`
+does as cel-go does where they differ (a duration's
+`getMilliseconds()` and the zero timestamp, so far;
+[details](src/eval.temper.md#cel-go-compatibility)). An extension's
+functions, macros, and types are unknown without it, checked or not
+([details](src/extensions.temper.md)). `evaluate`
 gives a `CelValue`, or throws a `CelEvaluationError`, also a
 `CelvetError`, with the message of the error the expression ended in,
 as cel-go and cel-java do. Within the expression, errors stay values,
@@ -205,7 +216,8 @@ on seven typical workloads giving the same results
   `@bufbuild/cel`, and evaluates from 10 times faster (rules with
   `matches`) to 2.8 times as long; `@marcbachmann/cel-js`, written for
   JavaScript, compiles 5 to 13 and evaluates 4 to 18 times faster than
-  Celvet, and is half Celvet's size (25 KB gzipped against 50 KB).
+  Celvet, and is a third of Celvet's size (25 KB gzipped against 74 KB
+  for Celvet's whole API, with every extension).
   On 1,248 of CEL's core conformance cases, run unchecked, Celvet
   passes all, Buf 1,215, and `@marcbachmann/cel-js` 1,093.
 - **C#:** compiles 3 to 8 times faster than Cel.NET; Celly, built for
@@ -286,8 +298,9 @@ once, `time.temper.md` timestamps, durations, and time zones,
 `ext-bindings.temper.md`, `ext-comprehensions.temper.md`,
 `ext-regex.temper.md`, `ext-block.temper.md`,
 `ext-network.temper.md`, and `ext-k8s.temper.md` with its
-`ext-k8s-*.temper.md` the extensions (each with its declarations,
-codes, and costs, which an environment's `extensions` choose among),
+`ext-k8s-*.temper.md` the extensions (each an object with its
+declarations, codes, and costs, as `extensions.temper.md` has them,
+which an environment's `extensions` bring in),
 `k8s-schemas.temper.md` Kubernetes' structural schemas,
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,

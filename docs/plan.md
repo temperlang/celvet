@@ -142,7 +142,7 @@ vendored at a pinned commit:
   time, year 1, as cel-go's code takes it.
 - **cel-go compatibility:** Celvet follows the language definition by
   default, as cel-cpp and cel-java do; `CelEnv`'s `celGoCompatible`,
-  on with `"kubernetes"`, is the one switch for cel-go's differences,
+  on in Kubernetes' environment, is the one switch for cel-go's differences,
   listed in [eval.temper.md](../src/eval.temper.md#cel-go-compatibility):
   so far, duration `getMilliseconds()` and the zero timestamp. Each
   is a function code of its own, chosen as the program is planned
@@ -159,15 +159,16 @@ vendored at a pinned commit:
   [regex](../src/ext-regex.temper.md),
   [block](../src/ext-block.temper.md),
   [network](../src/ext-network.temper.md)) with its declarations
-  (cel-go's overload ids), codes, implementations, and costs. All are
-  on by default; `CelEnv`'s `extensions` names those to enable
-  (`["strings", "lists"]`, or `[]` for none, as in a plain cel-go
-  environment), so hosts can match cel-go's or Kubernetes'
-  environments. A disabled extension's functions and macros are
-  unknown to the checker and to unchecked programs, as in cel-go
-  (undeclared reference, unbound function); an unknown name is a
-  `CelDeclarationError`. The standard library, optional types
-  included, is always on. Semantics are read from
+  (cel-go's overload ids), codes, implementations, and costs, as an
+  [extension object](../src/extensions.temper.md). None is on by
+  default, as in a plain cel-go environment; `CelEnv`'s `extensions`
+  brings them in (`[stringsExtension(), listsExtension()]`,
+  `allExtensions()`, or by name through `extensionsNamed`), so hosts
+  can match cel-go's or Kubernetes' environments. An extension's
+  functions and macros are unknown without it, to the checker and to
+  unchecked programs, as in cel-go (undeclared reference, unbound
+  function); an unknown name is a `CelDeclarationError`. The standard
+  library, optional types included, is always on. Semantics are read from
   cel-expr/cel-go's `ext/` (6b38501), but where the vendored suite
   differs, it wins: `indexOf` and `lastIndexOf` past the end are
   errors, and format errors are worded as the suite has them. Where
@@ -251,7 +252,8 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    *Extensions on by default* (decided 2026-12-23): each extension in
    a file of its own, with its declarations, codes, implementations,
    and costs, and `CelEnv`'s `extensions` naming which to enable, all
-   by default.
+   by default (until 2026-12-28, when the default became none; see
+   [question 7](#open-questions)).
    *Strings and math done* (2026-12-23): cel-go's strings extension
    (`charAt` to `format` and `strings.quote`, at the version the suite
    expects, with format's clauses rounded exactly) and math extension
@@ -445,33 +447,50 @@ invalid pattern, a documented departure from cel-go.
    implementation's?
 6. **Oracles:** a Go toolchain for differential tests against cel-go,
    or Python CEL packages, each needing approval.
-7. **Tree-shakable extensions** (t2340, 2026-12-28): today an app that
-   enables no extension still carries them all. Bundled with esbuild
-   (minified), parse, check, and evaluate with `extensions: []` is
-   249.9 kB (72.1 kB gzipped), and the whole API 253.0 kB (73.0 kB):
-   only 3 kB goes. In Rust, a release binary doing the same and one
-   using Kubernetes' libraries are the same size (10.19 MB), with the
-   same symbols. Three things keep it all: calls, costs, estimates,
-   and declarations reach every extension's code by name or code;
-   every module-level value is made as the library starts (Rust's
-   `init`, JavaScript's top-level statements), and Temper's
+7. **Tree-shakable extensions** (t2340, decided 2026-12-28): an app
+   should carry only the extensions it uses. Before, one that enabled
+   none still carried them all: bundled with esbuild (minified), parse,
+   check, and evaluate with `extensions: []` was 249.9 kB (72.1 kB
+   gzipped), and the whole API 253.0 kB (73.0 kB); in Rust, a release
+   binary doing the same and one using Kubernetes' libraries were the
+   same size (10.19 MB). Three things kept it all: calls, costs,
+   estimates, and declarations reached every extension's code by name
+   or code; every module-level value is made as the library starts
+   (Rust's `init`, JavaScript's top-level statements), and Temper's
    JavaScript makes every class with a call (`extends type(...)`),
-   which a bundler must keep, so nothing in an imported module goes;
-   and Celvet is one module. The plan: each extension an
-   [object](../src/extensions.temper.md) with its declarations,
-   codes, calls, costs, and estimates, made only where an
-   environment asks for it, with nothing at module level that reaches
-   its code. The sets extension is one so far. Next, the other
-   extensions (shared names, such as `reverse` in strings and lists,
-   then need a rule), then `CelEnv` taking the objects, which
-   decides the default: core can't name every extension, so the
-   default must become the standard library alone (as cel-go's is),
-   with names (`["strings"]`, `"kubernetes"`) turned into objects by
-   a function apart from `compile`, which only apps using names
-   reach. That should let Rust's linker, and likely C++'s, Java's,
-   and C#'s linkers and trimmers, drop the rest (to be measured as
-   extensions move). For JavaScript, either Temper marks its class
-   definitions and pure module-level values `/* @__PURE__ */` (t829;
-   esbuild then drops an unused class, checked), or the extensions
-   become modules of their own, which needs their helpers exported,
-   as Temper has no internal visibility: the Temper fix is better.
+   which a bundler must keep; and Celvet is one module.
+   *Done* (t2355, 2026-12-28): every extension is an
+   [object](../src/extensions.temper.md), a `CelExtension` from a
+   function of its own (`stringsExtension()`, ...), with its
+   declarations, codes, calls, costs, estimates, macros, types, and
+   literal patterns, and nothing at module level that reaches its
+   code; opaque values (`CelIp`, `CelUrl`, ...) compare, print, and
+   size themselves, as `CelOpaque`s. `CelEnv`'s `extensions` takes
+   the objects, and the default is the standard library alone, as
+   cel-go's is. `allExtensions()` gives every one,
+   `kubernetesExtensions()` Kubernetes' environment (with cel-go's
+   behavior, by an object of its own), and `extensionsNamed(names)`
+   turns names into objects, so only apps choosing by name reach them
+   all. Names that several declare (`reverse`, `indexOf`, `string`
+   for addresses, `compareTo` for versions and quantities) go by
+   their first argument's type to the one with an overload for it;
+   estimates go to the first extension that prices a call,
+   Kubernetes' first, as its estimator comes before cel-go's, and
+   Kubernetes' libraries price their functions' calls at run time
+   whatever the arguments (a string's `indexOf` too), as its cost
+   tracker does. Bundled with esbuild, the minimal app is 254.5 kB
+   (73.2 kB gzipped) and the whole API 258.7 kB (74.4 kB): no gain
+   yet, as Temper's JavaScript still makes every class as the module
+   loads. With the generated code's classes and module-level values
+   hand-marked `/* @__PURE__ */` (the fix Temper plans, t829), esbuild
+   drops every extension: the minimal app falls to 149.2 kB (42.4 kB
+   gzipped), with none of the extensions' text left in it, where the
+   same marking before this change still kept them (240.5 kB, 69.9 kB
+   gzipped). Next: t829 for JavaScript, and module initialization
+   that runs only what's reached (t2356), which should let Rust's
+   linker, and likely C++'s, Java's, and C#'s linkers and trimmers,
+   drop the rest (not yet measured). A few small helpers in extension
+   files stay reached from the core: the network types' size ranges
+   for estimates, the block extension's slot names,
+   `cel.@mapInsert`'s name, which the planner builds in place, and
+   the letter test that Kubernetes' escaped field names use.

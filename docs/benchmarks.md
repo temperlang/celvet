@@ -216,10 +216,17 @@ in [bench/README.md](../bench/README.md#javascript-size-and-conformance)):
 
 | Library | Minified | Gzipped | What's in it |
 |---|---|---|---|
-| Celvet | 174 KB | 50 KB | parser, type checker, planner, cost model, optionals, timestamps, all seven extensions, RE2 patterns checked and translated to JavaScript's regular expressions, JSON; Temper's runtime and std (26 KB) |
+| Celvet | 259 KB | 74 KB | parser, type checker, planner, cost model, optionals, timestamps, cel-go's ten extensions and Kubernetes' six libraries, Kubernetes' schemas, RE2 patterns checked and translated to JavaScript's regular expressions (the regex parser, 14 KB), JSON; Temper's runtime and std (26 KB) |
 | cel-js 0.8.2 | 156 KB | 46 KB | parser and evaluator, no checker; Chevrotain (103 KB) and lodash-es (30 KB) |
 | `@bufbuild/cel` 0.6.2 | 284 KB | 70 KB | parser, planner, protobuf messages (`@bufbuild/protobuf`, 106 KB), its own RE2 engine (`@bufbuild/re2`, 50 KB); no checker exported; strings extension separate (`@bufbuild/cel/ext`, +7 KB, +2 KB gzipped) |
 | `@marcbachmann/cel-js` 8.0.1 | 85 KB | 25 KB | parser, type checker, evaluator, optionals, some of the strings extension; no dependencies; `matches` uses JavaScript's regular expressions as they are, not RE2 |
+
+Celvet's row is from 2026-12-28. An app that parses, checks, and
+evaluates with no extensions carries nearly all of it for now (254 KB,
+73 KB gzipped), since Temper's JavaScript makes every class as the
+module loads; marked pure, as Temper plans to, the same app
+would carry 149 KB, 42 KB gzipped (measured by hand-marking the
+generated code; see [plan.md](plan.md#open-questions)).
 
 **Conformance**, from `bench/js/conformance.js`: each library over
 the cases of CEL's core suites (no extensions or protobuf messages)

@@ -69,7 +69,8 @@ too large for a double throws a `CelEvaluationError`.
 - Timestamps and durations as their `string()` text
   (`"2009-02-13T23:31:30Z"`, `"1.5s"`).
 
-Types, optionals, IP addresses and CIDR ranges (as in cel-go), and
+Types, optionals, opaque values (IP addresses and CIDR ranges, as in
+cel-go, and Kubernetes' URLs, formats, versions, and quantities), and
 errors have no JSON, and throw a `CelEvaluationError`, as `evaluate`
 does for an error.
 
@@ -134,12 +135,7 @@ strings, doubles, and lists and maps of those.
         }
         is CelType -> throw new CelEvaluationError("type values have no JSON form");
         is CelOptional -> throw new CelEvaluationError("optional values have no JSON form");
-        is CelIp -> throw new CelEvaluationError("net.IP values have no JSON form");
-        is CelCidr -> throw new CelEvaluationError("net.CIDR values have no JSON form");
-        is CelUrl -> throw new CelEvaluationError("kubernetes.URL values have no JSON form");
-        is CelFormat -> throw new CelEvaluationError("kubernetes.NamedFormat values have no JSON form");
-        is CelSemver -> throw new CelEvaluationError("kubernetes.Semver values have no JSON form");
-        is CelQuantity -> throw new CelEvaluationError("kubernetes.Quantity values have no JSON form");
+        is CelOpaque -> throw new CelEvaluationError("${value.typeName} values have no JSON form");
         is CelError -> throw new CelEvaluationError(value.message);
       }
     }

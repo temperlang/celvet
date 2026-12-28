@@ -24,7 +24,8 @@ say what Celvet doesn't do:
 - The playground runs Celvet's JavaScript build in the page
   (`playground.js`). The build runs the same code in Node
   (`playground-node.mjs`) against the built `lib/`, for each of the
-  Python tour's `run(...)` calls without an environment and each request
+  Python tour's `run(...)` calls without an environment, or with
+  `extended`, every extension, as the playground has them, and each request
   it checks against the policy, with the tour's variables written as
   JSON, and fails unless what it gives, written as the tour writes it,
   is exactly that line of `expected.txt`. Its examples must be among
@@ -88,6 +89,7 @@ CHIPS = [
     ("has", "has(langs.fr) && !has(langs.de)"),
     ("macros", "[1, 2, 3, 4, 5, 6].filter(n, n % 2 == 0).map(n, n * n)"),
     ("RE2", "name.matches('(?i)^ADA$')"),
+    ("extensions", "tags.join(' & ').upperAscii()"),
     ("syntax", "age +"),
 ]
 PLAY_FIRST = CHIPS[0][1]
@@ -268,7 +270,9 @@ class Tour:
             elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
                 call = node.value
                 if isinstance(call.func, ast.Name) and call.func.id == "run":
-                    if len(call.args) > 2:
+                    # `extended`, every extension, is the playground's environment.
+                    extended = len(call.args) == 3 and isinstance(call.args[2], ast.Name) and call.args[2].id == "extended"
+                    if len(call.args) > 2 and not extended:
                         self.with_env += 1
                     else:
                         self.runs.append((self.data(call.args[0]), self.data(call.args[1])))

@@ -62,17 +62,10 @@ by its arguments' values, checked or not.
     let regexFactor = 0.25;
 
 What a call of standard function `code` costs, from its arguments
-and, for the extensions, its result.
+and its result (an [extension object](extensions.temper.md) prices
+its own).
 
     let callCost(code: Int, args: List<CelValue>, result: CelValue): Int {
-      if (code >= fnIsSorted) { return kubernetesCost(code, args); }
-      if (code >= fnIp) { return networkCost(code, args); }
-      if (code >= fnRegexExtract) { return regexCost(code, args, result); }
-      if (code >= fnMapInsert) { return 1; }
-      if (code >= fnBase64Encode) { return encodersCost(args); }
-      if (code >= fnListSlice) { return listsCost(code, args, result); }
-      if (code >= fnMathMax) { return mathCost(code, args); }
-      if (code >= fnCharAt) { return stringsCost(code, args, result); }
       if (args.length == 1) {
         let a = args[0];
         return when (code) {
@@ -111,8 +104,9 @@ Whether `a` and `b` are both strings or both bytes.
     let smaller(a: Int, b: Int): Int { if (a < b) { a } else { b } }
 
 A value's size: a string's in code points, bytes', lists', and maps'
-in elements, an IP address's in bytes, a CIDR range's its prefix in
-bytes, rounded up, and 1 for anything else.
+in elements, an opaque value's its own (an IP address's in bytes, a
+CIDR range's its prefix in bytes, rounded up), and 1 for anything
+else.
 
     let valueSize(v: CelValue): Int {
       when (v) {
@@ -120,8 +114,7 @@ bytes, rounded up, and 1 for anything else.
         is CelBytes -> v.bytes.length;
         is CelList -> v.items.length;
         is CelMap -> v.length;
-        is CelIp -> v.bytes.length;
-        is CelCidr -> (v.prefixLength + 7) / 8;
+        is CelOpaque -> v.size;
         else -> 1;
       }
     }
@@ -471,22 +464,16 @@ field is one of its values, and an object's has its field's type.
         new Estimate(plusCost(least, own.min), plusCost(max, own.max), result.minSize, result.maxSize, result.type, result.itemMaxSize)
       }
 
-An enabled extension's estimate of a call of `name`, or null.
+The first estimate of a call of `name` among the environment's
+extensions, Kubernetes' first, or null for the standard library's.
 
       private extensionEstimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
         if (!builtins.overloads.has(name)) { return null; }
-        let owner = builtins.owners.getOr(name, null);
-        if (owner != null) { return owner.estimate(name, args, literals); }
-        let withStrings = builtins.has("strings");
-        let kubernetes = kubernetesEstimate(builtins, name, args);
-        if (kubernetes != null) { return kubernetes; }
-        let lists = if (builtins.has("lists")) { listsEstimate(name, args, literals, withStrings) } else { null };
-        let strings = if (withStrings) { stringsEstimate(name, args) } else { null };
-        let math = if (builtins.has("math")) { mathEstimate(name, args) } else { null };
-        let encoders = if (builtins.has("encoders")) { encodersEstimate(name, args) } else { null };
-        let regex = if (builtins.has("regex")) { regexEstimate(name, args) } else { null };
-        let network = if (builtins.has("network")) { networkEstimate(name, args) } else { null };
-        lists ?? strings ?? math ?? encoders ?? regex ?? network
+        for (let e of builtins.estimators) {
+          let found = e.estimate(name, args, literals);
+          if (found != null) { return found; }
+        }
+        null
       }
 
 What a standard function costs beyond its arguments, by the overloads
@@ -709,7 +696,7 @@ The type of a list's items, or of a map's keys (`which` 0) or values
 
 What `source` costs with `costVars()`: the least limit it runs within.
 
-    let actualCost(source: String): Int { leastLimit(source, { declarations: costDeclarations }) }
+    let actualCost(source: String): Int { leastLimit(source, { declarations: costDeclarations, extensions: celGoExtensions() }) }
 
 The least limit `source` runs within in `env`, with `costVars()`.
 
@@ -731,7 +718,7 @@ The least limit `source` runs within in `env`, with `costVars()`.
     }
 
     let estimated(source: String): String {
-      let env: CelEnv = { declarations: costDeclarations };
+      let env: CelEnv = { declarations: costDeclarations, extensions: celGoExtensions() };
       (CelProgram.compile(source, env) orelse panic()).estimateCost().toString()
     }
 
@@ -814,7 +801,7 @@ Past the limit, evaluation stops with an error that `||` and `&&`
 can't absorb; without a limit, nothing is counted.
 
     let limitedRun(source: String, limit: Int?): String {
-      let env: CelEnv = { declarations: costDeclarations, costLimit: limit };
+      let env: CelEnv = { declarations: costDeclarations, costLimit: limit, extensions: celGoExtensions() };
       do { CelProgram.compile(source, env).evaluate(costVars()).toString() } catch (e) {
         when (e) { is CelEvaluationError -> "error: ${e.message}"; else -> "other"; }
       }

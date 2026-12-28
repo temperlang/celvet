@@ -39,8 +39,8 @@ suite has it.
 Kubernetes' IP and CIDR libraries (`library.IP()` and `library.CIDR()`
 in `k8s.io/apiserver/pkg/cel/library`) are this extension: cel-go
 copied them, with the same functions, overload ids, type names, and
-costs, and Kubernetes' `extensions: ["kubernetes"]` environment turns
-it on (see [Kubernetes' libraries](ext-k8s.temper.md)). They differ
+costs, and Kubernetes' environment (`kubernetesExtensions()`) brings
+it in (see [Kubernetes' libraries](ext-k8s.temper.md)). They differ
 only where Celvet follows cel-go: errors' wording (Kubernetes writes
 `IP Address 'x' parse error during conversion from string: ...`), and
 comparing two IPv6 addresses, which Kubernetes' estimator prices at 1
@@ -50,18 +50,52 @@ A host passes addresses and ranges as values too: a `CelIp` holds an
 address's bytes, 4 for IPv4 or 16 for IPv6, each an `Int` from 0 to
 255, and a `CelCidr` an address and a prefix length.
 
-    export class CelIp(public bytes: List<Int>) extends CelValue {
-      public toString(): String { celText(this) }
+They're [opaque values](values.temper.md#opaque-values): equal by
+bytes, and for ranges by prefix length too, sized by their bytes (a
+range's prefix, rounded up), and written `ip("::1")` and
+`cidr("10.0.0.0/8")`.
+
+    export class CelIp(public bytes: List<Int>) extends CelOpaque {
+      public get typeName(): String { ipTypeName }
+      public equals(other: CelValue): Boolean {
+        other is CelIp && compareBytes(bytes, (other as CelIp orelse panic()).bytes) == 0
+      }
+      public get size(): Int { bytes.length }
+      public toString(): String { "ip(\"${ipText(this)}\")" }
     }
 
-    export class CelCidr(public ip: CelIp, public prefixLength: Int) extends CelValue {
-      public toString(): String { celText(this) }
+    export class CelCidr(public ip: CelIp, public prefixLength: Int) extends CelOpaque {
+      public get typeName(): String { cidrTypeName }
+      public equals(other: CelValue): Boolean {
+        if (!(other is CelCidr)) { return false; }
+        let o = other as CelCidr orelse panic();
+        prefixLength == o.prefixLength && compareBytes(ip.bytes, o.ip.bytes) == 0
+      }
+      public get size(): Int { (prefixLength + 7) / 8 }
+      public toString(): String { "cidr(\"${cidrText(this)}\")" }
     }
 
     let ipTypeName = "net.IP";
     let cidrTypeName = "net.CIDR";
     let tIp = CelTypeSpec.opaque(ipTypeName);
     let tCidr = CelTypeSpec.opaque(cidrTypeName);
+
+## The extension
+
+An [extension object](extensions.temper.md), which
+`networkExtension()` gives.
+
+    export let networkExtension(): CelExtension { new NetworkExtension() }
+
+    class NetworkExtension extends Extension {
+      public get name(): String { "network" }
+      public functions(): List<CelFunction> { networkFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addNetworkCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { networkFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { networkCost(code, args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { networkEstimate(name, args) }
+      public types(): List<CelTypeSpec> { [tIp, tCidr] }
+    }
 
 ## Reading addresses
 
@@ -337,6 +371,7 @@ A group in hex, without leading zeros.
             else -> do {}
           };
           is CelIp -> when (code) {
+            fnNetworkString -> return new CelString(ipText(a));
             fnFamily -> return new CelInt(if (isIpv4(a)) { 4i64 } else { 6i64 });
             fnIsUnspecified -> return celBool(isUnspecified(a));
             fnIsLoopback -> return celBool(isLoopback(a));
@@ -346,6 +381,7 @@ A group in hex, without leading zeros.
             else -> do {}
           };
           is CelCidr -> when (code) {
+            fnNetworkString -> return new CelString(cidrText(a));
             fnIp -> return a.ip;
             fnPrefixLength -> return new CelInt(a.prefixLength.toInt64());
             fnMasked -> return masked(a);
@@ -466,6 +502,7 @@ a range's `ip()`.
     let fnIsMask = 813;
     let fnMasked = 814;
     let fnPrefixLength = 815;
+    let fnNetworkString = 816;
 
     let addNetworkCodes(codes: MapBuilder<String, Int>): Void {
       codes.set("ip", fnIp);
@@ -484,6 +521,7 @@ a range's `ip()`.
       codes.set("isMask", fnIsMask);
       codes.set("masked", fnMasked);
       codes.set("prefixLength", fnPrefixLength);
+      codes.set("string", fnNetworkString);
     }
 
 ## Declarations
@@ -491,33 +529,33 @@ a range's `ip()`.
 For the [checker](checker.temper.md), with cel-go's overload ids, and
 the types' names, `net.IP` and `net.CIDR`, as type values.
 
-    let networkFunctions: List<CelFunction> = [
-      fun("cidr", [ov("string_to_cidr", [tString], tCidr)]),
-      fun("string", [ov("cidr_to_string", [tCidr], tString), ov("ip_to_string", [tIp], tString)]),
-      fun("containsCIDR", [
-        member("cidr_contains_cidr", [tCidr, tCidr], tBool),
-        member("cidr_contains_cidr_string", [tCidr, tString], tBool),
-      ]),
-      fun("containsIP", [
-        member("cidr_contains_ip_ip", [tCidr, tIp], tBool),
-        member("cidr_contains_ip_string", [tCidr, tString], tBool),
-      ]),
-      fun("family", [member("ip_family", [tIp], tInt)]),
-      fun("ip", [ov("string_to_ip", [tString], tIp), member("cidr_ip", [tCidr], tIp)]),
-      fun("ip.isCanonical", [ov("ip_is_canonical", [tString], tBool)]),
-      fun("isCIDR", [ov("is_cidr", [tString], tBool)]),
-      fun("isGlobalUnicast", [member("ip_is_global_unicast", [tIp], tBool)]),
-      fun("isIP", [ov("is_ip", [tString], tBool)]),
-      fun("isLinkLocalMulticast", [member("ip_is_link_local_multicast", [tIp], tBool)]),
-      fun("isLinkLocalUnicast", [member("ip_is_link_local_unicast", [tIp], tBool)]),
-      fun("isLoopback", [member("ip_is_loopback", [tIp], tBool)]),
-      fun("isMask", [member("cidr_is_mask", [tCidr], tBool)]),
-      fun("isUnspecified", [member("ip_is_unspecified", [tIp], tBool)]),
-      fun("masked", [member("cidr_masked", [tCidr], tCidr)]),
-      fun("prefixLength", [member("cidr_prefix_length", [tCidr], tInt)]),
-    ];
-
-    let networkTypes: List<CelTypeSpec> = [tIp, tCidr];
+    let networkFunctions(): List<CelFunction> {
+      [
+        fun("cidr", [ov("string_to_cidr", [tString], tCidr)]),
+        fun("string", [ov("cidr_to_string", [tCidr], tString), ov("ip_to_string", [tIp], tString)]),
+        fun("containsCIDR", [
+          member("cidr_contains_cidr", [tCidr, tCidr], tBool),
+          member("cidr_contains_cidr_string", [tCidr, tString], tBool),
+        ]),
+        fun("containsIP", [
+          member("cidr_contains_ip_ip", [tCidr, tIp], tBool),
+          member("cidr_contains_ip_string", [tCidr, tString], tBool),
+        ]),
+        fun("family", [member("ip_family", [tIp], tInt)]),
+        fun("ip", [ov("string_to_ip", [tString], tIp), member("cidr_ip", [tCidr], tIp)]),
+        fun("ip.isCanonical", [ov("ip_is_canonical", [tString], tBool)]),
+        fun("isCIDR", [ov("is_cidr", [tString], tBool)]),
+        fun("isGlobalUnicast", [member("ip_is_global_unicast", [tIp], tBool)]),
+        fun("isIP", [ov("is_ip", [tString], tBool)]),
+        fun("isLinkLocalMulticast", [member("ip_is_link_local_multicast", [tIp], tBool)]),
+        fun("isLinkLocalUnicast", [member("ip_is_link_local_unicast", [tIp], tBool)]),
+        fun("isLoopback", [member("ip_is_loopback", [tIp], tBool)]),
+        fun("isMask", [member("cidr_is_mask", [tCidr], tBool)]),
+        fun("isUnspecified", [member("ip_is_unspecified", [tIp], tBool)]),
+        fun("masked", [member("cidr_masked", [tCidr], tCidr)]),
+        fun("prefixLength", [member("cidr_prefix_length", [tCidr], tInt)]),
+      ]
+    }
 
 ## Costs
 
@@ -691,7 +729,7 @@ or 16 bytes.
       let vars = new MapBuilder<String, CelValue>();
       vars.set("addr", new CelIp([10, 1, 2, 3]));
       vars.set("lan", new CelCidr(new CelIp([10, 0, 0, 0]), 8));
-      let program = CelProgram.compile("lan.containsIP(addr) && string(addr) == '10.1.2.3'") orelse panic();
+      let program = CelProgram.compile("lan.containsIP(addr) && string(addr) == '10.1.2.3'", { extensions: [networkExtension()] }) orelse panic();
       assert(outcome(program, vars) == "true");
       let json = do { celToJson(new CelIp([10, 1, 2, 3])); "" } catch (e) { e.message };
       assert(json == "net.IP values have no JSON form");

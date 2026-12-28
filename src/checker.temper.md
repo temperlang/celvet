@@ -625,7 +625,7 @@ result types, and errors with their positions.
 An environment declaring `vars` and `funs`.
 
     let declaring(vars: List<CelVariable>, funs: List<CelFunction> = []): CelEnv {
-      { declarations: new CelDeclarations(vars, funs) }
+      { declarations: new CelDeclarations(vars, funs), extensions: celGoExtensions() }
     }
 
 The result type of `source` checked in `env`, or its errors, each as

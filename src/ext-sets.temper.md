@@ -12,8 +12,11 @@ one item, and NaN is no item at all.
 
 ## The extension
 
-An [extension object](extensions.temper.md): its declarations, codes,
-calls, and costs, all reached only through it.
+An [extension object](extensions.temper.md), which `setsExtension()`
+gives: its declarations, codes, calls, and costs, all reached only
+through it.
+
+    export let setsExtension(): CelExtension { new SetsExtension() }
 
     class SetsExtension extends Extension {
       public get name(): String { "sets" }
@@ -28,12 +31,10 @@ For the [checker](checker.temper.md), with cel-go's overload ids.
         ]
       }
 
-      public code(name: String): Int {
-        when (name) {
-          "sets.contains" -> setsContains;
-          "sets.equivalent" -> setsEquivalent;
-          else -> setsIntersects;
-        }
+      public addCodes(codes: MapBuilder<String, Int>): Void {
+        codes.set("sets.contains", setsContains);
+        codes.set("sets.equivalent", setsEquivalent);
+        codes.set("sets.intersects", setsIntersects);
       }
 
       public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
@@ -62,7 +63,7 @@ for `sets.equivalent`.
       }
 
       public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
-        if (args.length != 2) { return null; }
+        if (args.length != 2 || !isOneOf(name, ["sets.contains", "sets.equivalent", "sets.intersects"])) { return null; }
         let factor = if (name == "sets.equivalent") { 2.0 } else { 1.0 };
         let a = args[0];
         let b = args[1];
@@ -76,9 +77,9 @@ for `sets.equivalent`.
 
 The functions' codes, the extension's own.
 
-    let setsContains = 0;
-    let setsEquivalent = 1;
-    let setsIntersects = 2;
+    let setsContains = 400;
+    let setsEquivalent = 401;
+    let setsIntersects = 402;
 
     let containsAll(a: List<CelValue>, b: List<CelValue>): Boolean {
       for (let x of b) {

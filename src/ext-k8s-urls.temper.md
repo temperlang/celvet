@@ -25,12 +25,38 @@ bytes, so an escape that isn't UTF-8 (`%ff`) becomes U+FFFD in the
 parts it's unescaped in. A host passes a URL as a `CelUrl` of its
 text, read when it's used.
 
-    export class CelUrl(public text: String) extends CelValue {
-      public toString(): String { celText(this) }
+It's an [opaque value](values.temper.md#opaque-values), written
+`url("...")`.
+
+    export class CelUrl(public text: String) extends CelOpaque {
+      public get typeName(): String { urlTypeName }
+      public equals(other: CelValue): Boolean { other is CelUrl && urlText(this) == urlText(other as CelUrl orelse panic()) }
+      public toString(): String { "url(${celText(new CelString(urlText(this)))})" }
     }
 
     let urlTypeName = "kubernetes.URL";
     let tUrl = CelTypeSpec.opaque(urlTypeName);
+
+## The extension
+
+An [extension object](extensions.temper.md), which
+`kubernetesUrlsExtension()` gives; Kubernetes' estimates come before
+cel-go's.
+
+    export let kubernetesUrlsExtension(): CelExtension { new K8sUrlsExtension() }
+
+    class K8sUrlsExtension extends Extension {
+      public get name(): String { "kubernetes.urls" }
+      public get estimatesFirst(): Boolean { true }
+      public functions(): List<CelFunction> { k8sUrlsFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addK8sUrlsCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { k8sUrlsFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { k8sUrlsCost(code, args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
+        if (name == "_==_") { k8sEqualsEstimate(args, urlTypeName) } else { k8sUrlsEstimate(name, args) }
+      }
+      public types(): List<CelTypeSpec> { [tUrl] }
+    }
 
 ## Functions
 
@@ -592,16 +618,18 @@ that isn't part of a UTF-8 character.
 For the [checker](checker.temper.md), with Kubernetes' overload ids,
 and the type's name, `kubernetes.URL`, as a type value.
 
-    let k8sUrlsFunctions: List<CelFunction> = [
-      fun("url", [ov("string_to_url", [tString], tUrl)]),
-      fun("getScheme", [member("url_get_scheme", [tUrl], tString)]),
-      fun("getHost", [member("url_get_host", [tUrl], tString)]),
-      fun("getHostname", [member("url_get_hostname", [tUrl], tString)]),
-      fun("getPort", [member("url_get_port", [tUrl], tString)]),
-      fun("getEscapedPath", [member("url_get_escaped_path", [tUrl], tString)]),
-      fun("getQuery", [member("url_get_query", [tUrl], CelTypeSpec.mapOf(tString, CelTypeSpec.listOf(tString)))]),
-      fun("isURL", [ov("is_url_string", [tString], tBool)]),
-    ];
+    let k8sUrlsFunctions(): List<CelFunction> {
+      [
+        fun("url", [ov("string_to_url", [tString], tUrl)]),
+        fun("getScheme", [member("url_get_scheme", [tUrl], tString)]),
+        fun("getHost", [member("url_get_host", [tUrl], tString)]),
+        fun("getHostname", [member("url_get_hostname", [tUrl], tString)]),
+        fun("getPort", [member("url_get_port", [tUrl], tString)]),
+        fun("getEscapedPath", [member("url_get_escaped_path", [tUrl], tString)]),
+        fun("getQuery", [member("url_get_query", [tUrl], CelTypeSpec.mapOf(tString, CelTypeSpec.listOf(tString)))]),
+        fun("isURL", [ov("is_url_string", [tString], tBool)]),
+      ]
+    }
 
 ## Costs
 
@@ -686,7 +714,7 @@ escapes, as `net/url` reads and writes them.
       assert(checked("url('/').getHost() + url('/').getPort()", env) == "string");
       let vars = new MapBuilder<String, CelValue>();
       vars.set("u", new CelUrl("https://example.com:8443/x"));
-      assert(outcome(CelProgram.compile("u.getPort()", k8s) orelse panic(), vars) == "\"8443\"");
+      assert(outcome(CelProgram.compile("u.getPort()", extensionsEnv(["kubernetes"])) orelse panic(), vars) == "\"8443\"");
     }
 
 Kubernetes' cost cases (`TestURLsCost`): reading a URL of 25 code

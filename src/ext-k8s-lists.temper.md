@@ -29,6 +29,24 @@ an empty list has no item to say its type: Kubernetes gives a checked
 `list(duration)`'s as `duration('0s')`, and `list(uint)`'s and
 `list(double)`'s as `0u` and `0.0`, which equal `0` anyway.
 
+## The extension
+
+An [extension object](extensions.temper.md), which
+`kubernetesListsExtension()` gives; Kubernetes' estimates come before
+cel-go's.
+
+    export let kubernetesListsExtension(): CelExtension { new K8sListsExtension() }
+
+    class K8sListsExtension extends Extension {
+      public get name(): String { "kubernetes.lists" }
+      public get estimatesFirst(): Boolean { true }
+      public functions(): List<CelFunction> { k8sListsFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addK8sListsCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { k8sListsFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { k8sListsCost(args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { k8sListsEstimate(name, args) }
+    }
+
 ## Functions
 
 `withStrings` is whether `indexOf` and `lastIndexOf` are also the
@@ -46,16 +64,13 @@ strings extension's.
           else -> celBool(celEquals(a, b));
         };
       }
-      if (a is CelString && (code == fnIndexOfEither || code == fnLastIndexOfEither)) {
-        return stringsFunction(if (code == fnIndexOfEither) { fnIndexOf } else { fnLastIndexOf }, name, args);
-      }
       if (!(a is CelList)) { return noOverload(name, args); }
       let items = (a as CelList orelse panic()).items;
       if (n == 2) {
         let b = args[1];
         return when (code) {
-          fnListIndexOf, fnIndexOfEither -> new CelInt(firstIndex(items, b).toInt64());
-          fnListLastIndexOf, fnLastIndexOfEither -> new CelInt(lastIndex(items, b).toInt64());
+          fnListIndexOf -> new CelInt(firstIndex(items, b).toInt64());
+          fnListLastIndexOf -> new CelInt(lastIndex(items, b).toInt64());
           else -> noOverload(name, args);
         };
       }
@@ -121,10 +136,10 @@ The sum, from the zero of the first item's type.
     }
 
 The codes of the library's functions, from fnIsSorted to
-fnLastIndexOfEither, which the [planner](plan.temper.md) looks up by
-name. With the strings extension on too, `indexOf` and `lastIndexOf`
-are fnIndexOfEither and fnLastIndexOfEither, which take a list or a
-string.
+fnListLastIndexOf, which the [planner](plan.temper.md) looks up by
+name. With the strings extension too, a string's `indexOf` and
+`lastIndexOf` are the strings extension's, as
+[shared names](extensions.temper.md#shared-names) go.
 
     let fnIsSorted = 900;
     let fnSum = 901;
@@ -133,17 +148,15 @@ string.
     let fnIncludes = 904;
     let fnListIndexOf = 905;
     let fnListLastIndexOf = 906;
-    let fnIndexOfEither = 907;
-    let fnLastIndexOfEither = 908;
 
-    let addK8sListsCodes(codes: MapBuilder<String, Int>, withStrings: Boolean): Void {
+    let addK8sListsCodes(codes: MapBuilder<String, Int>): Void {
       codes.set("isSorted", fnIsSorted);
       codes.set("sum", fnSum);
       codes.set("min", fnMin);
       codes.set("max", fnMax);
       codes.set("includes", fnIncludes);
-      codes.set("indexOf", if (withStrings) { fnIndexOfEither } else { fnListIndexOf });
-      codes.set("lastIndexOf", if (withStrings) { fnLastIndexOfEither } else { fnListLastIndexOf });
+      codes.set("indexOf", fnListIndexOf);
+      codes.set("lastIndexOf", fnListLastIndexOf);
     }
 
 ## Declarations
@@ -152,23 +165,25 @@ For the [checker](checker.temper.md), with Kubernetes' overload ids:
 an overload of `isSorted`, `min`, and `max` for each type that orders,
 and of `sum` for each that adds.
 
-    let k8sListsFunctions: List<CelFunction> = [
-      fun("isSorted", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
-        member("list_${t.name}_is_sorted_bool", [CelTypeSpec.listOf(t)], tBool)
-      }),
-      fun("sum", [tInt, tUint, tDouble, tDuration].map { (t: CelTypeSpec): CelOverload =>
-        member("list_${specName(t)}_sum_${specName(t)}", [CelTypeSpec.listOf(t)], t)
-      }),
-      fun("max", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
-        member("list_${specName(t)}_max_${specName(t)}", [CelTypeSpec.listOf(t)], t)
-      }),
-      fun("min", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
-        member("list_${specName(t)}_min_${specName(t)}", [CelTypeSpec.listOf(t)], t)
-      }),
-      fun("indexOf", [member("list_a_index_of_int", [listOfA, tA], tInt)]),
-      fun("lastIndexOf", [member("list_a_last_index_of_int", [listOfA, tA], tInt)]),
-      fun("includes", [member("list_includes_dyn_dyn", [tDyn, tDyn], tBool)]),
-    ];
+    let k8sListsFunctions(): List<CelFunction> {
+      [
+        fun("isSorted", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
+          member("list_${t.name}_is_sorted_bool", [CelTypeSpec.listOf(t)], tBool)
+        }),
+        fun("sum", [tInt, tUint, tDouble, tDuration].map { (t: CelTypeSpec): CelOverload =>
+          member("list_${specName(t)}_sum_${specName(t)}", [CelTypeSpec.listOf(t)], t)
+        }),
+        fun("max", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
+          member("list_${specName(t)}_max_${specName(t)}", [CelTypeSpec.listOf(t)], t)
+        }),
+        fun("min", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
+          member("list_${specName(t)}_min_${specName(t)}", [CelTypeSpec.listOf(t)], t)
+        }),
+        fun("indexOf", [member("list_a_index_of_int", [listOfA, tA], tInt)]),
+        fun("lastIndexOf", [member("list_a_last_index_of_int", [listOfA, tA], tInt)]),
+        fun("includes", [member("list_includes_dyn_dyn", [tDyn, tDyn], tBool)]),
+      ]
+    }
 
 Kubernetes' names for the types in overload ids.
 
@@ -263,9 +278,7 @@ Kubernetes' own cases, from `TestValidationExpressions`' "stdlib list
 functions" in `k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel/validation_test.go`,
 with its variables as literals.
 
-    let k8s = extensionsEnv(["kubernetes"]);
-
-    let k8sRun(source: String): String { runIn(source, k8s) }
+    let k8sRun(source: String): String { runIn(source, extensionsEnv(["kubernetes"])) }
 
     test("kubernetes list functions") {
       let ints = "[1, 2, 2, 3]";
@@ -352,6 +365,7 @@ The estimate and the actual cost of `source` in Kubernetes'
 environment, unchecked.
 
     let k8sCosts(source: String): String {
+      let k8s = extensionsEnv(["kubernetes"]);
       let program = CelProgram.compile(source, k8s) orelse panic();
       "${program.estimateCost().toString()} ${leastLimit(source, k8s).toString()}"
     }

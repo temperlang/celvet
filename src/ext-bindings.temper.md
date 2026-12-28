@@ -15,7 +15,7 @@ extension of its own here, [block](ext-block.temper.md).
 ## The macro
 
 Whether `cel.bind`'s variable is a simple name, or the syntax error's
-message; the [parser](parser.temper.md#macros) expands it.
+message; the extension object expands it.
 
     let bindProblem(name: CelExpr): String? {
       let simple = when (name) {
@@ -23,6 +23,29 @@ message; the [parser](parser.temper.md#macros) expands it.
         else -> false;
       };
       if (simple) { null } else { "cel.bind() variable names must be simple identifiers" }
+    }
+
+## The extension
+
+An [extension object](extensions.temper.md), which `bindingsExtension()`
+gives.
+
+    export let bindingsExtension(): CelExtension { new BindingsExtension() }
+
+    class BindingsExtension extends Extension {
+      public get name(): String { "bindings" }
+      public functions(): List<CelFunction> { [] }
+      public addCodes(codes: MapBuilder<String, Int>): Void {}
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { noOverload(name, args) }
+      public get hasMacros(): Boolean { true }
+
+      public macro(parser: MacroParser, offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr? throws CelSyntaxError {
+        if (namespaceOf(target) != "cel" || name != "bind" || args.length != 3) { return null; }
+        let problem = bindProblem(args[0]);
+        if (problem != null) { throw parser.failAt(problem, args[0].offset); }
+        try parser.rise(below + 1, target.offset);
+        parser.bind(target.offset, (args[0] as CelIdent orelse panic()).name, args[1], args[2])
+      }
     }
 
 ## Tests

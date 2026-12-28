@@ -181,68 +181,34 @@ Conversions to `to`, from each of `from`, as `from_to_to`.
 ## Extensions
 
 Every function built in: the standard library's, always, then those
-of the extensions an environment enables, by name, in its
-`extensions` (cel-go's, all of them, when it's null, the default; none
-for `[]`, as in a plain cel-go environment). Each extension keeps its
-declarations, codes, implementations, and costs in a file of its own:
+of the [extension objects](extensions.temper.md) an environment
+brings in, in its `extensions`: none by default, as in a plain cel-go
+environment. Each extension keeps its declarations, codes,
+implementations, and costs in a file of its own:
 [strings](ext-strings.temper.md), [math](ext-math.temper.md),
 [lists](ext-lists.temper.md), [sets](ext-sets.temper.md),
 [encoders](ext-encoders.temper.md),
 [bindings](ext-bindings.temper.md), two-variable
 [comprehensions](ext-comprehensions.temper.md),
-[regex](ext-regex.temper.md), [block](ext-block.temper.md), and
-[network](ext-network.temper.md); the sets extension, so far, as an
-[object](extensions.temper.md). A disabled extension's functions,
-macros, and type names are unknown, to the checker and when unchecked
-programs run, as in cel-go. An unknown name throws a
-`CelDeclarationError`.
-
-    let extensionNames = ["strings", "math", "lists", "sets", "encoders", "bindings", "comprehensions", "regex", "block", "network"];
-
-[Kubernetes' own libraries](ext-k8s.temper.md) are off unless named,
-as Kubernetes adds them to cel-go's: `kubernetes.lists`, `kubernetes.regex`,
-`kubernetes.urls`, `kubernetes.format`, `kubernetes.semver`, and
-`kubernetes.quantity`, named
-as Kubernetes names them (but in lower case: its semver library is
-`kubernetes.Semver`). Its IP and CIDR libraries are cel-go's
-`network`, which mirrors them (see
-[network](ext-network.temper.md#kubernetes)). `"kubernetes"` names
-Kubernetes' environment for validation rules and admission policies,
-all at once: cel-go's strings, lists, sets, two-variable
-comprehensions, and network extensions, and Kubernetes' own libraries
-([lists](ext-k8s-lists.temper.md), [regex](ext-k8s-regex.temper.md),
-[urls](ext-k8s-urls.temper.md), [format](ext-k8s-format.temper.md),
-[semver](ext-k8s-semver.temper.md), and
-[quantity](ext-k8s-quantity.temper.md)), each at its latest version,
-and cel-go's behavior where it differs from the language definition
-(as [`celGoCompatible`](eval.temper.md#cel-go-compatibility)).
-Kubernetes' strings extension is cel-go's version 2, so this has more:
-`reverse`, and `format`'s later checks. Left out: its authorizer and
-JSON patch libraries, which need Kubernetes' own objects.
-
-    let kubernetesNames = [
-      "kubernetes.lists", "kubernetes.regex", "kubernetes.urls", "kubernetes.format", "kubernetes.semver", "kubernetes.quantity",
-    ];
-
-    let knownExtensions: List<String> = doPure {
-      let all = extensionNames.toListBuilder();
-      all.addAll(kubernetesNames);
-      all.toList()
-    };
-
-    let kubernetesEnvironment: List<String> = doPure {
-      let all = ["strings", "lists", "sets", "comprehensions", "network"].toListBuilder();
-      all.addAll(kubernetesNames);
-      all.toList()
-    };
+[regex](ext-regex.temper.md), [block](ext-block.temper.md),
+[network](ext-network.temper.md), and
+[Kubernetes'](ext-k8s.temper.md) libraries. An extension's functions,
+macros, and type names are unknown without it, to the checker and
+when unchecked programs run, as in cel-go.
 
 `Builtins` are what an environment's extensions make of it: the
-functions' declarations, their overloads by name, the overloads' ids,
-the functions' codes, for the [planner](plan.temper.md), and the types
-whose names are type values, beyond the standard library's.
+extensions, each once, the functions' declarations, their overloads by
+name, the overloads' ids, the functions' codes, for the
+[planner](plan.temper.md), the extension each function is from, if
+not the standard library, and the types whose names are type values,
+beyond the standard library's.
 
     class Builtins(
-      public extensions: List<String>,
+      public extensions: List<Extension>,
+      /** Those with macros. */
+      public macros: List<Extension>,
+      /** Those that estimate, in order: Kubernetes' first. */
+      public estimators: List<Extension>,
       public functions: List<CelFunction>,
       public overloads: Map<String, List<CelOverload>>,
       public ids: Map<String, Boolean>,
@@ -250,12 +216,11 @@ whose names are type values, beyond the standard library's.
       public types: List<CelTypeSpec>,
       public owners: Map<String, Extension>,
     ) {
-      public has(extension: String): Boolean { isOneOf(extension, extensions) }
 
-Whether `name` is a function's, the standard library's or an enabled
+Whether `name` is a function's, the standard library's or an
 extension's.
 
-      public isFunction(name: String): Boolean { codes.has(name) || owners.has(name) }
+      public isFunction(name: String): Boolean { codes.has(name) }
 
 Whether a name no variable has is a type's.
 
@@ -268,60 +233,69 @@ Whether a name no variable has is a type's.
       }
     }
 
-    let builtinsFor(extensions: List<String>, celGo: Boolean): Builtins throws CelDeclarationError {
-      for (let e of extensions) {
-        if (e != "kubernetes" && !isOneOf(e, knownExtensions)) { throw new CelDeclarationError("unknown extension '${e}'"); }
+    let builtinsFor(chosen: List<CelExtension>, celGoCompatible: Boolean): Builtins {
+      let extensions = new ListBuilder<Extension>();
+      var celGo = celGoCompatible;
+      for (let c of chosen) {
+        let e = extensionOf(c);
+        var again = false;
+        for (let earlier of extensions.toList()) {
+          if (earlier.name == e.name) { again = true; }
+        }
+        if (!again) {
+          extensions.add(e);
+          if (e.celGoCompatible) { celGo = true; }
+        }
       }
-      let kubernetes = isOneOf("kubernetes", extensions);
-      let on = knownExtensions.filter { (e: String): Boolean =>
-        isOneOf(e, extensions) || kubernetes && isOneOf(e, kubernetesEnvironment)
-      };
       let functions = new ListBuilder<CelFunction>();
       functions.addAll(standardFunctions);
       let codes = new MapBuilder<String, Int>();
       addStandardCodes(codes);
-      if (celGo || kubernetes) { addCelGoCodes(codes); }
-      let strings = isOneOf("strings", on);
-      if (strings) {
-        functions.addAll(stringsFunctions);
-        addStringsCodes(codes);
-      }
-      if (isOneOf("math", on)) {
-        functions.addAll(mathFunctions);
-        addMathCodes(codes);
-      }
-      if (isOneOf("lists", on)) {
-        functions.addAll(listsFunctions);
-        addListsCodes(codes, strings);
-      }
-      if (isOneOf("encoders", on)) {
-        functions.addAll(encodersFunctions);
-        addEncodersCodes(codes);
-      }
-      if (isOneOf("comprehensions", on)) {
-        functions.addAll(comprehensionsFunctions);
-        addComprehensionsCodes(codes);
-      }
-      if (isOneOf("regex", on)) {
-        functions.addAll(regexFunctions);
-        addRegexCodes(codes);
-      }
-      let network = isOneOf("network", on);
-      if (network) {
-        functions.addAll(networkFunctions);
-        addNetworkCodes(codes);
-      }
+      if (celGo) { addCelGoCodes(codes); }
       let types = new ListBuilder<CelTypeSpec>();
-      if (network) { types.addAll(networkTypes); }
-      addKubernetes(on, strings, functions, codes, types);
-      let owners = new MapBuilder<String, Extension>();
-      for (let name of on) {
-        let extension = extensionObject(name);
-        if (extension != null) {
-          for (let f of extension.functions()) {
-            functions.add(f);
-            owners.set(f.name, extension);
+      // Each name's sources, the standard library's (null) first.
+      let sources = new MapBuilder<String, ListBuilder<Extension?>>();
+      let sourceCodes = new MapBuilder<String, ListBuilder<Int>>();
+      let sourceOverloads = new MapBuilder<String, ListBuilder<List<CelOverload>>>();
+      for (let f of standardFunctions) {
+        sources.set(f.name, sourceList(null));
+        sourceCodes.set(f.name, [codes.getOr(f.name, fnNone)].toListBuilder());
+        sourceOverloads.set(f.name, [f.overloads].toListBuilder());
+      }
+      for (let e of extensions.toList()) {
+        let own = new MapBuilder<String, Int>();
+        e.addCodes(own);
+        for (let f of e.functions()) {
+          functions.add(f);
+          let code = own.getOr(f.name, fnNone);
+          let known = sources.getOr(f.name, null);
+          if (known == null) {
+            sources.set(f.name, sourceList(e));
+            sourceCodes.set(f.name, [code].toListBuilder());
+            sourceOverloads.set(f.name, [f.overloads].toListBuilder());
+          } else {
+            known.add(e);
+            (sourceCodes.get(f.name) orelse panic()).add(code);
+            (sourceOverloads.get(f.name) orelse panic()).add(f.overloads);
           }
+        }
+        types.addAll(e.types());
+      }
+      let owners = new MapBuilder<String, Extension>();
+      for (let entry of sources.toList()) {
+        let name = entry.key;
+        let from = entry.value.toList();
+        let fromCodes = (sourceCodes.get(name) orelse panic()).toList();
+        if (from.length == 1) {
+          let only = from[0];
+          if (only != null) {
+            owners.set(name, only);
+            codes.set(name, fromCodes[0]);
+          }
+        } else {
+          let overloads = (sourceOverloads.get(name) orelse panic()).toList();
+          owners.set(name, sharedFunction(from, fromCodes, overloads));
+          codes.set(name, fnNone);
         }
       }
       let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
@@ -332,20 +306,31 @@ Whether a name no variable has is a type's.
       }
       let overloads = new MapBuilder<String, List<CelOverload>>();
       for (let entry of byName.toList()) { overloads.set(entry.key, entry.value.toList()); }
-      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList(), owners.toMap())
+      let all = extensions.toList();
+      let macros = all.filter { (e: Extension): Boolean => e.hasMacros };
+      let estimators = all.filter { (e: Extension): Boolean => e.estimatesFirst }.toListBuilder();
+      estimators.addAll(all.filter { (e: Extension): Boolean => !e.estimatesFirst });
+      new Builtins(all, macros, estimators.toList(), functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList(), owners.toMap())
     }
 
-    let allBuiltins: Builtins = doPure { builtinsFor(extensionNames, false) orelse panic() };
-
-    let builtinsOf(env: CelEnv): Builtins throws CelDeclarationError {
-      let chosen = env.extensions;
-      if (chosen == null && !env.celGoCompatible) { allBuiltins } else { try builtinsFor(chosen ?? extensionNames, env.celGoCompatible) }
+    let sourceList(e: Extension?): ListBuilder<Extension?> {
+      let out = new ListBuilder<Extension?>();
+      out.add(e);
+      out
     }
 
-An environment with only `extensions`.
+The standard library's alone, the default, made once.
 
-    let extensionsEnv(extensions: List<String>, declarations: CelDeclarations? = null): CelEnv {
-      { extensions, declarations }
+    let standardBuiltins: Builtins = doPure { builtinsFor([], false) };
+
+    let builtinsOf(env: CelEnv): Builtins {
+      if (env.extensions.isEmpty && !env.celGoCompatible) { standardBuiltins } else { builtinsFor(env.extensions, env.celGoCompatible) }
+    }
+
+An environment with only the extensions `names` names.
+
+    let extensionsEnv(names: List<String>, declarations: CelDeclarations? = null): CelEnv {
+      { extensions: extensionsNamed(names) orelse panic(), declarations }
     }
 
     let runIn(source: String, env: CelEnv): String {
@@ -364,12 +349,13 @@ none, every extension's functions and macros are unknown, checked or
 not.
 
     test("choosing extensions") {
-      let strings = extensionsEnv(["strings"]);
+      let only(e: CelExtension): CelEnv { { extensions: [e] } }
+      let strings = only(stringsExtension());
       assert(runIn("'ab'.reverse()", strings) == "\"ba\"");
       assert(runIn("[1, 2].reverse()", strings) == "error(found no matching overload for 'reverse' applied to '(list)')");
-      assert(runIn("[1, 2].reverse()", extensionsEnv(["lists"])) == "[2, 1]");
-      assert(runIn("'ab'.reverse()", extensionsEnv(["lists"])) == "error(found no matching overload for 'reverse' applied to '(string)')");
-      let none = extensionsEnv([]);
+      assert(runIn("[1, 2].reverse()", only(listsExtension())) == "[2, 1]");
+      assert(runIn("'ab'.reverse()", only(listsExtension())) == "error(found no matching overload for 'reverse' applied to '(string)')");
+      let none: CelEnv = {};
       assert(runIn("'a'.charAt(0)", none) == "error(unbound function 'charAt')");
       assert(runIn("sets.contains([1], [1])", none) == "error(undeclared reference to 'sets' (in container ''))");
       assert(runIn("base64.encode(b'a')", none) == "error(undeclared reference to 'base64' (in container ''))");
@@ -377,17 +363,16 @@ not.
       assert(runIn("cel.bind(x, 1, x)", none) == "error(undeclared reference to 'cel' (in container ''))");
       assert(runIn("[1].sortBy(x, x)", none) == "error(undeclared reference to 'x' (in container ''))");
       assert(runIn("size([1]) + optional.of(1).value()", none) == "2");
-      let checking = extensionsEnv([], new CelDeclarations([], []));
+      let checking: CelEnv = { declarations: new CelDeclarations([], []) };
       assert(runIn("'a'.charAt(0)", checking) == "1:4: undeclared reference to 'charAt' (in container '')");
       assert(runIn("lists.range(2)", checking) == "1:1: undeclared reference to 'lists' (in container ''); 1:6: undeclared reference to 'range' (in container '')");
-      assert(runIn("lists.range(2)", extensionsEnv(["lists"], new CelDeclarations([], []))) == "[0, 1]");
+      assert(runIn("lists.range(2)", { extensions: [listsExtension()], declarations: new CelDeclarations([], []) }) == "[0, 1]");
       assert(runIn("regex.extract('a', 'a')", none) == "error(undeclared reference to 'regex' (in container ''))");
-      assert(runIn("regex.extract('a', 'a')", extensionsEnv(["regex"])) == "optional.of(\"a\")");
-      assert(runIn("1", extensionsEnv(["net"])) == "declaration error: unknown extension 'net'");
+      assert(runIn("regex.extract('a', 'a')", only(regexExtension())) == "optional.of(\"a\")");
       assert(runIn("ip('::1')", none) == "error(unbound function 'ip')");
       assert(runIn("net.IP", none) == "error(undeclared reference to 'net' (in container ''))");
-      assert(runIn("type(ip('::1')) == net.IP", extensionsEnv(["network"])) == "true");
-      assert(runIn("cel.block([1], cel.index(0))", extensionsEnv(["bindings"])) == "error(undeclared reference to 'cel' (in container ''))");
+      assert(runIn("type(ip('::1')) == net.IP", only(networkExtension())) == "true");
+      assert(runIn("cel.block([1], cel.index(0))", only(bindingsExtension())) == "error(undeclared reference to 'cel' (in container ''))");
     }
 
 A timestamp accessor's two overloads, in UTC and with a time zone

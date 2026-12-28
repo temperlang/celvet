@@ -420,7 +420,20 @@ default limit of 1,000 frames, with room for the caller's.
 
     let maxDepth = 100;
 
-    class Parser(private source: String, private macros: Boolean, private builtins: Builtins = allBuiltins) {
+What an [extension's](extensions.temper.md) macros ask of the parser:
+to fail at an offset, to raise the height (failing when it's too high),
+a macro's variable, a simple name, a receiver call expanded, and `e`
+with `name` bound to `value`.
+
+    interface MacroParser {
+      public failAt(message: String, offset: Int): CelSyntaxError;
+      public rise(below: Int, offset: Int): Void throws CelSyntaxError;
+      public macroVariable(v: CelExpr, offset: Int): String throws CelSyntaxError;
+      public receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError;
+      public bind(offset: Int, name: String, value: CelExpr, e: CelExpr): CelExpr;
+    }
+
+    class Parser(private source: String, private macros: Boolean, private builtins: Builtins = standardBuiltins) extends MacroParser {
       private var toks: List<Token> = [];
       private var at: Int = 0;
       private var depth: Int = 0;
@@ -468,7 +481,7 @@ The error at the next token, or at `offset`, for `throw fail(...)`.
         failAt(message, peek().offset)
       }
 
-      private failAt(message: String, offset: Int): CelSyntaxError {
+      public failAt(message: String, offset: Int): CelSyntaxError {
         syntaxError(source, message, offset)
       }
 
@@ -479,7 +492,7 @@ The error at the next token, or at `offset`, for `throw fail(...)`.
 Sets `height` for a node at `offset` over children at most `below`
 high, or fails if that's too high.
 
-      private rise(below: Int, offset: Int): Void throws CelSyntaxError {
+      public rise(below: Int, offset: Int): Void throws CelSyntaxError {
         height = below + 1;
         if (height > maxDepth) { throw failAt("expression nested too deeply", offset); }
       }
@@ -818,35 +831,26 @@ unless macros are off. `has(e.f)` becomes a test-only select.
 
 The comprehension macros, after a receiver: `e.all(x, p)`,
 `e.exists(x, p)`, `e.exists_one(x, p)`, `e.map(x, t)`,
-`e.map(x, p, t)`, and `e.filter(x, p)`, and, with that extension, the
-[two-variable](ext-comprehensions.temper.md) ones. The accumulator is
+`e.map(x, p, t)`, and `e.filter(x, p)`, after any of the
+environment's [extensions'](extensions.temper.md) macros (the
+[two-variable](ext-comprehensions.temper.md) ones,
+[`sortBy`](ext-lists.temper.md), and those in a namespace, as
+`math.greatest`), which the extension objects expand. The accumulator is
 `@result`, a name no expression can write. `below` is the greatest
 height of the target and arguments; an expansion is at most three
 levels higher than its arguments.
 
-      private receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
+      public receiverCall(offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
         let n = args.length;
+        if (macros) {
+          for (let e of builtins.macros) {
+            let expanded = try e.macro(this, offset, target, name, args, below);
+            if (expanded != null) { return expanded; }
+          }
+        }
         let space = namespaceOf(target);
         if (space != null) {
           let full = "${space}.${name}";
-          if (macros && builtins.has("math") && (full == "math.greatest" || full == "math.least")) {
-            let problem = mathMacroProblem(target.offset, name, args);
-            if (problem != null) { throw failAt(problem.message, problem.offset); }
-            try rise(below + 1, target.offset);
-            return mathMacro(target.offset, name, args);
-          }
-          if (macros && builtins.has("bindings") && full == "cel.bind" && n == 3) {
-            let problem = bindProblem(args[0]);
-            if (problem != null) { throw failAt(problem, args[0].offset); }
-            try rise(below + 1, target.offset);
-            return bind(target.offset, (args[0] as CelIdent orelse panic()).name, args[1], args[2]);
-          }
-          if (macros && builtins.has("block") && space == "cel" && isBlockMacro(name, n)) {
-            let problem = blockProblem(name, args);
-            if (problem != null) { throw failAt(problem.message, problem.offset); }
-            try rise(if (name == "block") { below } else { 0 }, target.offset);
-            return blockMacro(target.offset, name, args);
-          }
           if (builtins.isFunction(full)) {
             try rise(below, target.offset);
             return new CelCall(target.offset, null, full, args);
@@ -854,16 +858,6 @@ levels higher than its arguments.
         }
         if (macros && (name == "optMap" || name == "optFlatMap") && n == 2) {
           return try optionalMacro(offset, target, name == "optMap", args, below);
-        }
-        if (macros && name == "sortBy" && n == 2 && builtins.has("lists")) {
-          return try sortByMacro(offset, target, args, below);
-        }
-        if (macros && builtins.has("comprehensions") && isTwoVarMacro(name, n)) {
-          try rise(below + 3, offset);
-          let x = try macroVariable(args[0], offset);
-          let y = try macroVariable(args[1], offset);
-          if (x == y) { throw failAt("duplicate variable name: ${x}", offset); }
-          return twoVarMacro(offset, target, name, x, y, args.slice(2, n));
         }
         let isMacro = macros && (
           (name == "all" || name == "exists" || name == "exists_one" || name == "filter") && n == 2 ||
@@ -916,7 +910,7 @@ levels higher than its arguments.
 
 A macro's variable, a simple name.
 
-      private macroVariable(v: CelExpr, offset: Int): String throws CelSyntaxError {
+      public macroVariable(v: CelExpr, offset: Int): String throws CelSyntaxError {
         let x = when (v) {
           is CelIdent -> v.name;
           else -> "";
@@ -949,23 +943,9 @@ four levels higher than its arguments.
         if (named) { result } else { bind(offset, "@target", target, result) }
       }
 
-The [lists](ext-lists.temper.md#the-sortby-macro) extension's
-`l.sortBy(x, key)`, as cel-go expands it: `l` bound to a name no
-expression can write, sorted by `l.map(x, key)`. The expansion is at
-most five levels higher than its arguments.
-
-      private sortByMacro(offset: Int, target: CelExpr, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
-        let problem = sortByProblem(target);
-        if (problem != null) { throw failAt(problem, target.offset); }
-        let input = new CelIdent(offset, sortByInput);
-        let keys = try receiverCall(offset, input, "map", args, below);
-        try rise(below + 5, offset);
-        bind(offset, sortByInput, target, new CelCall(offset, input, "@sortByAssociatedKeys", [keys]))
-      }
-
 `e` with `name` bound to `value`.
 
-      private bind(offset: Int, name: String, value: CelExpr, e: CelExpr): CelExpr {
+      public bind(offset: Int, name: String, value: CelExpr, e: CelExpr): CelExpr {
         new CelComprehension(
           offset, "#unused", listExpr(offset, []), name, value,
           new CelLiteral(offset, celFalse), new CelIdent(offset, name), e,
@@ -977,13 +957,12 @@ The namespace `target` names, as `optional` in `optional.of(x)`, or
 null. A call of a built-in function in a namespace
 (`optional.of`, `strings.quote`, `math.abs`) is that function, whatever
 the namespace's name may mean otherwise, as cel-go resolves a
-namespaced function before a variable; and with macros,
-`math.greatest(...)` and `math.least(...)` are the
-[math](ext-math.temper.md#the-macros) extension's macros, and
-`cel.bind(x, init, e)` the [bindings](ext-bindings.temper.md)
-extension's, and `cel.block`, `cel.index`, `cel.iterVar`, and
-`cel.accuVar` the [block](ext-block.temper.md) extension's, when
-those extensions are on.
+namespaced function before a variable. Extensions' macros come first,
+among them `math.greatest(...)` and `math.least(...)`, the
+[math](ext-math.temper.md#the-macros) extension's, `cel.bind(x, init,
+e)`, the [bindings](ext-bindings.temper.md) extension's, and
+`cel.block`, `cel.index`, `cel.iterVar`, and `cel.accuVar`, the
+[block](ext-block.temper.md) extension's.
 
     let namespaceOf(target: CelExpr): String? {
       when (target) {

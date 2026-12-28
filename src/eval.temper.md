@@ -14,12 +14,10 @@ whether `has`, `all`, `exists`, `exists_one`, `map`, and `filter`
 expand as `macros` or stay plain calls, the
 [`declarations`](declarations.temper.md) to check against, if any, and
 the `costLimit` past which evaluation stops (see
-[cost](cost.temper.md)), if any, and the
-[`extensions`](standard.temper.md#extensions) to enable, by name
-(`"strings"`, `"math"`, `"lists"`, `"sets"`, `"encoders"`,
-`"bindings"`, `"comprehensions"`, `"regex"`, `"block"`, and
-`"network"`), or null, the default, for all, and whether to be
-[`celGoCompatible`](#cel-go-compatibility). It's a property bag,
+[cost](cost.temper.md)), if any, the
+[`extensions`](extensions.temper.md) it brings in (none by default,
+so the standard library alone, as cel-go's default is), and whether
+to be [`celGoCompatible`](#cel-go-compatibility). It's a property bag,
 written `{ container: "com.example" }`.
 
     export class CelEnv(
@@ -27,7 +25,7 @@ written `{ container: "com.example" }`.
       public macros: Boolean = true,
       public declarations: CelDeclarations? = null,
       public costLimit: Int? = null,
-      public extensions: List<String>? = null,
+      public extensions: List<CelExtension> = [],
       public celGoCompatible: Boolean = false,
     ) {}
 
@@ -51,7 +49,7 @@ cel-go and cel-java do, so hosts never mistake an error for a value.
 The parsed tree and its [plan](plan.temper.md) are private fields, so
 their types stay out of the public API. The plan is made once, with
 the program, and with it its literal patterns (of `matches` and the
-regex extension), so that
+extensions that take them), so that
 running it doesn't. The constructor is private,
 and takes only public types (the source and environment), since C#
 makes Temper's private constructors public; once Temper's C# backend
@@ -74,7 +72,7 @@ keeps them private, it could take the parsed tree.
       private builtins: Builtins;
 
       private constructor(source: String, env: CelEnv): Void throws CelvetError {
-        let builtins = try builtinsOf(env);
+        let builtins = builtinsOf(env);
         let parsed = try new Parser(source, env.macros, builtins).parseAll();
         let declarations = env.declarations;
         let used = new MapBuilder<String, Boolean>();
@@ -142,7 +140,7 @@ keeps them private, it could take the parsed tree.
 Celvet follows the CEL language definition and its conformance suite,
 as cel-cpp and cel-java do. Where cel-go, which Kubernetes runs,
 differs, `celGoCompatible: true` does as cel-go does, and
-`extensions` with `"kubernetes"` turns it on. It changes:
+Kubernetes' environment (`kubernetesExtensions()`) turns it on. It changes:
 
 - `duration.getMilliseconds()`: the whole duration in milliseconds
   (`1234` for `duration('1.234s')`), not only the part under a second
@@ -575,9 +573,14 @@ evaluation throws.
       do { program.evaluate(vars).toString() } catch (e) { "error(${e.message})" }
     }
 
+A program's text as it runs with cel-go's extensions, as most tests
+here have it.
+
+    let celGoEnv(): CelEnv { { extensions: celGoExtensions() } }
+
     let run(source: String): String {
       do {
-        outcome(CelProgram.compile(source), noVars)
+        outcome(CelProgram.compile(source, celGoEnv()), noVars)
       } catch (e) {
         when (e) {
           is CelSyntaxError -> "syntax error at ${e.offset.toString()}: ${e.message}";

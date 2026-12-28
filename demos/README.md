@@ -13,13 +13,14 @@ or the error:
   division by zero, a bad RE2 pattern), while `||` and `&&` absorb
   errors inside the expression;
 - `has()`, the macros (`all`, `exists`, `exists_one`, `map`, and
-  `filter`), string functions, conversions, and `matches` and
-  `regex.extract` with RE2 patterns;
+  `filter`), string functions, conversions, and `matches` with RE2
+  patterns;
 - optional values: `langs.?de.orValue('-')`, optional list
   elements, and `optMap`;
-- the extensions: `format`, `join`, `upperAscii`,
-  `math.greatest`, a bit shift, `sortBy`, `base64.encode`, and a
-  CIDR range and an IPv6 address;
+- the extensions, which an environment brings in (here
+  `allExtensions()`): `format`, `join`, `upperAscii`,
+  `math.greatest`, a bit shift, `sortBy`, `base64.encode`, a CIDR
+  range and an IPv6 address, and `regex.extract`;
 - timestamps and durations, with arithmetic, a fixed-offset time
   zone, and their text;
 - JSON in and out: plain JSON text, read with Temper's `std/json`,

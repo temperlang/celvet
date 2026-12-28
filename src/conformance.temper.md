@@ -73,7 +73,7 @@ string when all pass.
 
     let runOnce(c: ConformanceCase, vars: Mapped<String, CelValue>, declarations: CelDeclarations?): String {
       let program = do {
-        CelProgram.compile(c.expr, { container: c.container, macros: c.macros, declarations })
+        CelProgram.compile(c.expr, { container: c.container, macros: c.macros, declarations, extensions: celGoExtensions() })
       } catch (e) {
         return if (c.expectError) { "" } else { "${describe(e)} in ${c.expr}" };
       };

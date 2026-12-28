@@ -37,6 +37,28 @@ pattern is invalid. The suite's cases keep to them.
     let { Capture, Match, Or, RegexNode, Repeat, Sequence } = import("std/regex");
     let { compileRe2Captures } = import("../deps/temper-regex-parser/re2");
 
+## The extension
+
+An [extension object](extensions.temper.md), which `regexExtension()`
+gives.
+
+    export let regexExtension(): CelExtension { new RegexExtension() }
+
+    class RegexExtension extends Extension {
+      public get name(): String { "regex" }
+      public functions(): List<CelFunction> { regexFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addRegexCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { regexFunction(code, name, args, pattern) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { regexCost(code, args, result) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { regexEstimate(name, args) }
+
+The pattern, each function's second argument, compiles with the
+program when it's a literal, its groups capturing.
+
+      public patternArgument(code: Int, member: Boolean, count: Int): Int { if (!member && count >= 2) { 1 } else { -1 } }
+      public compile(source: String): Pattern { compileCaptures(source) }
+    }
+
 ## Functions
 
 `compiled` is the pattern, compiled with the program when it's a
@@ -224,14 +246,16 @@ it compiles once when it's a literal.
 
 For the [checker](checker.temper.md), with cel-go's overload ids.
 
-    let regexFunctions: List<CelFunction> = [
-      fun("regex.extract", [ov("regex_extract_string_string", [tString, tString], CelTypeSpec.optionalOf(tString))]),
-      fun("regex.extractAll", [ov("regex_extractAll_string_string", [tString, tString], CelTypeSpec.listOf(tString))]),
-      fun("regex.replace", [
-        ov("regex_replace_string_string_string", [tString, tString, tString], tString),
-        ov("regex_replace_string_string_string_int", [tString, tString, tString, tInt], tString),
-      ]),
-    ];
+    let regexFunctions(): List<CelFunction> {
+      [
+        fun("regex.extract", [ov("regex_extract_string_string", [tString, tString], CelTypeSpec.optionalOf(tString))]),
+        fun("regex.extractAll", [ov("regex_extractAll_string_string", [tString, tString], CelTypeSpec.listOf(tString))]),
+        fun("regex.replace", [
+          ov("regex_replace_string_string_string", [tString, tString, tString], tString),
+          ov("regex_replace_string_string_string_int", [tString, tString, tString, tInt], tString),
+        ]),
+      ]
+    }
 
 ## Costs
 

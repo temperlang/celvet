@@ -26,8 +26,13 @@ without hyphens, in either case; `byte`, base64 with padding; `date`,
 and a time, as kube-openapi checks it. Formats are equal by name. A
 host passes one as a `CelFormat` of its name.
 
-    export class CelFormat(public name: String) extends CelValue {
-      public toString(): String { celText(this) }
+It's an [opaque value](values.temper.md#opaque-values), written
+`format.uri()` and so on.
+
+    export class CelFormat(public name: String) extends CelOpaque {
+      public get typeName(): String { formatTypeName }
+      public equals(other: CelValue): Boolean { other is CelFormat && name == (other as CelFormat orelse panic()).name }
+      public toString(): String { "format.${name}()" }
     }
 
     let formatTypeName = "kubernetes.NamedFormat";
@@ -51,6 +56,27 @@ for costs.
         "byte" -> 84;
         else -> 71;
       }
+    }
+
+## The extension
+
+An [extension object](extensions.temper.md), which
+`kubernetesFormatExtension()` gives; Kubernetes' estimates come before
+cel-go's.
+
+    export let kubernetesFormatExtension(): CelExtension { new K8sFormatExtension() }
+
+    class K8sFormatExtension extends Extension {
+      public get name(): String { "kubernetes.format" }
+      public get estimatesFirst(): Boolean { true }
+      public functions(): List<CelFunction> { k8sFormatFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addK8sFormatCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { k8sFormatFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { k8sFormatCost(code, args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
+        if (name == "_==_") { k8sEqualsEstimate(args, formatTypeName) } else { k8sFormatEstimate(name, args) }
+      }
+      public types(): List<CelTypeSpec> { [tFormat] }
     }
 
 ## Functions
@@ -386,13 +412,13 @@ The codes of the library's functions, which the
 For the [checker](checker.temper.md), with Kubernetes' overload ids,
 and the type's name, `kubernetes.NamedFormat`, as a type value.
 
-    let k8sFormatFunctions: List<CelFunction> = doPure {
+    let k8sFormatFunctions(): List<CelFunction> {
       let out = new ListBuilder<CelFunction>();
       out.add(fun("format.named", [ov("format-named", [tString], CelTypeSpec.optionalOf(tFormat))]));
       out.add(fun("validate", [member("format-validate", [tFormat, tString], CelTypeSpec.optionalOf(CelTypeSpec.listOf(tString)))]));
       for (let name of formatNames) { out.add(fun("format.${name}", [ov("format.${name}", [], tFormat)])); }
       out.toList()
-    };
+    }
 
 ## Costs
 

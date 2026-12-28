@@ -144,6 +144,29 @@ The slot a name is, as `@index7` is 7, or -1.
       if (digits > 6) { value } else { -1 }
     }
 
+## The extension
+
+An [extension object](extensions.temper.md), which `blockExtension()`
+gives.
+
+    export let blockExtension(): CelExtension { new BlockExtension() }
+
+    class BlockExtension extends Extension {
+      public get name(): String { "block" }
+      public functions(): List<CelFunction> { [] }
+      public addCodes(codes: MapBuilder<String, Int>): Void {}
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { noOverload(name, args) }
+      public get hasMacros(): Boolean { true }
+
+      public macro(parser: MacroParser, offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr? throws CelSyntaxError {
+        if (namespaceOf(target) != "cel" || !isBlockMacro(name, args.length)) { return null; }
+        let problem = blockProblem(name, args);
+        if (problem != null) { throw parser.failAt(problem.message, problem.offset); }
+        try parser.rise(if (name == "block") { below } else { 0 }, target.offset);
+        blockMacro(target.offset, name, args)
+      }
+    }
+
 ## Tests
 
 Beside the conformance suite's `block_ext` cases.

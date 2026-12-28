@@ -30,11 +30,37 @@ out: cel-go's check that a
 variable isn't named `__result__`, its old accumulator's name, since
 Celvet's accumulator is `@result`, a name no expression can write.
 
+## The extension
+
+An [extension object](extensions.temper.md), which `comprehensionsExtension()`
+gives.
+
+    export let comprehensionsExtension(): CelExtension { new ComprehensionsExtension() }
+
+    class ComprehensionsExtension extends Extension {
+      public get name(): String { "comprehensions" }
+      public functions(): List<CelFunction> { comprehensionsFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addComprehensionsCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { comprehensionsFunction(code, name, args) }
+      public get hasMacros(): Boolean { true }
+
+      public macro(parser: MacroParser, offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr? throws CelSyntaxError {
+        let n = args.length;
+        if (!isTwoVarMacro(name, n)) { return null; }
+        try parser.rise(below + 3, offset);
+        let x = try parser.macroVariable(args[0], offset);
+        let y = try parser.macroVariable(args[1], offset);
+        if (x == y) { throw parser.failAt("duplicate variable name: ${x}", offset); }
+        twoVarMacro(offset, target, name, x, y, args.slice(2, n))
+      }
+    }
+
 ## The macros
 
 The expansion of `target.name(x, y, args...)` with `args` after the
 two variables, or null when `name` with that many arguments isn't one
-of these macros. The parser checks the variables and the height.
+of these macros. The extension object checks the variables and the
+height.
 
     let isTwoVarMacro(name: String, n: Int): Boolean {
       (n == 3 && (name == "all" || name == "exists" || name == "existsOne" || name == "exists_one")) ||
@@ -138,12 +164,14 @@ The code of the extension's function, which the
 
 For the [checker](checker.temper.md), with cel-go's overload ids.
 
-    let comprehensionsFunctions: List<CelFunction> = [
-      fun(mapInsert, [
-        ov("@mapInsert_map_key_value", [mapOfAB, tA, tB], mapOfAB),
-        ov("@mapInsert_map_map", [mapOfAB, mapOfAB], mapOfAB),
-      ]),
-    ];
+    let comprehensionsFunctions(): List<CelFunction> {
+      [
+        fun(mapInsert, [
+          ov("@mapInsert_map_key_value", [mapOfAB, tA, tB], mapOfAB),
+          ov("@mapInsert_map_map", [mapOfAB, mapOfAB], mapOfAB),
+        ]),
+      ]
+    }
 
 ## Tests
 

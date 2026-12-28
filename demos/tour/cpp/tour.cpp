@@ -149,14 +149,17 @@ int main() {
   run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
   run("name.matches('(?i)^ADA$')", ada);
   run("name.matches('[')", ada);
-  run("regex.extract('release-1.2', '-([0-9.]+)$')", ada);
 
   std::cout << "\n== Extensions\n";
-  run("'%s is %d, scoring %.2f'.format([name, age, score])", ada);
-  run("tags.join(' & ').upperAscii()", ada);
-  run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada);
-  run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada);
-  run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", ada);
+  // Extensions come in by the environment, CelEnv's fifth setting: here
+  // every one of them.
+  auto extended = celvet::CelEnv::make(nullptr, nullptr, nullptr, nullptr, celvet::allExtensions());
+  run("'%s is %d, scoring %.2f'.format([name, age, score])", ada, extended);
+  run("tags.join(' & ').upperAscii()", ada, extended);
+  run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada, extended);
+  run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada, extended);
+  run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", ada, extended);
+  run("regex.extract('release-1.2', '-([0-9.]+)$')", ada, extended);
 
   std::cout << "\n== Timestamps and durations\n";
   run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')", ada);

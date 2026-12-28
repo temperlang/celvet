@@ -23,17 +23,17 @@
  */
 
 /**
- * Compiles an expression, as `CelProgram.compile` does, giving the
- * program, or the syntax error as a result.
+ * Compiles an expression, as `CelProgram.compile` does, with every
+ * extension, giving the program, or the syntax error as a result.
  *
  * @param {Celvet} celvet
  * @param {string} source
  * @returns {{ program: any } | { error: Result }}
  */
 export function compile(celvet, source) {
-  const { CelProgram, CelSyntaxError } = celvet;
+  const { CelEnv, CelProgram, CelSyntaxError, allExtensions } = celvet;
   try {
-    return { program: CelProgram.compile(source) };
+    return { program: CelProgram.compile(source, CelEnv.new({ extensions: allExtensions() })) };
   } catch (error) {
     if (!(error instanceof CelSyntaxError)) throw error;
     const { message, offset } = /** @type {{ message: string, offset: number }} */ (error);

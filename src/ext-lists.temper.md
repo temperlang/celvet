@@ -44,12 +44,11 @@ comes first.
       if (code == fnListsRange) {
         return if (n == 1 && a is CelInt) { listsRange(a.value) } else { noOverload(name, args) };
       }
-      if (code == fnReverseEither && a is CelString) { return stringsFunction(fnReverse, name, args); }
       if (!(a is CelList)) { return noOverload(name, args); }
       let items = (a as CelList orelse panic()).items;
       if (n == 1) {
         return when (code) {
-          fnListReverse, fnReverseEither -> reverseList(items);
+          fnListReverse -> reverseList(items);
           fnDistinct -> distinct(items);
           fnSort -> sortByKeys(a, items);
           fnFlatten -> flattened(items, 1i64);
@@ -70,9 +69,7 @@ comes first.
     }
 
 The codes of the extension's functions, from fnListSlice to
-fnReverseEither, which the [planner](plan.temper.md) looks up by
-name. With the strings extension on too, `reverse` is
-fnReverseEither, which takes a string or a list.
+fnDistinct, which the [planner](plan.temper.md) looks up by name.
 
     let fnListSlice = 300;
     let fnFlatten = 301;
@@ -81,15 +78,14 @@ fnReverseEither, which takes a string or a list.
     let fnListsRange = 304;
     let fnListReverse = 305;
     let fnDistinct = 306;
-    let fnReverseEither = 307;
 
-    let addListsCodes(codes: MapBuilder<String, Int>, withStrings: Boolean): Void {
+    let addListsCodes(codes: MapBuilder<String, Int>): Void {
       codes.set("slice", fnListSlice);
       codes.set("flatten", fnFlatten);
       codes.set("sort", fnSort);
       codes.set("@sortByAssociatedKeys", fnSortByKeys);
       codes.set("lists.range", fnListsRange);
-      codes.set("reverse", if (withStrings) { fnReverseEither } else { fnListReverse });
+      codes.set("reverse", fnListReverse);
       codes.set("distinct", fnDistinct);
     }
 
@@ -186,24 +182,57 @@ For the [checker](checker.temper.md), with cel-go's overload ids.
 `sort` and `@sortByAssociatedKeys` have an overload for each type
 that orders.
 
-    let listsFunctions: List<CelFunction> = [
-      fun("slice", [member("list_slice", [listOfA, tInt, tInt], listOfA)]),
-      fun("flatten", [
-        member("list_flatten", [CelTypeSpec.listOf(listOfA)], listOfA),
-        member("list_flatten_int", [CelTypeSpec.listOf(tDyn), tInt], CelTypeSpec.listOf(tDyn)),
-      ]),
-      fun("sort", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
-        member("list_${t.name}_sort", [CelTypeSpec.listOf(t)], CelTypeSpec.listOf(t))
-      }),
-      fun("@sortByAssociatedKeys", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
-        member("list_${t.name}_sortByAssociatedKeys", [listOfA, CelTypeSpec.listOf(t)], listOfA)
-      }),
-      fun("lists.range", [ov("lists_range", [tInt], CelTypeSpec.listOf(tInt))]),
-      fun("reverse", [member("list_reverse", [listOfA], listOfA)]),
-      fun("distinct", [member("list_distinct", [listOfA], listOfA)]),
-    ];
+    let listsFunctions(): List<CelFunction> {
+      [
+        fun("slice", [member("list_slice", [listOfA, tInt, tInt], listOfA)]),
+        fun("flatten", [
+          member("list_flatten", [CelTypeSpec.listOf(listOfA)], listOfA),
+          member("list_flatten_int", [CelTypeSpec.listOf(tDyn), tInt], CelTypeSpec.listOf(tDyn)),
+        ]),
+        fun("sort", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
+          member("list_${t.name}_sort", [CelTypeSpec.listOf(t)], CelTypeSpec.listOf(t))
+        }),
+        fun("@sortByAssociatedKeys", sortableSpecs().map { (t: CelTypeSpec): CelOverload =>
+          member("list_${t.name}_sortByAssociatedKeys", [listOfA, CelTypeSpec.listOf(t)], listOfA)
+        }),
+        fun("lists.range", [ov("lists_range", [tInt], CelTypeSpec.listOf(tInt))]),
+        fun("reverse", [member("list_reverse", [listOfA], listOfA)]),
+        fun("distinct", [member("list_distinct", [listOfA], listOfA)]),
+      ]
+    }
 
     let sortableSpecs(): List<CelTypeSpec> { [tInt, tUint, tDouble, tBool, tDuration, tTimestamp, tString, tBytes] }
+
+## The extension
+
+An [extension object](extensions.temper.md), which `listsExtension()`
+gives.
+
+    export let listsExtension(): CelExtension { new ListsExtension() }
+
+    class ListsExtension extends Extension {
+      public get name(): String { "lists" }
+      public functions(): List<CelFunction> { listsFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addListsCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { listsFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { listsCost(code, args, result) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { listsEstimate(name, args, literals) }
+      public get hasMacros(): Boolean { true }
+
+`l.sortBy(x, key)`, as cel-go expands it: `l` bound to a name no
+expression can write, sorted by `l.map(x, key)`. The expansion is at
+most five levels higher than its arguments.
+
+      public macro(parser: MacroParser, offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr? throws CelSyntaxError {
+        if (name != "sortBy" || args.length != 2) { return null; }
+        let problem = sortByProblem(target);
+        if (problem != null) { throw parser.failAt(problem, target.offset); }
+        let input = new CelIdent(offset, sortByInput);
+        let keys = try parser.receiverCall(offset, input, "map", args, below);
+        try parser.rise(below + 5, offset);
+        parser.bind(offset, sortByInput, target, new CelCall(offset, input, "@sortByAssociatedKeys", [keys]))
+      }
+    }
 
 ## The sortBy macro
 
@@ -235,7 +264,6 @@ up once.
     let listsCost(code: Int, args: List<CelValue>, result: CelValue): Int {
       if (args.isEmpty) { return 1; }
       let a = args[0];
-      if (code == fnReverseEither && a is CelString) { return stringsCost(fnReverse, args, result); }
       let cost = when (code) {
         fnDistinct -> 11.0 + squareCost(sizeOf(a), 21.0);
         fnSort -> 11.0 + squareCost(sizeOf(a), compareFactor(a));
@@ -261,12 +289,12 @@ first item, as cel-go's tracker has it, and 2 for the rest, in tenths.
 Estimates use the same model over the arguments' size ranges, with
 the value of a literal argument where there is one (`literals`, the
 target's first); null for a function that isn't the extension's, and
-for a `reverse` that may be the strings extension's.
+for a string's `reverse`.
 `flatten` of anything but a literal is bounded only for a depth of 0
 or 1, where cel-go also follows the levels' types; a `sort`'s items
 of unknown type may be strings.
 
-    let listsEstimate(name: String, args: List<Estimate>, literals: List<CelValue?>, withStrings: Boolean): Estimate? {
+    let listsEstimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
       if (args.isEmpty) { return null; }
       let t = args[0];
       let item = minOf(t.itemMaxSize, unboundedFloat);
@@ -291,7 +319,7 @@ of unknown type may be strings.
             new Estimate(11.0, unboundedFloat, 0.0, unboundedFloat, type, 1.0)
           }
         }
-        "reverse" -> if (isKnown(t.type, ["string"]) || withStrings && !isKnown(t.type, ["list"])) { null } else {
+        "reverse" -> if (isKnown(t.type, ["string"])) { null } else {
           new Estimate(11.0 + t.minSize, plusCost(11.0, t.maxSize), t.minSize, t.maxSize, t.type, t.itemMaxSize)
         };
         "distinct" -> new Estimate(

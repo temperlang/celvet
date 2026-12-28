@@ -121,15 +121,17 @@ public class Tour {
         run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", ada);
         run("name.matches('(?i)^ADA$')", ada);
         run("name.matches('[')", ada);
-        run("regex.extract('release-1.2', '-([0-9.]+)$')", ada);
 
         System.out.println();
         System.out.println("== Extensions");
-        run("'%s is %d, scoring %.2f'.format([name, age, score])", ada);
-        run("tags.join(' & ').upperAscii()", ada);
-        run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada);
-        run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada);
-        run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", ada);
+        // Extensions come in by the environment: here every one of them.
+        CelEnv extended = new CelEnv.Builder().extensions(CelvetGlobal.allExtensions()).build();
+        run("'%s is %d, scoring %.2f'.format([name, age, score])", ada, extended);
+        run("tags.join(' & ').upperAscii()", ada, extended);
+        run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", ada, extended);
+        run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", ada, extended);
+        run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", ada, extended);
+        run("regex.extract('release-1.2', '-([0-9.]+)$')", ada, extended);
 
         System.out.println();
         System.out.println("== Timestamps and durations");

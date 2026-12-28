@@ -179,6 +179,31 @@ name.
       codes.set("math.bitShiftRight", fnMathBitShiftRight);
     }
 
+## The extension
+
+An [extension object](extensions.temper.md), which `mathExtension()`
+gives.
+
+    export let mathExtension(): CelExtension { new MathExtension() }
+
+    class MathExtension extends Extension {
+      public get name(): String { "math" }
+      public functions(): List<CelFunction> { mathFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addMathCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { mathFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { mathCost(code, args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { mathEstimate(name, args) }
+      public get hasMacros(): Boolean { true }
+
+      public macro(parser: MacroParser, offset: Int, target: CelExpr, name: String, args: List<CelExpr>, below: Int): CelExpr? throws CelSyntaxError {
+        if (namespaceOf(target) != "math" || name != "greatest" && name != "least") { return null; }
+        let problem = mathMacroProblem(target.offset, name, args);
+        if (problem != null) { throw parser.failAt(problem.message, problem.offset); }
+        try parser.rise(below + 1, target.offset);
+        mathMacro(target.offset, name, args)
+      }
+    }
+
 ## The macros
 
 `math.greatest(...)` and `math.least(...)` as cel-go expands them.
@@ -255,42 +280,44 @@ For the [checker](checker.temper.md), with cel-go's overload ids.
 `math.@max` and `math.@min` of two numbers of different types give
 `dyn`, since either may win.
 
-    let mathFunctions: List<CelFunction> = [
-      fun("math.@max", extremes("max")),
-      fun("math.@min", extremes("min")),
-      fun("math.ceil", [ov("math_ceil_double", [tDouble], tDouble)]),
-      fun("math.floor", [ov("math_floor_double", [tDouble], tDouble)]),
-      fun("math.round", [ov("math_round_double", [tDouble], tDouble)]),
-      fun("math.trunc", [ov("math_trunc_double", [tDouble], tDouble)]),
-      fun("math.isInf", [ov("math_isInf_double", [tDouble], tBool)]),
-      fun("math.isNaN", [ov("math_isNaN_double", [tDouble], tBool)]),
-      fun("math.isFinite", [ov("math_isFinite_double", [tDouble], tBool)]),
-      fun("math.abs", [
-        ov("math_abs_double", [tDouble], tDouble),
-        ov("math_abs_int", [tInt], tInt),
-        ov("math_abs_uint", [tUint], tUint),
-      ]),
-      fun("math.sign", [
-        ov("math_sign_double", [tDouble], tDouble),
-        ov("math_sign_int", [tInt], tInt),
-        ov("math_sign_uint", [tUint], tUint),
-      ]),
-      fun("math.bitAnd", bitPairs("bitAnd")),
-      fun("math.bitOr", bitPairs("bitOr")),
-      fun("math.bitXor", bitPairs("bitXor")),
-      fun("math.bitNot", [
-        ov("math_bitNot_int_int", [tInt], tInt),
-        ov("math_bitNot_uint_uint", [tUint], tUint),
-      ]),
-      fun("math.bitShiftLeft", [
-        ov("math_bitShiftLeft_int_int", [tInt, tInt], tInt),
-        ov("math_bitShiftLeft_uint_int", [tUint, tInt], tUint),
-      ]),
-      fun("math.bitShiftRight", [
-        ov("math_bitShiftRight_int_int", [tInt, tInt], tInt),
-        ov("math_bitShiftRight_uint_int", [tUint, tInt], tUint),
-      ]),
-    ];
+    let mathFunctions(): List<CelFunction> {
+      [
+        fun("math.@max", extremes("max")),
+        fun("math.@min", extremes("min")),
+        fun("math.ceil", [ov("math_ceil_double", [tDouble], tDouble)]),
+        fun("math.floor", [ov("math_floor_double", [tDouble], tDouble)]),
+        fun("math.round", [ov("math_round_double", [tDouble], tDouble)]),
+        fun("math.trunc", [ov("math_trunc_double", [tDouble], tDouble)]),
+        fun("math.isInf", [ov("math_isInf_double", [tDouble], tBool)]),
+        fun("math.isNaN", [ov("math_isNaN_double", [tDouble], tBool)]),
+        fun("math.isFinite", [ov("math_isFinite_double", [tDouble], tBool)]),
+        fun("math.abs", [
+          ov("math_abs_double", [tDouble], tDouble),
+          ov("math_abs_int", [tInt], tInt),
+          ov("math_abs_uint", [tUint], tUint),
+        ]),
+        fun("math.sign", [
+          ov("math_sign_double", [tDouble], tDouble),
+          ov("math_sign_int", [tInt], tInt),
+          ov("math_sign_uint", [tUint], tUint),
+        ]),
+        fun("math.bitAnd", bitPairs("bitAnd")),
+        fun("math.bitOr", bitPairs("bitOr")),
+        fun("math.bitXor", bitPairs("bitXor")),
+        fun("math.bitNot", [
+          ov("math_bitNot_int_int", [tInt], tInt),
+          ov("math_bitNot_uint_uint", [tUint], tUint),
+        ]),
+        fun("math.bitShiftLeft", [
+          ov("math_bitShiftLeft_int_int", [tInt, tInt], tInt),
+          ov("math_bitShiftLeft_uint_int", [tUint, tInt], tUint),
+        ]),
+        fun("math.bitShiftRight", [
+          ov("math_bitShiftRight_int_int", [tInt, tInt], tInt),
+          ov("math_bitShiftRight_uint_int", [tUint, tInt], tUint),
+        ]),
+      ]
+    }
 
 `math_@max_double` and the rest: one number, two of the same or
 different types, or a list.
@@ -359,7 +386,7 @@ With macros off, `math.greatest` is no function, as in cel-go, so
 `math` is read as a variable; the other functions still work.
 
     test("math without macros") {
-      let env: CelEnv = { macros: false };
+      let env: CelEnv = { macros: false, extensions: [mathExtension()] };
       assert(outcome(CelProgram.compile("math.abs(-1)", env) orelse panic(), noVars) == "1");
       assert(outcome(CelProgram.compile("math.greatest(1, 2)", env) orelse panic(), noVars) == "error(undeclared reference to 'math' (in container ''))");
     }

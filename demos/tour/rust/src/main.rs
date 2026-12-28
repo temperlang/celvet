@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use celvet::builders::{CelDeclarationsBuilder, CelEnvBuilder, CelFunctionBuilder, CelOverloadBuilder, CelVariableBuilder};
 use celvet::{
-    cel_from_json, cel_null, cel_string_list, cel_string_map, cel_to_json, CelBool, CelDouble, CelEnv, CelImplementation, CelInt,
+    all_extensions, cel_from_json, cel_null, cel_string_list, cel_string_map, cel_to_json, CelBool, CelDouble, CelEnv, CelImplementation, CelInt,
     CelProgram, CelString, CelTypeSpec, CelValue, CelvetError,
 };
 use temper_core::{cast, Map, Mapped};
@@ -140,15 +140,17 @@ fn main() {
     run("'release-1.2'.matches('^release-[0-9]+[.][0-9]+$')", &ada, None);
     run("name.matches('(?i)^ADA$')", &ada, None);
     run("name.matches('[')", &ada, None);
-    run("regex.extract('release-1.2', '-([0-9.]+)$')", &ada, None);
 
     println!();
     println!("== Extensions");
-    run("'%s is %d, scoring %.2f'.format([name, age, score])", &ada, None);
-    run("tags.join(' & ').upperAscii()", &ada, None);
-    run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", &ada, None);
-    run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", &ada, None);
-    run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", &ada, None);
+    // Extensions come in by the environment: here every one of them.
+    let extended = CelEnvBuilder {}.options().extensions(all_extensions()).build();
+    run("'%s is %d, scoring %.2f'.format([name, age, score])", &ada, Some(extended.clone()));
+    run("tags.join(' & ').upperAscii()", &ada, Some(extended.clone()));
+    run("math.greatest(age, 40) + math.bitShiftLeft(1, 3)", &ada, Some(extended.clone()));
+    run("tags.sortBy(t, size(t)).map(t, base64.encode(bytes(t)))", &ada, Some(extended.clone()));
+    run("[cidr('10.0.0.0/8').containsIP('10.1.2.3'), ip('2001:DB8::0:1')]", &ada, Some(extended.clone()));
+    run("regex.extract('release-1.2', '-([0-9.]+)$')", &ada, Some(extended));
 
     println!();
     println!("== Timestamps and durations");

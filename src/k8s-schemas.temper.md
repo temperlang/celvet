@@ -16,7 +16,7 @@ NOTICE.)
 let schema = CelSchema.fromJson(parseJson(crdSchemaText));
 let env: CelEnv = {
   declarations: new CelDeclarations([new CelVariable("self", schema.type)]),
-  extensions: ["kubernetes"],
+  extensions: kubernetesExtensions(),
 };
 let rule = CelProgram.compile("self.minReplicas <= self.maxReplicas", env);
 let vars = new MapBuilder<String, CelValue>();
@@ -635,7 +635,7 @@ An environment for rules on data of `schema`, as Kubernetes compiles
 them: `self` of its type, with Kubernetes' libraries.
 
     let ruleEnv(schema: CelSchema): CelEnv {
-      { declarations: new CelDeclarations([new CelVariable("self", schema.type)]), extensions: ["kubernetes"] }
+      { declarations: new CelDeclarations([new CelVariable("self", schema.type)]), extensions: kubernetesExtensions() }
     }
 
     let ruleOutcome(schema: CelSchema, data: String, rule: String): String {

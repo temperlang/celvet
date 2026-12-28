@@ -15,6 +15,25 @@ them, by Go's rules for empty ones. A literal pattern compiles once,
 with the program; one that isn't valid RE2 is an evaluation error, as
 for `matches`, where Kubernetes makes a literal one a compile error.
 
+## The extension
+
+An [extension object](extensions.temper.md), which
+`kubernetesRegexExtension()` gives; Kubernetes' estimates come before
+cel-go's.
+
+    export let kubernetesRegexExtension(): CelExtension { new K8sRegexExtension() }
+
+    class K8sRegexExtension extends Extension {
+      public get name(): String { "kubernetes.regex" }
+      public get estimatesFirst(): Boolean { true }
+      public functions(): List<CelFunction> { k8sRegexFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addK8sRegexCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { k8sRegexFunction(code, name, args, pattern) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { k8sRegexCost(args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { k8sRegexEstimate(name, args) }
+      public patternArgument(code: Int, member: Boolean, count: Int): Int { if (member && count >= 2) { 1 } else { -1 } }
+    }
+
 ## Functions
 
     let k8sRegexFunction(code: Int, name: String, args: List<CelValue>, compiled: Pattern?): CelValue {
@@ -54,13 +73,15 @@ literal.
 
 For the [checker](checker.temper.md), with Kubernetes' overload ids.
 
-    let k8sRegexFunctions: List<CelFunction> = [
-      fun("find", [member("string_find_string", [tString, tString], tString)]),
-      fun("findAll", [
-        member("string_find_all_string", [tString, tString], CelTypeSpec.listOf(tString)),
-        member("string_find_all_string_int", [tString, tString, tInt], CelTypeSpec.listOf(tString)),
-      ]),
-    ];
+    let k8sRegexFunctions(): List<CelFunction> {
+      [
+        fun("find", [member("string_find_string", [tString, tString], tString)]),
+        fun("findAll", [
+          member("string_find_all_string", [tString, tString], CelTypeSpec.listOf(tString)),
+          member("string_find_all_string_int", [tString, tString, tInt], CelTypeSpec.listOf(tString)),
+        ]),
+      ]
+    }
 
 ## Costs
 

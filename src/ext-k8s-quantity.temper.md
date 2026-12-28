@@ -39,8 +39,9 @@ A quantity is Kubernetes' representation of it: its `text`, as
 Kubernetes writes it (`String()`), its `format` (`DecimalSI`,
 `BinarySI`, or `DecimalExponent`), and its value, `unscaled` (decimal
 digits, maybe with a `-`) times 10 to the `scale`, held `big` (as an
-`inf.Dec`) or not (as an `int64`). Hosts make one from text with
-`celQuantity`.
+`inf.Dec`) or not (as an `int64`), an
+[opaque value](values.temper.md#opaque-values), written
+`quantity("...")`. Hosts make one from text with `celQuantity`.
 
     export class CelQuantity(
       public text: String,
@@ -48,8 +49,10 @@ digits, maybe with a `-`) times 10 to the `scale`, held `big` (as an
       public unscaled: String,
       public scale: Int,
       public big: Boolean,
-    ) extends CelValue {
-      public toString(): String { celText(this) }
+    ) extends CelOpaque {
+      public get typeName(): String { quantityTypeName }
+      public equals(other: CelValue): Boolean { other is CelQuantity && quantityEquals(this, other as CelQuantity orelse panic()) }
+      public toString(): String { "quantity(${celText(new CelString(text))})" }
     }
 
     let quantityTypeName = "kubernetes.Quantity";
@@ -60,6 +63,27 @@ The quantity `text` is, or an error saying why it isn't one.
     export let celQuantity(text: String): CelValue {
       let read = parseQuantity(text);
       if (read is QuantityProblem) { new CelError((read as QuantityProblem orelse panic()).message) } else { quantityValue(read as QuantityState orelse panic()) }
+    }
+
+## The extension
+
+An [extension object](extensions.temper.md), which
+`kubernetesQuantityExtension()` gives; Kubernetes' estimates come before
+cel-go's.
+
+    export let kubernetesQuantityExtension(): CelExtension { new K8sQuantityExtension() }
+
+    class K8sQuantityExtension extends Extension {
+      public get name(): String { "kubernetes.quantity" }
+      public get estimatesFirst(): Boolean { true }
+      public functions(): List<CelFunction> { k8sQuantityFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addK8sQuantityCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { k8sQuantityFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { k8sQuantityCost(code, args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
+        if (name == "_==_") { k8sEqualsEstimate(args, quantityTypeName) } else { k8sQuantityEstimate(name, args) }
+      }
+      public types(): List<CelTypeSpec> { [tQuantity] }
     }
 
 ## Functions
@@ -784,25 +808,27 @@ The codes of the library's functions, which the
 For the [checker](checker.temper.md), with Kubernetes' overload ids,
 and the type's name, `kubernetes.Quantity`, as a type value.
 
-    let k8sQuantityFunctions: List<CelFunction> = [
-      fun("quantity", [ov("string_to_quantity", [tString], tQuantity)]),
-      fun("isQuantity", [ov("is_quantity_string", [tString], tBool)]),
-      fun("sign", [ov("quantity_sign", [tQuantity], tInt)]),
-      fun("isGreaterThan", [member("quantity_is_greater_than", [tQuantity, tQuantity], tBool)]),
-      fun("isLessThan", [member("quantity_is_less_than", [tQuantity, tQuantity], tBool)]),
-      fun("compareTo", [member("quantity_compare_to", [tQuantity, tQuantity], tInt)]),
-      fun("asApproximateFloat", [member("quantity_get_float", [tQuantity], tDouble)]),
-      fun("asInteger", [member("quantity_get_int", [tQuantity], tInt)]),
-      fun("isInteger", [member("quantity_is_integer", [tQuantity], tBool)]),
-      fun("add", [
-        member("quantity_add", [tQuantity, tQuantity], tQuantity),
-        member("quantity_add_int", [tQuantity, tInt], tQuantity),
-      ]),
-      fun("sub", [
-        member("quantity_sub", [tQuantity, tQuantity], tQuantity),
-        member("quantity_sub_int", [tQuantity, tInt], tQuantity),
-      ]),
-    ];
+    let k8sQuantityFunctions(): List<CelFunction> {
+      [
+        fun("quantity", [ov("string_to_quantity", [tString], tQuantity)]),
+        fun("isQuantity", [ov("is_quantity_string", [tString], tBool)]),
+        fun("sign", [ov("quantity_sign", [tQuantity], tInt)]),
+        fun("isGreaterThan", [member("quantity_is_greater_than", [tQuantity, tQuantity], tBool)]),
+        fun("isLessThan", [member("quantity_is_less_than", [tQuantity, tQuantity], tBool)]),
+        fun("compareTo", [member("quantity_compare_to", [tQuantity, tQuantity], tInt)]),
+        fun("asApproximateFloat", [member("quantity_get_float", [tQuantity], tDouble)]),
+        fun("asInteger", [member("quantity_get_int", [tQuantity], tInt)]),
+        fun("isInteger", [member("quantity_is_integer", [tQuantity], tBool)]),
+        fun("add", [
+          member("quantity_add", [tQuantity, tQuantity], tQuantity),
+          member("quantity_add_int", [tQuantity, tInt], tQuantity),
+        ]),
+        fun("sub", [
+          member("quantity_sub", [tQuantity, tQuantity], tQuantity),
+          member("quantity_sub_int", [tQuantity, tInt], tQuantity),
+        ]),
+      ]
+    }
 
 ## Costs
 

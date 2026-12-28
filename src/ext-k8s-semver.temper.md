@@ -24,12 +24,38 @@ Benedikt Lang; see NOTICE.)
 
 A host passes one as a `CelSemver` of its text, read when it's used.
 
-    export class CelSemver(public text: String) extends CelValue {
-      public toString(): String { celText(this) }
+It's an [opaque value](values.temper.md#opaque-values), written
+`semver("...")`.
+
+    export class CelSemver(public text: String) extends CelOpaque {
+      public get typeName(): String { semverTypeName }
+      public equals(other: CelValue): Boolean { other is CelSemver && semverEquals(this, other as CelSemver orelse panic()) }
+      public toString(): String { "semver(${celText(new CelString(text))})" }
     }
 
     let semverTypeName = "kubernetes.Semver";
     let tSemver = CelTypeSpec.opaque(semverTypeName);
+
+## The extension
+
+An [extension object](extensions.temper.md), which
+`kubernetesSemverExtension()` gives; Kubernetes' estimates come before
+cel-go's.
+
+    export let kubernetesSemverExtension(): CelExtension { new K8sSemverExtension() }
+
+    class K8sSemverExtension extends Extension {
+      public get name(): String { "kubernetes.semver" }
+      public get estimatesFirst(): Boolean { true }
+      public functions(): List<CelFunction> { k8sSemverFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addK8sSemverCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { k8sSemverFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { k8sSemverCost(code, args) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
+        if (name == "_==_") { k8sEqualsEstimate(args, semverTypeName) } else { k8sSemverEstimate(name, args) }
+      }
+      public types(): List<CelTypeSpec> { [tSemver] }
+    }
 
 ## Functions
 
@@ -327,16 +353,18 @@ The codes of the library's functions, which the
 For the [checker](checker.temper.md), with Kubernetes' overload ids,
 and the type's name, `kubernetes.Semver`, as a type value.
 
-    let k8sSemverFunctions: List<CelFunction> = [
-      fun("semver", [ov("string_to_semver", [tString], tSemver), ov("string_bool_to_semver", [tString, tBool], tSemver)]),
-      fun("isSemver", [ov("is_semver_string", [tString], tBool), ov("is_semver_string_bool", [tString, tBool], tBool)]),
-      fun("isGreaterThan", [member("semver_is_greater_than", [tSemver, tSemver], tBool)]),
-      fun("isLessThan", [member("semver_is_less_than", [tSemver, tSemver], tBool)]),
-      fun("compareTo", [member("semver_compare_to", [tSemver, tSemver], tInt)]),
-      fun("major", [member("semver_major", [tSemver], tInt)]),
-      fun("minor", [member("semver_minor", [tSemver], tInt)]),
-      fun("patch", [member("semver_patch", [tSemver], tInt)]),
-    ];
+    let k8sSemverFunctions(): List<CelFunction> {
+      [
+        fun("semver", [ov("string_to_semver", [tString], tSemver), ov("string_bool_to_semver", [tString, tBool], tSemver)]),
+        fun("isSemver", [ov("is_semver_string", [tString], tBool), ov("is_semver_string_bool", [tString, tBool], tBool)]),
+        fun("isGreaterThan", [member("semver_is_greater_than", [tSemver, tSemver], tBool)]),
+        fun("isLessThan", [member("semver_is_less_than", [tSemver, tSemver], tBool)]),
+        fun("compareTo", [member("semver_compare_to", [tSemver, tSemver], tInt)]),
+        fun("major", [member("semver_major", [tSemver], tInt)]),
+        fun("minor", [member("semver_minor", [tSemver], tInt)]),
+        fun("patch", [member("semver_patch", [tSemver], tInt)]),
+      ]
+    }
 
 ## Costs
 

@@ -3,18 +3,10 @@
 CEL's standard functions and operators, chosen by name and then by the
 types of their arguments (a receiver, as in `s.size()`, comes first).
 Arguments here are never errors: the evaluator has already passed
-those on. `pattern` is a literal pattern for `matches` or the regex
-extension, compiled with the program.
+those on. `pattern` is a literal pattern for `matches`, compiled with
+the program.
 
     let callFunction(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
-      if (code >= fnIsSorted) { return kubernetesFunction(code, name, args, pattern); }
-      if (code >= fnIp) { return networkFunction(code, name, args); }
-      if (code >= fnRegexExtract) { return regexFunction(code, name, args, pattern); }
-      if (code >= fnMapInsert) { return comprehensionsFunction(code, name, args); }
-      if (code >= fnBase64Encode) { return encodersFunction(code, name, args); }
-      if (code >= fnListSlice) { return listsFunction(code, name, args); }
-      if (code >= fnMathMax) { return mathFunction(code, name, args); }
-      if (code >= fnCharAt) { return stringsFunction(code, name, args); }
       if (code >= fnOptionalNone) { return optionalFunction(code, name, args); }
       let n = args.length;
       if (n == 1) {
@@ -83,20 +75,18 @@ extension, compiled with the program.
     }
 
 Each standard function's code, which the [planner](plan.temper.md)
-looks up once, so calls aren't chosen by name as they run. The
-extensions' codes come after the standard library's, each in a range
-of its own: the [strings](ext-strings.temper.md) extension's from 100,
+looks up once, so calls aren't chosen by name as they run. An
+[extension object](extensions.temper.md)'s functions have codes of
+its own, which only it reads; each extension's are a range of their
+own anyway: the [strings](ext-strings.temper.md) extension's from 100,
 the [math](ext-math.temper.md) extension's from 200, the
 [lists](ext-lists.temper.md) extension's from 300, the
+[sets](ext-sets.temper.md) extension's from 400, the
 [encoders](ext-encoders.temper.md) extension's from 500, the
 [comprehensions](ext-comprehensions.temper.md) extension's from 600,
 the [regex](ext-regex.temper.md) extension's from 700, the
 [network](ext-network.temper.md) extension's from 800, and
-[Kubernetes'](ext-k8s.temper.md) libraries' from 900. Which of
-them a program may call depends on its environment's
-[extensions](standard.temper.md#extensions). The
-[sets](ext-sets.temper.md) extension, an
-[extension object](extensions.temper.md), numbers its own.
+[Kubernetes'](ext-k8s.temper.md) libraries' from 900.
 
     let fnNone = 0;
     let fnNot = 1;
@@ -514,8 +504,6 @@ text with an optional sign, and from
         is CelDouble -> new CelString(formatDouble(a.value));
         is CelTimestamp -> new CelString(timestampText(a));
         is CelDuration -> new CelString(durationText(a));
-        is CelIp -> new CelString(ipText(a));
-        is CelCidr -> new CelString(cidrText(a));
         is CelBytes -> do {
           let v = utf8Decode(a.bytes);
           if (v == null) { new CelError("invalid UTF-8 in bytes") } else { new CelString(v) }

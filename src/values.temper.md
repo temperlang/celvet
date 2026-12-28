@@ -4,7 +4,8 @@ Every CEL value is a `CelValue`: null, a bool, an int, a uint, a
 double, a string, bytes, a list, a map, a type, a
 [timestamp or duration](time.temper.md), an
 [optional](optional.temper.md), or an
-[IP address or CIDR range](ext-network.temper.md). Evaluation errors
+[opaque](#opaque-values) value of an extension's, such as an IP
+address. Evaluation errors
 are values too (`CelError`), as CEL treats them: `&&`, `||`, and the
 macros built on them may absorb an error from one side, and everything
 else passes the first error on.
@@ -170,6 +171,23 @@ An error, with a message saying what went wrong.
       public toString(): String { celText(this) }
     }
 
+## Opaque values
+
+An opaque value is an extension's: an [IP address or CIDR
+range](ext-network.temper.md), or a Kubernetes
+[URL](ext-k8s-urls.temper.md), [format](ext-k8s-format.temper.md),
+[version](ext-k8s-semver.temper.md), or
+[quantity](ext-k8s-quantity.temper.md). Each says its type's name,
+whether it equals another value, by CEL's `==`, and its size, for
+[costs](cost.temper.md); its `toString()` is its CEL text, and it has
+no JSON form. So the core reaches no extension's code through them.
+
+    export sealed interface CelOpaque extends CelValue {
+      public get typeName(): String;
+      public equals(other: CelValue): Boolean;
+      public get size(): Int { 1 }
+    }
+
 ## Map keys
 
 The text an index finds a key by: one for each number on the number
@@ -228,12 +246,7 @@ Each value's type, as `type(x)` gives it.
         is CelTimestamp -> timestampTypeName;
         is CelDuration -> durationTypeName;
         is CelOptional -> optionalTypeName;
-        is CelIp -> ipTypeName;
-        is CelCidr -> cidrTypeName;
-        is CelUrl -> urlTypeName;
-        is CelFormat -> formatTypeName;
-        is CelSemver -> semverTypeName;
-        is CelQuantity -> quantityTypeName;
+        is CelOpaque -> v.typeName;
         else -> "error";
       }
     }
@@ -272,16 +285,7 @@ unknown fields too, and any other types never equal. (Errors are handled before 
         is CelBytes -> b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0;
         is CelType -> b is CelType && a.name == (b as CelType).name orelse false;
         is CelTimestamp, is CelDuration -> compareTime(a, b) == 0;
-        is CelIp -> b is CelIp && compareBytes(a.bytes, (b as CelIp orelse panic()).bytes) == 0;
-        is CelCidr -> do {
-          if (!(b is CelCidr)) { return false; }
-          let other = b as CelCidr orelse panic();
-          a.prefixLength == other.prefixLength && compareBytes(a.ip.bytes, other.ip.bytes) == 0
-        }
-        is CelUrl -> b is CelUrl && urlText(a) == urlText(b as CelUrl orelse panic());
-        is CelFormat -> b is CelFormat && a.name == (b as CelFormat orelse panic()).name;
-        is CelSemver -> b is CelSemver && semverEquals(a, b as CelSemver orelse panic());
-        is CelQuantity -> b is CelQuantity && quantityEquals(a, b as CelQuantity orelse panic());
+        is CelOpaque -> a.equals(b);
         is CelOptional -> do {
           if (!(b is CelOptional)) { return false; }
           let x = a.value;

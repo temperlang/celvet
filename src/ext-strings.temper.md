@@ -38,6 +38,22 @@ lengths count code points, as `size` does.
 Left out: cel-go's check of literal format strings at compile time
 (its `format` validator), and `StringsLocale` (versions before 4).
 
+## The extension
+
+An [extension object](extensions.temper.md), which `stringsExtension()`
+gives.
+
+    export let stringsExtension(): CelExtension { new StringsExtension() }
+
+    class StringsExtension extends Extension {
+      public get name(): String { "strings" }
+      public functions(): List<CelFunction> { stringsFunctions() }
+      public addCodes(codes: MapBuilder<String, Int>): Void { addStringsCodes(codes) }
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { stringsFunction(code, name, args) }
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int { stringsCost(code, args, result) }
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? { stringsEstimate(name, args) }
+    }
+
 ## Functions
 
 `args` are never errors, as for every standard function; a receiver
@@ -133,39 +149,41 @@ which the [planner](plan.temper.md) looks up by name.
 
 For the [checker](checker.temper.md), with cel-go's overload ids.
 
-    let stringsFunctions: List<CelFunction> = [
-      fun("charAt", [member("string_char_at_int", [tString, tInt], tString)]),
-      fun("indexOf", [
-        member("string_index_of_string", [tString, tString], tInt),
-        member("string_index_of_string_int", [tString, tString, tInt], tInt),
-      ]),
-      fun("lastIndexOf", [
-        member("string_last_index_of_string", [tString, tString], tInt),
-        member("string_last_index_of_string_int", [tString, tString, tInt], tInt),
-      ]),
-      fun("lowerAscii", [member("string_lower_ascii", [tString], tString)]),
-      fun("upperAscii", [member("string_upper_ascii", [tString], tString)]),
-      fun("replace", [
-        member("string_replace_string_string", [tString, tString, tString], tString),
-        member("string_replace_string_string_int", [tString, tString, tString, tInt], tString),
-      ]),
-      fun("split", [
-        member("string_split_string", [tString, tString], CelTypeSpec.listOf(tString)),
-        member("string_split_string_int", [tString, tString, tInt], CelTypeSpec.listOf(tString)),
-      ]),
-      fun("substring", [
-        member("string_substring_int", [tString, tInt], tString),
-        member("string_substring_int_int", [tString, tInt, tInt], tString),
-      ]),
-      fun("trim", [member("string_trim", [tString], tString)]),
-      fun("join", [
-        member("list_join", [CelTypeSpec.listOf(tString)], tString),
-        member("list_join_string", [CelTypeSpec.listOf(tString), tString], tString),
-      ]),
-      fun("reverse", [member("string_reverse", [tString], tString)]),
-      fun("format", [member("string_format", [tString, CelTypeSpec.listOf(tDyn)], tString)]),
-      fun("strings.quote", [ov("strings_quote", [tString], tString)]),
-    ];
+    let stringsFunctions(): List<CelFunction> {
+      [
+        fun("charAt", [member("string_char_at_int", [tString, tInt], tString)]),
+        fun("indexOf", [
+          member("string_index_of_string", [tString, tString], tInt),
+          member("string_index_of_string_int", [tString, tString, tInt], tInt),
+        ]),
+        fun("lastIndexOf", [
+          member("string_last_index_of_string", [tString, tString], tInt),
+          member("string_last_index_of_string_int", [tString, tString, tInt], tInt),
+        ]),
+        fun("lowerAscii", [member("string_lower_ascii", [tString], tString)]),
+        fun("upperAscii", [member("string_upper_ascii", [tString], tString)]),
+        fun("replace", [
+          member("string_replace_string_string", [tString, tString, tString], tString),
+          member("string_replace_string_string_int", [tString, tString, tString, tInt], tString),
+        ]),
+        fun("split", [
+          member("string_split_string", [tString, tString], CelTypeSpec.listOf(tString)),
+          member("string_split_string_int", [tString, tString, tInt], CelTypeSpec.listOf(tString)),
+        ]),
+        fun("substring", [
+          member("string_substring_int", [tString, tInt], tString),
+          member("string_substring_int_int", [tString, tInt, tInt], tString),
+        ]),
+        fun("trim", [member("string_trim", [tString], tString)]),
+        fun("join", [
+          member("list_join", [CelTypeSpec.listOf(tString)], tString),
+          member("list_join_string", [CelTypeSpec.listOf(tString), tString], tString),
+        ]),
+        fun("reverse", [member("string_reverse", [tString], tString)]),
+        fun("format", [member("string_format", [tString, CelTypeSpec.listOf(tDyn)], tString)]),
+        fun("strings.quote", [ov("strings_quote", [tString], tString)]),
+      ]
+    }
 
 ## Positions and searches
 
@@ -850,7 +868,7 @@ A value's size for costs, and none for an error.
 
 Estimates use the same model over the arguments' size ranges, as
 `(least, most)` pairs, and give the result's sizes; null for a
-function that isn't the extension's.
+function that isn't the extension's, and for a list's `reverse`.
 
     let stringsEstimate(name: String, args: List<Estimate>): Estimate? {
       if (args.isEmpty) { return null; }
@@ -862,7 +880,8 @@ function that isn't the extension's.
           let a = args[1];
           new Estimate(1.0 + tenthUp(timesCost(t.minSize, a.minSize)), plusCost(1.0, tenthUp(timesCost(t.maxSize, a.maxSize))), 1.0, 1.0, tInt)
         } else { null };
-        "lowerAscii", "upperAscii", "reverse" -> transformed(t, t.minSize, t.maxSize);
+        "lowerAscii", "upperAscii" -> transformed(t, t.minSize, t.maxSize);
+        "reverse" -> if (isKnown(t.type, ["list"])) { null } else { transformed(t, t.minSize, t.maxSize) };
         "trim", "substring" -> transformed(t, 0.0, t.maxSize);
         "join" -> do {
           let sep = if (args.length >= 2) { args[1].maxSize } else { 0.0 };

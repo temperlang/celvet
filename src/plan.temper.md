@@ -129,9 +129,8 @@ scope (those before a slot, or all of them for the result).
       private host: Mapped<String, List<CelOverload>>,
       private builtins: Builtins,
     ) {
+      // Literal patterns, by their extension's name (none for `matches`) and source.
       private patterns: MapBuilder<String, Pattern> = new MapBuilder<String, Pattern>();
-      // The regex extension's, whose groups capture.
-      private capturePatterns: MapBuilder<String, Pattern> = new MapBuilder<String, Pattern>();
 
       public plan(e: CelExpr, scope: PlanScope?): Plan {
         when (e) {
@@ -273,41 +272,35 @@ expression can write, so nothing else reads it.
         if (target != null) { planned.add(plan(target, scope)); }
         for (let a of args) { planned.add(plan(a, scope)); }
         let extension = builtins.owners.getOr(e.function, null);
-        let code = if (extension != null) { extension.code(e.function) } else { builtins.codes.getOr(e.function, fnNone) };
+        let code = builtins.codes.getOr(e.function, fnNone);
         var pattern: Pattern? = null;
-        if (code == fnMatches && !args.isEmpty) {
-          let last = args[args.length - 1];
-          if (last is CelLiteral) {
-            let value = last.value;
-            if (value is CelString) { pattern = compiled(value.value, false); }
+        let all = planned.toList();
+        let at = if (extension != null) {
+          extension.patternArgument(code, target != null, all.length)
+        } else if (code == fnMatches && !args.isEmpty) {
+          all.length - 1
+        } else {
+          -1
+        };
+        if (at >= 0 && at < all.length) {
+          let arg = if (target == null) { args[at] } else if (at == 0) { target } else { args[at - 1] };
+          if (arg is CelLiteral) {
+            let value = arg.value;
+            if (value is CelString) { pattern = compiled(value.value, extension); }
           }
         }
-        if ((code == fnFind || code == fnFindAll) && target != null && !args.isEmpty) {
-          let first = args[0];
-          if (first is CelLiteral) {
-            let value = first.value;
-            if (value is CelString) { pattern = compiled(value.value, false); }
-          }
-        }
-        if (code >= fnRegexExtract && code < fnIp && target == null && args.length >= 2) {
-          let second = args[1];
-          if (second is CelLiteral) {
-            let value = second.value;
-            if (value is CelString) { pattern = compiled(value.value, true); }
-          }
-        }
-        new PCall(code, e.function, target != null, planned.toList(), host.getOr(e.function, null), pattern, extension)
+        new PCall(code, e.function, target != null, all, host.getOr(e.function, null), pattern, extension)
       }
 
 Each literal pattern compiles once per program, however often it
 appears.
 
-      private compiled(source: String, captures: Boolean): Pattern {
-        let cache = if (captures) { capturePatterns } else { patterns };
-        let found = cache.getOr(source, null);
+      private compiled(source: String, extension: Extension?): Pattern {
+        let key = if (extension == null) { ":${source}" } else { "${extension.name}:${source}" };
+        let found = patterns.getOr(key, null);
         if (found != null) { return found; }
-        let pattern = if (captures) { compileCaptures(source) } else { compilePattern(source) };
-        cache.set(source, pattern);
+        let pattern = if (extension == null) { compilePattern(source) } else { extension.compile(source) };
+        patterns.set(key, pattern);
         pattern
       }
     }
