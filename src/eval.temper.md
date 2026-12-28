@@ -356,9 +356,9 @@ key is there.
           if (p.isType) { return new CelType(p.names[p.names.length - 1]); }
         }
         let operand = eval(p.operand, scope);
+        if (operand is CelError) { return operand; }
         if (p.optional || operand is CelOptional) { return optionalSelect(operand, p.field, p.testOnly); }
         when (operand) {
-          is CelError -> operand;
           is CelMap -> do {
             let v = operand.lookup(p.field);
             if (p.testOnly) {

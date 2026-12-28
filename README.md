@@ -29,7 +29,8 @@ Kubernetes' lists, regex, URL, format, semver, and quantity libraries
 (`xs.sum()`, `s.findAll('[0-9]+')`, `url(s).getHost()`,
 `format.dns1123Label().validate(name)`,
 `semver(v).isLessThan(semver('1.30.0'))`,
-`quantity(mem).isLessThan(quantity('2Gi'))`), with its costs. Values go to
+`quantity(mem).isLessThan(quantity('2Gi'))`), with its costs, and
+Kubernetes' structural schemas, for CRD rules on `self`. Values go to
 and from JSON. All 2,160 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
@@ -171,6 +172,14 @@ required settings in the struct). C++ and Lua take settings in order,
 `declarations`, `costLimit`, `extensions`); that's Temper's translation, not
 Celvet's, and the tours show each.
 
+For Kubernetes' CRD rules, `CelSchema.fromJson(schema)` reads a
+structural schema (`resourceFromJson` for a resource's root, with
+`kind`, `apiVersion`, and `metadata`'s names): its `type` declares
+`self`, with an object type for each object, whose fields rules
+select by their escaped names (`self.spec.replicas`, `self.x__dash__y`),
+and `value(data)` reads data as Kubernetes shows it to rules
+([details](src/k8s-schemas.temper.md)).
+
 A [tour](demos/README.md) uses Celvet from each language, from
 variables of every kind to an access policy, with identical output.
 
@@ -274,6 +283,7 @@ once, `time.temper.md` timestamps, durations, and time zones,
 `ext-network.temper.md`, and `ext-k8s.temper.md` with its
 `ext-k8s-*.temper.md` the extensions (each with its declarations,
 codes, and costs, which an environment's `extensions` choose among),
+`k8s-schemas.temper.md` Kubernetes' structural schemas,
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the

@@ -239,6 +239,8 @@ there. Once a chain is optional it stays so, so `a.?b.c` is
       assert(run("optional.of({'a': 1}).a") == "optional.of(1)");
       assert(isError("[1][?'a']"));
       assert(isError("(1).?a"));
+      // An error passes on through `.?`.
+      assert(run("{'a': {}}.b.?c") == "error(no such key: 'b')");
       assert(isError("optional.of(1).a"));
       assert(run("has(optional.of({'a': 1}).a) && !has(optional.none().a)") == "true");
       assert(run("{'a': 1}.? a") == "optional.of(1)");

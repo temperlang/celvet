@@ -298,6 +298,18 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    tests' inputs, sums, and fuzzed text) matched it on every language
    (7,400 of them on C++), in a one-off run against its Go code.
    Next: structural schemas.
+   *Structural schemas' types and values done* (2026-12-27):
+   `CelSchema` reads a CRD's schema as JSON and gives its CEL type,
+   with object types (`CelTypeSpec.objectOf`, fields selected as
+   declared, `undefined field 'x'` otherwise, reserved words reaching
+   escaped fields as Kubernetes 1.32 does), and reads data as
+   Kubernetes does (formats as `strfmt` reads them, `null` fields
+   absent, unknown fields kept for equality, names escaped). Tests
+   from Kubernetes' `TestValidationExpressions` and
+   `TestCelCompilation`, with formats and escaping checked against its
+   code. Next: `set` and `map` lists' equality, costs from `maxLength`,
+   `maxItems`, and `maxProperties`, then validating a whole object
+   against its schema's rules (`oldSelf`, `messageExpression`).
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
@@ -349,6 +361,18 @@ invalid pattern, a documented departure from cel-go.
   Kubernetes' compile-time error; URLs are read as Go 1.21's
   `net/url` reads them; `==` compares any two quantities, where
   Kubernetes' errs when the right side is a sum or difference.
+- Kubernetes' schemas: `value(data)` throws on data that doesn't fit
+  the schema, where Kubernetes gives an error value when a rule reads
+  it; an object's `size()` (through `dyn`) counts only its typed,
+  non-null fields, where Kubernetes counts all its data's; unknown
+  fields compare by CEL's equality (`1 == 1.0`), not Go's; timestamps
+  forget the offset they were read with, so `string()` gives UTC;
+  years outside 1 to 9999 throw; a duration sum past Go's 292 years
+  throws, where Go wraps. Kubernetes' environment also rejects
+  mixed-type list and map literals (`[1, 'a']`) and invalid literal
+  durations and timestamps as it compiles, which Celvet doesn't yet.
+  Kubernetes' tests take `timestamp('0001-01-01T00:00:00Z')` as
+  `optional.ofNonZeroValue`'s zero timestamp; Celvet's is the epoch.
 
 ## Open questions
 

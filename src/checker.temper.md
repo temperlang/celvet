@@ -263,10 +263,11 @@ leading dot, then the name in the container and outward.
 ### Selection
 
 `a.b.c` may be a qualified variable, as at run time. Otherwise a map's
-field has its value type, and `dyn`'s is `dyn`; other types have no
-fields until objects come. `has(...)` is a `bool`. Selecting from an
-`optional_type(T)` selects from `T`, and gives an optional, as `.?`
-does.
+field has its value type, an object's its field's type, and `dyn`'s
+is `dyn`; other types have no fields. An object has only the fields
+its type declares, even under `has(...)`, which is a `bool`. Selecting
+from an `optional_type(T)` selects from `T`, and gives an optional, as
+`.?` does.
 
       private select(e: CelSelect, scope: TypeScope?): CelTypeSpec {
         if (!e.testOnly) {
@@ -279,7 +280,9 @@ does.
         let checked = substitute(check(e.operand, scope), false);
         let throughOptional = isOptionalType(checked);
         let operand = if (throughOptional) { substitute(checked.parameters[0], false) } else { checked };
-        let field = if (operand.name == "map" && !operand.isParameter) {
+        let field = if (operand.fields != null) {
+          objectField(operand, e.field)?.type ?? error("undefined field '${e.field}'", e.offset)
+        } else if (operand.name == "map" && !operand.isParameter) {
           operand.parameters[1]
         } else if (operand.isParameter) {
           isAssignable(CelTypeSpec.dynType, operand);
@@ -411,8 +414,9 @@ step keep the accumulator's type.
 
 Whether a value of type `t1` may be used where `t2` is wanted, binding
 type parameters as needed, as cel-go's checker does: `dyn` goes both
-ways, `null` goes to opaque types, and `type(T)` values go to any
-`type`. A failed attempt binds nothing.
+ways, `null` goes to opaque types and objects, an object only to the
+same object type, and `type(T)` values go to any `type`. A failed
+attempt binds nothing.
 
       private isAssignable(t1: CelTypeSpec, t2: CelTypeSpec): Boolean {
         let mark = trail.length;
@@ -448,6 +452,7 @@ ways, `null` goes to opaque types, and `type(T)` values go to any
         if (t1.name == "null_type") { return t2.name == "null_type" || isOpaque(t2); }
         if (t2.name == "null_type") { return isOpaque(t1); }
         if (t1.name != t2.name) { return false; }
+        if (t1.fields != null || t2.fields != null) { return sameType(t1, t2); }
         if (t1.name == "type") {
           // Type values compare whatever their types, binding parameters where they can.
           if (t1.parameters.length == 1 && t2.parameters.length == 1) {
@@ -576,7 +581,7 @@ of all.
         // `null` goes to opaque types, so `[optional.of(1), null]` is `list(optional_type(int))`.
         if (a.name == "null_type" && isOpaque(b)) { return b; }
         if (b.name == "null_type" && isOpaque(a)) { return a; }
-        if (a.name != b.name) { return CelTypeSpec.dynType; }
+        if (a.name != b.name || (a.fields != null || b.fields != null) && !sameType(a, b)) { return CelTypeSpec.dynType; }
         if (a.parameters.length != b.parameters.length) {
           return if (a.name == "type") { CelTypeSpec.typeType } else { CelTypeSpec.dynType };
         }

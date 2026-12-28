@@ -11,16 +11,19 @@ way.
 A `CelTypeSpec` is a static type, as the checker sees it: one of the
 primitives (`int`, `uint`, `double`, `bool`, `string`, `bytes`),
 `null_type`, `list(T)`, `map(K, V)`, `type(T)` (the type of the type
-value of `T`), `optional_type(T)`, `dyn`, a type parameter (`A`), or an
+value of `T`), `optional_type(T)`, `dyn`, a type parameter (`A`), an
 opaque type, with
 a name and parameters (`acme.Money`, `tuple(int, string)`), which
-programs can't build or select from, only pass to functions. It's
+programs can't build or select from, only pass to functions, or an
+object type, with a name and fields that programs select, as
+Kubernetes makes from [schemas](k8s-schemas.temper.md). It's
 separate from the runtime [`CelType`](values.temper.md#types), whose
 parameters are erased. Its `toString()` is CEL's own type syntax, as
 in `map(string, list(int))`.
 
 The statics make them; a type is the same type as another when its
-name, whether it's a parameter, and its parameters are the same.
+name, whether it's a parameter, its parameters, and an object's fields
+(in any order) are the same.
 
     export class CelTypeSpec {
       /** `int`, `list`, `type`, `dyn`, an opaque type's name, or a parameter's. */
@@ -28,11 +31,14 @@ name, whether it's a parameter, and its parameters are the same.
       public parameters: List<CelTypeSpec>;
       /** Whether it's a type parameter, as `A` in `list(A)`. */
       public isParameter: Boolean;
+      /** An object type's fields, or null for any other type. */
+      public fields: List<CelField>?;
 
-      private constructor(name: String, parameters: List<CelTypeSpec>, isParameter: Boolean) {
+      private constructor(name: String, parameters: List<CelTypeSpec>, isParameter: Boolean, fields: List<CelField>? = null) {
         this.name = name;
         this.parameters = parameters;
         this.isParameter = isParameter;
+        this.fields = fields;
       }
 
       public static boolType: CelTypeSpec = doPure { new CelTypeSpec("bool", [], false) }
@@ -61,6 +67,10 @@ name, whether it's a parameter, and its parameters are the same.
       public static opaque(name: String, parameters: List<CelTypeSpec> = []): CelTypeSpec {
         new CelTypeSpec(name, parameters, false)
       }
+      /** An object type: `name`, with the `fields` programs may select (`x.f`, `has(x.f)`). */
+      public static objectOf(name: String, fields: List<CelField>): CelTypeSpec {
+        new CelTypeSpec(name, [], false, fields)
+      }
 
       public toString(): String {
         if (parameters.isEmpty) { return name; }
@@ -78,6 +88,28 @@ name, whether it's a parameter, and its parameters are the same.
       assert(CelTypeSpec.optionalOf(CelTypeSpec.stringType).toString() == "optional_type(string)");
       assert(CelTypeSpec.opaque("acme.Money").toString() == "acme.Money");
       assert(CelTypeSpec.opaque("tuple", [CelTypeSpec.intType, CelTypeSpec.dynType]).toString() == "tuple(int, dyn)");
+      assert(CelTypeSpec.objectOf("acme.Point", [new CelField("x", CelTypeSpec.intType)]).toString() == "acme.Point");
+    }
+
+A field of an object type, by the name programs select it by.
+
+    export class CelField(
+      public name: String,
+      public type: CelTypeSpec,
+    ) {}
+
+`t`'s field `name`, if it's an object with one. A
+[reserved word](k8s-schemas.temper.md#names) finds the field its
+escaped name names, as Kubernetes has it since 1.32: `x.namespace`
+for `__namespace__`.
+
+    let objectField(t: CelTypeSpec, name: String): CelField? {
+      let fields = t.fields;
+      if (fields == null) { return null; }
+      for (let f of fields) {
+        if (f.name == name) { return f; }
+      }
+      if (isOneOf(name, k8sReservedNames)) { objectField(t, "__${name}__") } else { null }
     }
 
     let sameType(a: CelTypeSpec, b: CelTypeSpec): Boolean {
@@ -86,6 +118,14 @@ name, whether it's a parameter, and its parameters are the same.
       }
       for (var i = 0; i < a.parameters.length; i += 1) {
         if (!sameType(a.parameters[i], b.parameters[i])) { return false; }
+      }
+      let fa = a.fields;
+      let fb = b.fields;
+      if (fa == null || fb == null) { return fa == null && fb == null; }
+      if (fa.length != fb.length) { return false; }
+      for (let f of fa) {
+        let g = objectField(b, f.name);
+        if (g == null || g.name != f.name || !sameType(f.type, g.type)) { return false; }
       }
       true
     }
@@ -97,7 +137,8 @@ name, whether it's a parameter, and its parameters are the same.
     let primitiveNames = ["bool", "bytes", "double", "int", "string", "uint"];
 
 An opaque type: anything but a parameter, `dyn`, a primitive,
-`null_type`, a list, a map, or a type.
+`null_type`, a list, a map, or a type. (Objects count, so `null` goes
+to them too.)
 
     let isOpaque(t: CelTypeSpec): Boolean {
       !t.isParameter && !isDynType(t) && !isOneOf(t.name, primitiveNames) &&

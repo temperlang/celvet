@@ -53,9 +53,17 @@ staging/src/k8s.io/apiserver/pkg/cel/library and pkg/cel) at commit
 use from k8s.io/apimachinery (pkg/util/validation,
 pkg/api/validate/content, and pkg/api/resource, for quantities) and
 k8s.io/kube-openapi (pkg/validation/strfmt), and their tests' cases.
+src/k8s-schemas.temper.md translates, at the same commit, its CEL
+types and values for structural schemas (staging/src/k8s.io/apiserver/
+pkg/cel/types.go and escaping.go, pkg/cel/common, and
+apiextensions-apiserver's pkg/apiserver/schema/cel), with
+kube-openapi's strfmt reading of durations and date-times, and cases
+from their tests.
 
 Copyright The Kubernetes Authors. Licensed under the Apache License,
 Version 2.0, at https://www.apache.org/licenses/LICENSE-2.0.
+kube-openapi's pkg/validation/strfmt is Copyright 2015 go-swagger
+maintainers, under the same license.
 
 ==============================================================================
 blang/semver
@@ -125,7 +133,9 @@ cel-go's network extension uses: reading IPv4 and IPv6 addresses
 src/ext-k8s-urls.temper.md translates parts of its net/url package
 (as of Go 1.21), which Kubernetes' URL library uses: reading URLs
 (Parse and ParseRequestURI), escaping, writing them (URL.String), and
-reading queries (ParseQuery). Go is licensed under the BSD 3-Clause
+reading queries (ParseQuery). src/k8s-schemas.temper.md follows its
+time package's reading of RFC 3339 times (time.Parse), as kube-openapi
+uses it. Go is licensed under the BSD 3-Clause
 License:
 
 Copyright 2009 The Go Authors.

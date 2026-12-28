@@ -68,21 +68,31 @@ Temper has bytes of its own, RFC 663.)
 
 A map keeps its entries in the order given, and an index from each
 key's [`mapKey`](#map-keys) to its position, so `1`, `1u`, and `1.0`
-find the same entry, as CEL's numeric equality says.
+find the same entry, as CEL's numeric equality says. A Kubernetes
+object, as a [schema](k8s-schemas.temper.md) reads it, is a map from
+its fields' escaped names, with `unknownFields`, the rest of its data,
+by the data's names, which count in equality but can't be found.
 
     export class CelMap(
       public keys: List<CelValue>,
       public values: List<CelValue>,
       private index: Map<String, Int>,
+      public unknownFields: CelMap? = null,
     ) extends CelValue {
       public get length(): Int { keys.length }
 
-The value for `key`, or null when the map has no such key.
+The value for `key`, or null when the map has no such key. An object
+also finds a field by its name in the data: `x-y` for `x__dash__y`,
+`namespace` for `__namespace__`, as Kubernetes does.
 
       public lookup(key: CelValue): CelValue? {
         let k = mapKey(key);
         if (k == null) { return null; }
-        let i = index.getOr(k, -1);
+        var i = index.getOr(k, -1);
+        if (i < 0 && unknownFields != null && key is CelString) {
+          let escaped = k8sEscape((key as CelString orelse panic()).value);
+          if (escaped != null) { i = index.getOr("s${escaped}", -1); }
+        }
         if (i < 0) { null } else { values[i] }
       }
 
@@ -120,6 +130,21 @@ strings, from a host's list.
         values.add(entry.value);
       }
       new CelMap(keys.toList(), values.toList(), index.toMap())
+    }
+
+An object, from its fields, by their escaped names, and its unknown
+fields.
+
+    let celObjectOf(fields: Mapped<String, CelValue>, unknownFields: CelMap): CelMap {
+      let keys = new ListBuilder<CelValue>();
+      let values = new ListBuilder<CelValue>();
+      let index = new MapBuilder<String, Int>();
+      for (let entry of fields.toList()) {
+        index.set("s${entry.key}", keys.length);
+        keys.add(new CelString(entry.key));
+        values.add(entry.value);
+      }
+      new CelMap(keys.toList(), values.toList(), index.toMap(), unknownFields)
     }
 
     export let celStringList(items: List<String>): CelList {
@@ -233,7 +258,8 @@ CEL's `==`: numbers equal across types by value on the number line, NaN
 equal to nothing, lists by element, maps by key and value, optionals by
 what they hold, addresses by bytes, ranges by address and prefix
 length, Kubernetes' URLs by their text, formats by name, versions
-by precedence, and quantities by value, and any other types never equal. (Errors are handled before this, by the caller.)
+by precedence, and quantities by value, Kubernetes objects with their
+unknown fields too, and any other types never equal. (Errors are handled before this, by the caller.)
 
     export let celEquals(a: CelValue, b: CelValue): Boolean {
       if (isNumber(a) && isNumber(b)) {
@@ -274,7 +300,7 @@ by precedence, and quantities by value, and any other types never equal. (Errors
         is CelMap -> do {
           if (!(b is CelMap)) { return false; }
           let other = (b as CelMap) orelse panic();
-          if (a.length != other.length) { return false; }
+          if (a.length != other.length || !sameUnknownFields(a.unknownFields, other.unknownFields)) { return false; }
           for (var i = 0; i < a.keys.length; i += 1) {
             let found = other.lookup(a.keys[i]);
             if (found == null || !celEquals(a.values[i], found)) { return false; }
@@ -283,6 +309,13 @@ by precedence, and quantities by value, and any other types never equal. (Errors
         }
         else -> false;
       }
+    }
+
+Objects' unknown fields, none for other maps.
+
+    let sameUnknownFields(a: CelMap?, b: CelMap?): Boolean {
+      if (a == null || a.length == 0) { return b == null || b.length == 0; }
+      b != null && celEquals(a, b)
     }
 
     let isNumber(v: CelValue): Boolean {

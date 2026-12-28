@@ -57,7 +57,8 @@ too large for a double throws a `CelEvaluationError`.
 `celToJson` gives a value as JSON, by protobuf's mapping:
 
 - `null`, bools, strings, lists, and maps with string keys as they
-  are; a map with any other key throws.
+  are, and a Kubernetes [object](k8s-schemas.temper.md#values) as its
+  data was; a map with any other key throws.
 - `int` and `uint` as numbers within ±(2^53 - 1), where every JSON
   reader keeps them exact, and as decimal strings past that
   (`"9007199254740993"`), as cel-go writes them.
@@ -114,12 +115,20 @@ strings, doubles, and lists and maps of those.
         }
         is CelMap -> do {
           let properties = new MapBuilder<String, List<JsonSyntaxTree>>();
+          let unknown = value.unknownFields;
           for (var i = 0; i < value.keys.length; i += 1) {
             let key = value.keys[i];
             if (!(key is CelString)) {
               throw new CelEvaluationError("JSON object keys must be strings, not ${typeName(key)}");
             }
-            properties.set((key as CelString orelse panic()).value, [try celToJson(value.values[i])]);
+            let name = (key as CelString orelse panic()).value;
+            // A Kubernetes object's fields by the data's names.
+            properties.set(if (unknown == null) { name } else { k8sUnescape(name) ?? name }, [try celToJson(value.values[i])]);
+          }
+          if (unknown != null) {
+            for (var i = 0; i < unknown.keys.length; i += 1) {
+              properties.set((unknown.keys[i] as CelString orelse panic()).value, [try celToJson(unknown.values[i])]);
+            }
           }
           new JsonObject(properties.toMap())
         }

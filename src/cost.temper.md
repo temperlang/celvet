@@ -213,10 +213,11 @@ most its items' sizes can be. Every number is saturated at
     let factorFloat(size: Float64, f: Float64): Float64 { if (size >= unboundedFloat) { unboundedFloat } else { ceilFloat(size * f) } }
 
 Whether values of type `t` have size 1: scalars, `null`, type values,
-and opaque values, but for the [network](ext-network.temper.md) ones.
+and opaque values, but for the [network](ext-network.temper.md) ones
+and objects.
 
     let isScalar(t: CelTypeSpec?): Boolean {
-      t != null && !t.isParameter &&
+      t != null && !t.isParameter && t.fields == null &&
         (isOneOf(t.name, ["bool", "int", "uint", "double", "null_type", "type"]) || isOpaque(t)) &&
         networkSize(t) == null
     }
@@ -411,7 +412,7 @@ false when unknown).
       }
 
 A qualified variable (`a.b.c`) costs 1, as one name. Otherwise a map's
-field is one of its values.
+field is one of its values, and an object's has its field's type.
 
       private select(e: CelSelect, scope: EstimateScope?): Estimate {
         if (!e.testOnly) {
@@ -424,6 +425,8 @@ field is one of its values.
         let min = plusCost(1.0, operand.minCost);
         let max = plusCost(1.0, operand.maxCost);
         if (e.testOnly) { return sizedBy(CelTypeSpec.boolType, min, max); }
+        let t = operand.type;
+        if (t != null && t.fields != null) { return sizedBy(objectField(t, e.field)?.type, min, max); }
         itemOf(operand, 1, min, max)
       }
 
