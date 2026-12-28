@@ -847,7 +847,7 @@ levels higher than its arguments.
             try rise(if (name == "block") { below } else { 0 }, target.offset);
             return blockMacro(target.offset, name, args);
           }
-          if (builtins.codes.has(full)) {
+          if (builtins.isFunction(full)) {
             try rise(below, target.offset);
             return new CelCall(target.offset, null, full, args);
           }

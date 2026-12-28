@@ -54,9 +54,9 @@ scopes out, and a block, whose slots run when first used.
 
     class PNotStrictlyFalse(public arg: Plan) extends Plan {}
 
-A call of function `name`, with its standard `code` (`fnNone` for a
-host's own), the host's overloads of it, if any, and its arguments, a
-receiver's first.
+A call of function `name`, with its code, the standard library's
+(`fnNone` for a host's own), or that of the `extension` it's from, the
+host's overloads of it, if any, and its arguments, a receiver's first.
 
     class PCall(
       public code: Int,
@@ -65,6 +65,7 @@ receiver's first.
       public args: List<Plan>,
       public host: List<CelOverload>?,
       public pattern: Pattern?,
+      public extension: Extension?,
     ) extends Plan {}
 
 List and map literals, with which items are
@@ -271,7 +272,8 @@ expression can write, so nothing else reads it.
         let planned = new ListBuilder<Plan>();
         if (target != null) { planned.add(plan(target, scope)); }
         for (let a of args) { planned.add(plan(a, scope)); }
-        let code = builtins.codes.getOr(e.function, fnNone);
+        let extension = builtins.owners.getOr(e.function, null);
+        let code = if (extension != null) { extension.code(e.function) } else { builtins.codes.getOr(e.function, fnNone) };
         var pattern: Pattern? = null;
         if (code == fnMatches && !args.isEmpty) {
           let last = args[args.length - 1];
@@ -294,7 +296,7 @@ expression can write, so nothing else reads it.
             if (value is CelString) { pattern = compiled(value.value, true); }
           }
         }
-        new PCall(code, e.function, target != null, planned.toList(), host.getOr(e.function, null), pattern)
+        new PCall(code, e.function, target != null, planned.toList(), host.getOr(e.function, null), pattern, extension)
       }
 
 Each literal pattern compiles once per program, however often it

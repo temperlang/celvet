@@ -12,7 +12,6 @@ extension, compiled with the program.
       if (code >= fnRegexExtract) { return regexFunction(code, name, args, pattern); }
       if (code >= fnMapInsert) { return comprehensionsFunction(code, name, args); }
       if (code >= fnBase64Encode) { return encodersFunction(code, name, args); }
-      if (code >= fnSetsContains) { return setsFunction(code, name, args); }
       if (code >= fnListSlice) { return listsFunction(code, name, args); }
       if (code >= fnMathMax) { return mathFunction(code, name, args); }
       if (code >= fnCharAt) { return stringsFunction(code, name, args); }
@@ -89,14 +88,15 @@ extensions' codes come after the standard library's, each in a range
 of its own: the [strings](ext-strings.temper.md) extension's from 100,
 the [math](ext-math.temper.md) extension's from 200, the
 [lists](ext-lists.temper.md) extension's from 300, the
-[sets](ext-sets.temper.md) extension's from 400, the
 [encoders](ext-encoders.temper.md) extension's from 500, the
 [comprehensions](ext-comprehensions.temper.md) extension's from 600,
 the [regex](ext-regex.temper.md) extension's from 700, the
 [network](ext-network.temper.md) extension's from 800, and
 [Kubernetes'](ext-k8s.temper.md) libraries' from 900. Which of
 them a program may call depends on its environment's
-[extensions](standard.temper.md#extensions).
+[extensions](standard.temper.md#extensions). The
+[sets](ext-sets.temper.md) extension, an
+[extension object](extensions.temper.md), numbers its own.
 
     let fnNone = 0;
     let fnNot = 1;

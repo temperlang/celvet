@@ -10,23 +10,75 @@ one item, and NaN is no item at all.
   their sizes.
 - `sets.intersects(a, b)` is whether some item is in both.
 
-## Functions
+## The extension
 
-    let setsFunction(code: Int, name: String, args: List<CelValue>): CelValue {
-      if (args.length != 2 || !(args[0] is CelList) || !(args[1] is CelList)) { return noOverload(name, args); }
-      let a = (args[0] as CelList orelse panic()).items;
-      let b = (args[1] as CelList orelse panic()).items;
-      when (code) {
-        fnSetsContains -> celBool(containsAll(a, b));
-        fnSetsEquivalent -> celBool(containsAll(a, b) && containsAll(b, a));
-        else -> do {
-          for (let x of a) {
-            if (hasItem(b, x)) { return celTrue; }
-          }
-          celFalse
+An [extension object](extensions.temper.md): its declarations, codes,
+calls, and costs, all reached only through it.
+
+    class SetsExtension extends Extension {
+      public get name(): String { "sets" }
+
+For the [checker](checker.temper.md), with cel-go's overload ids.
+
+      public functions(): List<CelFunction> {
+        [
+          fun("sets.contains", [ov("list_sets_contains_list", [listOfA, listOfA], tBool)]),
+          fun("sets.equivalent", [ov("list_sets_equivalent_list", [listOfA, listOfA], tBool)]),
+          fun("sets.intersects", [ov("list_sets_intersects_list", [listOfA, listOfA], tBool)]),
+        ]
+      }
+
+      public code(name: String): Int {
+        when (name) {
+          "sets.contains" -> setsContains;
+          "sets.equivalent" -> setsEquivalent;
+          else -> setsIntersects;
         }
       }
+
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue {
+        if (args.length != 2 || !(args[0] is CelList) || !(args[1] is CelList)) { return noOverload(name, args); }
+        let a = (args[0] as CelList orelse panic()).items;
+        let b = (args[1] as CelList orelse panic()).items;
+        when (code) {
+          setsContains -> celBool(containsAll(a, b));
+          setsEquivalent -> celBool(containsAll(a, b) && containsAll(b, a));
+          else -> do {
+            for (let x of a) {
+              if (hasItem(b, x)) { return celTrue; }
+            }
+            celFalse
+          }
+        }
+      }
+
+cel-go's costs: 1, plus the product of the lists' sizes, twice that
+for `sets.equivalent`.
+
+      public cost(code: Int, args: List<CelValue>, result: CelValue): Int {
+        if (args.length != 2) { return 1; }
+        let factor = if (code == setsEquivalent) { 2.0 } else { 1.0 };
+        saturate(1.0 + timesCost(timesCost(sizeOf(args[0]), sizeOf(args[1])), factor)).toInt32Unsafe()
+      }
+
+      public estimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
+        if (args.length != 2) { return null; }
+        let factor = if (name == "sets.equivalent") { 2.0 } else { 1.0 };
+        let a = args[0];
+        let b = args[1];
+        new Estimate(
+          1.0 + timesCost(timesCost(a.minSize, b.minSize), factor),
+          plusCost(1.0, timesCost(timesCost(a.maxSize, b.maxSize), factor)),
+          1.0, 1.0, tBool,
+        )
+      }
     }
+
+The functions' codes, the extension's own.
+
+    let setsContains = 0;
+    let setsEquivalent = 1;
+    let setsIntersects = 2;
 
     let containsAll(a: List<CelValue>, b: List<CelValue>): Boolean {
       for (let x of b) {
@@ -40,52 +92,6 @@ one item, and NaN is no item at all.
         if (celEquals(item, x)) { return true; }
       }
       false
-    }
-
-The codes of the extension's functions, which the
-[planner](plan.temper.md) looks up by name.
-
-    let fnSetsContains = 400;
-    let fnSetsEquivalent = 401;
-    let fnSetsIntersects = 402;
-
-    let addSetsCodes(codes: MapBuilder<String, Int>): Void {
-      codes.set("sets.contains", fnSetsContains);
-      codes.set("sets.equivalent", fnSetsEquivalent);
-      codes.set("sets.intersects", fnSetsIntersects);
-    }
-
-## Declarations
-
-For the [checker](checker.temper.md), with cel-go's overload ids.
-
-    let setsFunctions: List<CelFunction> = [
-      fun("sets.contains", [ov("list_sets_contains_list", [listOfA, listOfA], tBool)]),
-      fun("sets.equivalent", [ov("list_sets_equivalent_list", [listOfA, listOfA], tBool)]),
-      fun("sets.intersects", [ov("list_sets_intersects_list", [listOfA, listOfA], tBool)]),
-    ];
-
-## Costs
-
-cel-go's: 1, plus the product of the lists' sizes, twice that for
-`sets.equivalent`.
-
-    let setsCost(code: Int, args: List<CelValue>): Int {
-      if (args.length != 2) { return 1; }
-      let factor = if (code == fnSetsEquivalent) { 2.0 } else { 1.0 };
-      saturate(1.0 + timesCost(timesCost(sizeOf(args[0]), sizeOf(args[1])), factor)).toInt32Unsafe()
-    }
-
-    let setsEstimate(name: String, args: List<Estimate>): Estimate? {
-      if (args.length != 2 || !isOneOf(name, ["sets.contains", "sets.equivalent", "sets.intersects"])) { return null; }
-      let factor = if (name == "sets.equivalent") { 2.0 } else { 1.0 };
-      let a = args[0];
-      let b = args[1];
-      new Estimate(
-        1.0 + timesCost(timesCost(a.minSize, b.minSize), factor),
-        plusCost(1.0, timesCost(timesCost(a.maxSize, b.maxSize), factor)),
-        1.0, 1.0, tBool,
-      )
     }
 
 ## Tests

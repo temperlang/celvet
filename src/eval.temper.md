@@ -400,7 +400,13 @@ without their argument.
             let result = callOverload(o, args, functions);
             return if (charge(o.cost)) { costExceeded } else { result };
           }
-          if (p.code == fnNone) { return if (charge(1)) { costExceeded } else { noOverload(p.name, args) }; }
+          if (p.code == fnNone && p.extension == null) { return if (charge(1)) { costExceeded } else { noOverload(p.name, args) }; }
+        }
+        let extension = p.extension;
+        if (extension != null) {
+          let result = extension.call(p.code, p.name, args, p.pattern);
+          if (costLimit != null && charge(extension.cost(p.code, args, result))) { return costExceeded; }
+          return result;
         }
         let result = callFunction(p.code, p.name, args, p.pattern);
         if (costLimit != null && charge(callCost(p.code, args, result))) { return costExceeded; }

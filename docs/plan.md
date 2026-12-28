@@ -438,3 +438,33 @@ invalid pattern, a documented departure from cel-go.
    implementation's?
 6. **Oracles:** a Go toolchain for differential tests against cel-go,
    or Python CEL packages, each needing approval.
+7. **Tree-shakable extensions** (t2340, 2026-12-28): today an app that
+   enables no extension still carries them all. Bundled with esbuild
+   (minified), parse, check, and evaluate with `extensions: []` is
+   249.9 kB (72.1 kB gzipped), and the whole API 253.0 kB (73.0 kB):
+   only 3 kB goes. In Rust, a release binary doing the same and one
+   using Kubernetes' libraries are the same size (10.19 MB), with the
+   same symbols. Three things keep it all: calls, costs, estimates,
+   and declarations reach every extension's code by name or code;
+   every module-level value is made as the library starts (Rust's
+   `init`, JavaScript's top-level statements), and Temper's
+   JavaScript makes every class with a call (`extends type(...)`),
+   which a bundler must keep, so nothing in an imported module goes;
+   and Celvet is one module. The plan: each extension an
+   [object](../src/extensions.temper.md) with its declarations,
+   codes, calls, costs, and estimates, made only where an
+   environment asks for it, with nothing at module level that reaches
+   its code. The sets extension is one so far. Next, the other
+   extensions (shared names, such as `reverse` in strings and lists,
+   then need a rule), then `CelEnv` taking the objects, which
+   decides the default: core can't name every extension, so the
+   default must become the standard library alone (as cel-go's is),
+   with names (`["strings"]`, `"kubernetes"`) turned into objects by
+   a function apart from `compile`, which only apps using names
+   reach. That should let Rust's linker, and likely C++'s, Java's,
+   and C#'s linkers and trimmers, drop the rest (to be measured as
+   extensions move). For JavaScript, either Temper marks its class
+   definitions and pure module-level values `/* @__PURE__ */` (t829;
+   esbuild then drops an unused class, checked), or the extensions
+   become modules of their own, which needs their helpers exported,
+   as Temper has no internal visibility: the Temper fix is better.

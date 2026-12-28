@@ -116,7 +116,10 @@ bundled with its dependencies by esbuild, then gzipped at level 9:
     esbuild entry.js --bundle --minify --format=esm --platform=neutral \
       --main-fields=module,main --preserve-symlinks --outfile=out.js
 
-with `NODE_PATH=bench/js/node_modules`. Conformance: `js/conformance.js`
+with `NODE_PATH=bench/js/node_modules`, and the site's esbuild
+(`site/node_modules/.bin/esbuild`, after `npm ci --prefix site`);
+`--metafile=meta.json` says how much of each module is kept.
+Conformance: `js/conformance.js`
 runs `@bufbuild/cel`, `@marcbachmann/cel-js`, and, as a check of the
 runner, Celvet over the core suites' cases that Celvet runs, unchecked:
 

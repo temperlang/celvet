@@ -122,7 +122,9 @@ each enable one, and
 extensions it enables. A
 disabled extension's functions and macros are unknown, checked or not
 ([details](src/standard.temper.md#extensions)); the standard library
-is always on. `evaluate`
+is always on. For now every app carries every extension's code, even
+with `extensions: []`; letting bundlers and linkers drop the unused
+ones is [under way](docs/plan.md#open-questions). `evaluate`
 gives a `CelValue`, or throws a `CelEvaluationError`, also a
 `CelvetError`, with the message of the error the expression ended in,
 as cel-go and cel-java do. Within the expression, errors stay values,

@@ -70,7 +70,6 @@ and, for the extensions, its result.
       if (code >= fnRegexExtract) { return regexCost(code, args, result); }
       if (code >= fnMapInsert) { return 1; }
       if (code >= fnBase64Encode) { return encodersCost(args); }
-      if (code >= fnSetsContains) { return setsCost(code, args); }
       if (code >= fnListSlice) { return listsCost(code, args, result); }
       if (code >= fnMathMax) { return mathCost(code, args); }
       if (code >= fnCharAt) { return stringsCost(code, args, result); }
@@ -476,17 +475,18 @@ An enabled extension's estimate of a call of `name`, or null.
 
       private extensionEstimate(name: String, args: List<Estimate>, literals: List<CelValue?>): Estimate? {
         if (!builtins.overloads.has(name)) { return null; }
+        let owner = builtins.owners.getOr(name, null);
+        if (owner != null) { return owner.estimate(name, args, literals); }
         let withStrings = builtins.has("strings");
         let kubernetes = kubernetesEstimate(builtins, name, args);
         if (kubernetes != null) { return kubernetes; }
         let lists = if (builtins.has("lists")) { listsEstimate(name, args, literals, withStrings) } else { null };
         let strings = if (withStrings) { stringsEstimate(name, args) } else { null };
         let math = if (builtins.has("math")) { mathEstimate(name, args) } else { null };
-        let sets = if (builtins.has("sets")) { setsEstimate(name, args) } else { null };
         let encoders = if (builtins.has("encoders")) { encodersEstimate(name, args) } else { null };
         let regex = if (builtins.has("regex")) { regexEstimate(name, args) } else { null };
         let network = if (builtins.has("network")) { networkEstimate(name, args) } else { null };
-        lists ?? strings ?? math ?? sets ?? encoders ?? regex ?? network
+        lists ?? strings ?? math ?? encoders ?? regex ?? network
       }
 
 What a standard function costs beyond its arguments, by the overloads

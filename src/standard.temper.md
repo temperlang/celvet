@@ -191,7 +191,8 @@ declarations, codes, implementations, and costs in a file of its own:
 [bindings](ext-bindings.temper.md), two-variable
 [comprehensions](ext-comprehensions.temper.md),
 [regex](ext-regex.temper.md), [block](ext-block.temper.md), and
-[network](ext-network.temper.md). A disabled extension's functions,
+[network](ext-network.temper.md); the sets extension, so far, as an
+[object](extensions.temper.md). A disabled extension's functions,
 macros, and type names are unknown, to the checker and when unchecked
 programs run, as in cel-go. An unknown name throws a
 `CelDeclarationError`.
@@ -245,8 +246,14 @@ whose names are type values, beyond the standard library's.
       public ids: Map<String, Boolean>,
       public codes: Map<String, Int>,
       public types: List<CelTypeSpec>,
+      public owners: Map<String, Extension>,
     ) {
       public has(extension: String): Boolean { isOneOf(extension, extensions) }
+
+Whether `name` is a function's, the standard library's or an enabled
+extension's.
+
+      public isFunction(name: String): Boolean { codes.has(name) || owners.has(name) }
 
 Whether a name no variable has is a type's.
 
@@ -284,10 +291,6 @@ Whether a name no variable has is a type's.
         functions.addAll(listsFunctions);
         addListsCodes(codes, strings);
       }
-      if (isOneOf("sets", on)) {
-        functions.addAll(setsFunctions);
-        addSetsCodes(codes);
-      }
       if (isOneOf("encoders", on)) {
         functions.addAll(encodersFunctions);
         addEncodersCodes(codes);
@@ -308,6 +311,16 @@ Whether a name no variable has is a type's.
       let types = new ListBuilder<CelTypeSpec>();
       if (network) { types.addAll(networkTypes); }
       addKubernetes(on, strings, functions, codes, types);
+      let owners = new MapBuilder<String, Extension>();
+      for (let name of on) {
+        let extension = extensionObject(name);
+        if (extension != null) {
+          for (let f of extension.functions()) {
+            functions.add(f);
+            owners.set(f.name, extension);
+          }
+        }
+      }
       let byName = new MapBuilder<String, ListBuilder<CelOverload>>();
       let ids = new MapBuilder<String, Boolean>();
       for (let f of functions.toList()) {
@@ -316,7 +329,7 @@ Whether a name no variable has is a type's.
       }
       let overloads = new MapBuilder<String, List<CelOverload>>();
       for (let entry of byName.toList()) { overloads.set(entry.key, entry.value.toList()); }
-      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList())
+      new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList(), owners.toMap())
     }
 
     let allBuiltins: Builtins = doPure { builtinsFor(extensionNames) orelse panic() };
