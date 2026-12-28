@@ -59,6 +59,8 @@ for `has()` where presence tests are free.
 A call of function `name`, with its code, the standard library's
 (`fnNone` for a host's own), or that of the `extension` it's from, the
 host's overloads of it, if any, and its arguments, a receiver's first.
+It's `free` where its own cost is nothing, with
+[constants free](#free-constants).
 
     class PCall(
       public code: Int,
@@ -68,6 +70,7 @@ host's overloads of it, if any, and its arguments, a receiver's first.
       public host: List<CelOverload>?,
       public pattern: Pattern?,
       public extension: Extension?,
+      public free: Boolean = false,
     ) extends Plan {}
 
 List and map literals, with which items are
@@ -136,7 +139,7 @@ scope (those before a slot, or all of them for the result).
 
       public plan(e: CelExpr, scope: PlanScope?): Plan {
         when (e) {
-          is CelLiteral -> new PConst(e.value, e.cost);
+          is CelLiteral -> new PConst(e.value, if (builtins.freeConstants) { 0 } else { e.cost });
           is CelIdent -> ident(e.name, scope);
           is CelSelect -> select(e, scope);
           is CelCall -> call(e, scope);
@@ -292,7 +295,8 @@ expression can write, so nothing else reads it.
             if (value is CelString) { pattern = compiled(value.value, extension); }
           }
         }
-        new PCall(code, e.function, target != null, all, host.getOr(e.function, null), pattern, extension)
+        let free = builtins.freeConstants && target == null && !host.has(e.function) && freeCall(e.function, args);
+        new PCall(code, e.function, target != null, all, host.getOr(e.function, null), pattern, extension, free)
       }
 
 Each literal pattern compiles once per program, however often it
@@ -306,6 +310,32 @@ appears.
         patterns.set(key, pattern);
         pattern
       }
+    }
+
+### Free constants
+
+With `freeConstants`, as in Kubernetes' environment for CRD rules,
+which cel-go's `OptOptimize` works out as the program is made, what's
+constant costs nothing as it runs: list and map literals of constants,
+`in` on a constant list of scalars (not bytes), and a conversion
+(`int`, `duration`, `type`, and the rest) of a constant. cel-go would
+also reject a conversion that fails, as the program is made; here
+it's an error as it runs, as without.
+
+    let conversionNames = ["bool", "bytes", "double", "duration", "dyn", "int", "string", "timestamp", "type", "uint"];
+
+    let freeCall(name: String, args: List<CelExpr>): Boolean {
+      if (name == "@in" && args.length == 2) {
+        let range = args[1];
+        if (!(range is CelLiteral)) { return false; }
+        let list = (range as CelLiteral orelse panic()).value;
+        if (!(list is CelList)) { return false; }
+        for (let item of (list as CelList orelse panic()).items) {
+          if (!(item is CelBool || item is CelInt || item is CelUint || item is CelDouble || item is CelString)) { return false; }
+        }
+        return true;
+      }
+      args.length == 1 && args[0] is CelLiteral && isOneOf(name, conversionNames)
     }
 
     let isName(e: CelExpr, name: String): Boolean {

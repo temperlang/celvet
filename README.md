@@ -30,7 +30,8 @@ Kubernetes' lists, regex, URL, format, semver, and quantity libraries
 `semver(v).isLessThan(semver('1.30.0'))`,
 `quantity(mem).isLessThan(quantity('2Gi'))`), with its costs, each
 brought in by an environment that asks for it, and
-Kubernetes' structural schemas, for CRD rules on `self`. Values go to
+Kubernetes' structural schemas, to check CRD rules without a
+cluster. Values go to
 and from JSON. All 2,160 conformance cases in reach pass on all
 seven languages (see [Tests](#tests)). The type checker, host
 functions, and cost limits are in, with partial evaluation to come.
@@ -89,6 +90,14 @@ data.set("user", celFromJson(parseJson("{\"age\": 36, \"roles\": [\"admin\"]}"))
 (CelProgram.compile("user.age >= 18 && 'admin' in user.roles") orelse panic())
   .evaluate(data);  // CelBool(true)
 celToJson(new CelList([new CelInt(1i64), new CelBytes([255])]));  // [1,"/w=="]
+
+// Kubernetes CRD rules, checked without a cluster.
+let rule = "{\"rule\": \"self.replicas <= 10\", \"message\": \"at most 10\"}";
+let crd = CelSchema.fromJson(parseJson(
+  "{\"type\": \"object\", \"properties\": {\"replicas\": {\"type\": \"integer\"}}, \"x-kubernetes-validations\": [${rule}]}"
+) orelse panic()) orelse panic();
+crd.validate(parseJson("{\"replicas\": 11}") orelse panic());
+// One CelViolation, as Kubernetes writes it: <nil>: Invalid value: at most 10
 
 // With declarations, programs are type-checked as they compile.
 let env: CelEnv = {
@@ -168,7 +177,9 @@ each is a function from the arguments, a receiver's first, to a
 `CelValue` (a `CelError` is an error value). Calls find namespaced
 names through the container, as variables are found. With a
 `costLimit` in the environment, evaluation stops with a
-`CelEvaluationError` once it costs more, and `estimateCost()` gives a
+`CelEvaluationError` once it costs more; `evaluateDetails(vars,
+functions, costLimit)` gives the value or the error, with what it
+cost, as cel-go's `EvalDetails` does; and `estimateCost()` gives a
 checked program's least and most cost, from variables' declared
 `maxSize`s and `itemMaxSize`s and overloads' declared `cost`s, in
 cel-go's units ([the model](src/cost.temper.md)). Syntax and check errors
@@ -198,7 +209,12 @@ and `value(data)` reads data as Kubernetes shows it to rules
 compared as Kubernetes compares them. `ruleEnv()` is the environment
 Kubernetes compiles the schema's rules in, whose estimates match
 Kubernetes', with its sizes from `maxLength`, `maxItems`, and
-`maxProperties` ([costs](src/k8s-costs.temper.md)).
+`maxProperties` ([costs](src/k8s-costs.temper.md)), and
+`validate(data, old)` checks an object, or an update, against every
+`x-kubernetes-validations` rule in the schema, as Kubernetes does
+(`oldSelf`, `messageExpression`, `reason`, `fieldPath`, cost limits),
+giving each violation with Kubernetes' field path and message
+([validation](src/k8s-validation.temper.md)).
 
 A [tour](demos/README.md) uses Celvet from each language, from
 variables of every kind to an access policy, with identical output.
@@ -306,8 +322,9 @@ once, `time.temper.md` timestamps, durations, and time zones,
 declarations, codes, and costs, as `extensions.temper.md` has them,
 which an environment's `extensions` bring in),
 `k8s-schemas.temper.md` Kubernetes' structural schemas, with
-`k8s-list-types.temper.md` their `set` and `map` lists and
-`k8s-costs.temper.md` their sizes and costs,
+`k8s-list-types.temper.md` their `set` and `map` lists,
+`k8s-costs.temper.md` their sizes and costs, and
+`k8s-validation.temper.md` checking data against their rules,
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the

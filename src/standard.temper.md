@@ -221,6 +221,8 @@ beyond the standard library's.
       public unpathedSize: Float64?,
       /** Whether estimates follow cel-go's cost model version 0, as Kubernetes'. */
       public legacyCostModel: Boolean,
+      /** Whether constants cost nothing as they run, as in Kubernetes' CRD rules. */
+      public freeConstants: Boolean,
     ) {
 
 Whether `name` is a function's, the standard library's or an
@@ -330,13 +332,14 @@ Whether a name no variable has is a type's.
       estimators.addAll(all.filter { (e: Extension): Boolean => !e.estimatesFirst });
       let freePresence = !all.filter { (e: Extension): Boolean => e.freePresenceTests }.isEmpty;
       let legacyCostModel = !all.filter { (e: Extension): Boolean => e.legacyCostModel }.isEmpty;
+      let freeConstants = !all.filter { (e: Extension): Boolean => e.freeConstants }.isEmpty;
       var unpathedSize: Float64? = null;
       for (let e of all) {
         if (unpathedSize == null) { unpathedSize = e.unpathedSize; }
       }
       new Builtins(
         all, macros, estimators.toList(), functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList(), owners.toMap(),
-        freePresence, unpathedSize, legacyCostModel,
+        freePresence, unpathedSize, legacyCostModel, freeConstants,
       )
     }
 

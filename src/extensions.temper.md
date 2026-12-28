@@ -110,6 +110,12 @@ version 0, as Kubernetes' environment does
 
       public get legacyCostModel(): Boolean { false }
 
+Whether bringing it in makes [constants](plan.temper.md#free-constants)
+cost nothing as they run, as Kubernetes' environment for CRD rules
+does (cel-go's `OptOptimize`).
+
+      public get freeConstants(): Boolean { false }
+
 The size, for `estimateCost()`, of what isn't a declared variable's
 part (a name that isn't a variable, or an item of a call's result), or
 null to size it by its type; Kubernetes' estimator gives these its

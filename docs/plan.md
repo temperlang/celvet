@@ -3,8 +3,8 @@
 Celvet implements Google's Common Expression Language (CEL) in pure
 Temper: one source, the same behavior in C++, C#, Java, JavaScript,
 Lua, Python, and Rust. Phase 1 is built, phase 2 but for IANA time
-zones, most of phase 3, and phase 4's cel-go extensions; the rest is a
-plan, and open to change.
+zones, most of phase 3, and phase 4 but for a few Kubernetes items,
+paused; the rest is a plan, and open to change.
 
 ## Why
 
@@ -64,7 +64,9 @@ vendored at a pinned commit:
   convert to and from `std/json`'s trees (see question 2).
 - **Entry points** are class statics, with no top-level functions:
   `CelProgram.compile(source, env)` gives a program or throws, and
-  `program.evaluate(vars)` gives a value or throws (see question 1).
+  `program.evaluate(vars)` gives a value or throws (see question 1);
+  `evaluateDetails` gives the value or the error, with what it cost
+  under a cost limit, as cel-go's `EvalDetails`.
 - **Declared errors:** Celvet's are under one root, `CelvetError`. The
   parser throws a `CelSyntaxError` (message, offset, line, and
   column), which
@@ -333,6 +335,39 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    limits and their messages, then the validator walk (`oldSelf`,
    `messageExpression`, `reason`, `fieldPath`, runtime budgets), checked
    against gateway-api's CEL tests.
+   *Validation done* (2026-12-28): `CelSchema.validate(data, old)`
+   checks an object, or an update, against every
+   `x-kubernetes-validations` rule in its schema, as Kubernetes'
+   validator walks it ([validation](../src/k8s-validation.temper.md)):
+   transition rules (`oldSelf`, `optionalOldSelf`, old items of `map`
+   lists by key), `message` and `messageExpression`, `reason`,
+   `fieldPath`, the per-call cost limit and the object's budget with
+   Kubernetes' errors, and each violation as a `CelViolation` with
+   Kubernetes' field path and text. Under it,
+   `CelProgram.evaluateDetails` gives a value or an error with its
+   actual cost, as cel-go's `EvalDetails`, at no cost without a limit;
+   and Kubernetes' rule environment builds constants as it compiles,
+   as cel-go's `OptOptimize` does, so they cost nothing as they run.
+   Tests from Kubernetes' `TestMessageExpression`,
+   `TestReasonAndFldPath`, `TestCELValidationLimit`,
+   `TestOptionalOldSelf`, `TestValidateFieldPath`, and
+   `TestValidationExpressionsAtSchemaLevels` and the transition and
+   cost cases of `TestValidationExpressions`, and 25 Gateway listener
+   cases and the GatewayClass update case from gateway-api v1.7.1's
+   CEL tests, on its CRDs' own schemas.
+   *Kubernetes' schemas paused* here, with what's left: rules under
+   `allOf`; ratcheting (since Kubernetes 1.30, an update warns rather
+   than fails where a rule without `oldSelf` fails on an unchanged
+   value); the CRD-wide limits on estimated costs, with their
+   messages; the checks Kubernetes makes as a CRD is written (literal
+   regexes, durations, and mixed-type literals rejected as rules
+   compile, `fieldPath`s that name no field, rules that don't give a
+   `bool`); defaults; and `value(data)`'s errors as values, where data
+   doesn't fit its schema.
+   *Next priorities*: size (the linker work, after Temper's
+   `js-pure-classes`, so bundles keep only what's used), speed, the
+   docs and site, and real CEL corpora (Kubernetes', gateway-api's,
+   and policy engines' rules, for tests and benchmarks; to-do t2336).
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
@@ -386,7 +421,7 @@ invalid pattern, a documented departure from cel-go.
   Kubernetes' errs when the right side is a sum or difference.
 - Kubernetes' schemas: `value(data)` throws on data that doesn't fit
   the schema, where Kubernetes gives an error value when a rule reads
-  it; an object's `size()` (through `dyn`) counts only its typed,
+  it (so `validate` fails each rule on such data); an object's `size()` (through `dyn`) counts only its typed,
   non-null fields, where Kubernetes counts all its data's; unknown
   fields compare by CEL's equality (`1 == 1.0`), not Go's; timestamps
   forget the offset they were read with, so `string()` gives UTC;

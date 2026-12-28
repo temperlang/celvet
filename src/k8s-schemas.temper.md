@@ -69,15 +69,17 @@ as Kubernetes' do: see [list types](k8s-list-types.temper.md).
 
 `ruleEnv()` is the environment Kubernetes compiles rules on the
 schema's root in, whose estimates follow Kubernetes' (see
-[costs](k8s-costs.temper.md)).
+[costs](k8s-costs.temper.md)), and `validate(data, old)` checks data
+against all its rules, as Kubernetes does (see
+[validation](k8s-validation.temper.md)).
 
-Not yet: the CRD-wide cost limits, and checking a whole object
-against its schema's rules (`oldSelf`, `messageExpression`).
+Not yet: the CRD-wide cost limits.
 
     export class CelSchema {
       /** The CEL type of the schema's data. */
       public type: CelTypeSpec;
       private root: SchemaNode;
+      private var rules: RuleTree? = null;
 
       private constructor(json: JsonSyntaxTree, isResource: Boolean): Void throws CelDeclarationError {
         let root = try readSchema(json, "", isResource);
@@ -106,16 +108,24 @@ against its schema's rules (`oldSelf`, `messageExpression`).
        * The environment Kubernetes compiles rules on the schema's root in:
        * `self` and `oldSelf`, Kubernetes' extensions, and its estimator's sizes.
        */
-      public ruleEnv(): CelEnv {
-        let all = kubernetesExtensions().toListBuilder();
-        let size = type.maxSize;
-        all.add(new SchemaSizes(if (size == null) { unboundedFloat } else { size.toFloat64() }));
-        {
-          declarations: new CelDeclarations([new CelVariable("self", type), new CelVariable("oldSelf", type)]),
-          extensions: all.toList(),
-        }
+      public ruleEnv(): CelEnv { nodeEnv(type, false) }
+
+      /**
+       * The violations of the schema's rules by `data`, and with `old`, an update's
+       * old data, of its transition rules, as Kubernetes finds them.
+       */
+      public validate(data: JsonSyntaxTree, old: JsonSyntaxTree? = null): List<CelViolation> {
+        let found = rules;
+        let tree = if (found == null) { new RuleTree(ruleNode(root, "Object")) } else { found };
+        rules = tree;
+        checkRules(tree.root, data, old, "", perCallLimit, runtimeCostBudget).violations
       }
     }
+
+A schema's [rules](k8s-validation.temper.md#compiling), compiled the
+first time it validates, or none.
+
+    class RuleTree(public root: RuleNode?) {}
 
 Kubernetes' estimator sizes what isn't a declared variable's part by
 the root schema's size: see [costs](k8s-costs.temper.md#sizes).
@@ -126,14 +136,16 @@ the root schema's size: see [costs](k8s-costs.temper.md#sizes).
       public addCodes(codes: MapBuilder<String, Int>): Void {}
       public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { noOverload(name, args) }
       public get unpathedSize(): Float64? { rootSize }
+      public get freeConstants(): Boolean { true }
     }
 
 ## Reading schemas
 
 What CEL needs of a schema: its type and format, whether it's
 nullable, int-or-string, or kept as it is, its properties, items,
-and additional properties, and an array's
-[list type](k8s-list-types.temper.md) and map keys. Whether it has a
+and additional properties, an array's
+[list type](k8s-list-types.temper.md) and map keys, and its
+[rules](k8s-validation.temper.md). Whether it has a
 CEL type at all (`exposed`) is known as it's read.
 
     class SchemaNode(
@@ -148,6 +160,7 @@ CEL type at all (`exposed`) is known as it's read.
       public listType: String = "atomic",
       public mapKeys: List<String> = [],
       public limits: SchemaLimits = noLimits,
+      public rules: List<SchemaRule> = [],
     ) {}
 
 What bounds a schema's data, for [cost estimates](k8s-costs.temper.md):
@@ -228,7 +241,7 @@ A property, with its name escaped for CEL, or null when it can't be.
       );
       new SchemaNode(
         type, try stringIn(o, "format", at), try flagIn(o, "nullable", at), intOrString, properties, items, additional, exposed,
-        if (listType == "") { "atomic" } else { listType }, mapKeys, limits,
+        if (listType == "") { "atomic" } else { listType }, mapKeys, limits, try readRules(o, at),
       )
     }
 

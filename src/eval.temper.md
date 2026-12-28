@@ -112,16 +112,8 @@ keeps them private, it could take the parsed tree.
         vars: Mapped<String, CelValue>,
         functions: Mapped<String, CelImplementation> = noImplementations,
       ): CelValue throws CelEvaluationError {
-        let ids = functions.keys();
-        for (var i = 0; i < ids.length; i += 1) {
-          let id = ids[i];
-          if (!hostIds.has(id)) { throw new CelEvaluationError("no overload '${id}' is declared"); }
-        }
-        for (let entry of hostIds.toList()) {
-          if (entry.value && !functions.has(entry.key)) {
-            throw new CelEvaluationError("no implementation bound for overload '${entry.key}'");
-          }
-        }
+        let problem = bindingProblem(functions);
+        if (problem != null) { throw new CelEvaluationError(problem); }
         let evaluator = new Evaluator(vars, env.container, functions, env.costLimit);
         let value = evaluator.eval(plan, null);
         if (evaluator.exceeded) { throw new CelEvaluationError(costExceeded.message); }
@@ -129,11 +121,64 @@ keeps them private, it could take the parsed tree.
         value
       }
 
+      /**
+       * As `evaluate`, but gives its error rather than throwing it, and with a
+       * cost limit, `costLimit` or else the environment's, what it cost.
+       */
+      public evaluateDetails(
+        vars: Mapped<String, CelValue>,
+        functions: Mapped<String, CelImplementation> = noImplementations,
+        costLimit: Int? = null,
+      ): CelEvalDetails {
+        let problem = bindingProblem(functions);
+        if (problem != null) { return new CelEvalDetails(null, new CelEvaluationError(problem), null); }
+        let limit = costLimit ?? env.costLimit;
+        let evaluator = new Evaluator(vars, env.container, functions, limit);
+        let value = evaluator.eval(plan, null);
+        let cost = if (limit == null) { null } else { evaluator.cost };
+        if (evaluator.exceeded) { return new CelEvalDetails(null, new CelEvaluationError(costExceeded.message), cost); }
+        if (value is CelError) { return new CelEvalDetails(null, new CelEvaluationError(value.message), cost); }
+        new CelEvalDetails(value, null, cost)
+      }
+
+      /** Why `functions` don't fit the host's declared overloads, or null when they do. */
+      private bindingProblem(functions: Mapped<String, CelImplementation>): String? {
+        let ids = functions.keys();
+        for (var i = 0; i < ids.length; i += 1) {
+          let id = ids[i];
+          if (!hostIds.has(id)) { return "no overload '${id}' is declared"; }
+        }
+        for (let entry of hostIds.toList()) {
+          if (entry.value && !functions.has(entry.key)) {
+            return "no implementation bound for overload '${entry.key}'";
+          }
+        }
+        null
+      }
+
       /** The least and most evaluating may cost, in [cost units](cost.temper.md). */
       public estimateCost(): CelCostEstimate {
         estimateOf(expr, env.container, env.declarations, builtins)
       }
     }
+
+What `evaluateDetails` gives, as cel-go's `Eval` gives a value or an
+error with its `EvalDetails`: the value, or the error, and with a cost
+limit, the actual cost in [cost units](cost.temper.md), as
+`EvalDetails.ActualCost`. That counts what ran, up to and including
+the step that went past the limit, if one did; an error doesn't
+undo what ran before it. Without a limit, nothing is counted, so
+evaluation costs no more, and `actualCost` is null; to count with no
+limit, give `CelCostEstimate.unbounded`.
+
+    export class CelEvalDetails(
+      /** The result, or null when there's an `error`. */
+      public value: CelValue?,
+      /** Why there's no result, or null when there's a `value`. */
+      public error: CelEvaluationError?,
+      /** What evaluating cost, or null when it ran without a cost limit. */
+      public actualCost: Int?,
+    ) {}
 
 ## cel-go compatibility
 
@@ -219,19 +264,23 @@ there's a limit.
       private functions: Mapped<String, CelImplementation>,
       private costLimit: Int?,
     ) {
-      private var cost: Int = 0;
+      /** What ran has cost, with a limit. */
+      public var cost: Int = 0;
       /** Whether evaluation went past the cost limit, and stopped. */
       public var exceeded: Boolean = false;
 
 Adds `n` to the cost, if there's a limit, and whether that goes past
 it. Once past, everything is, so the error stops evaluation without
-being absorbed.
+being absorbed. The step that goes past counts, as in cel-go, whose
+cost then shows it went past (saturated, so it can't wrap).
 
       private charge(n: Int): Boolean {
         let limit = costLimit;
         if (limit == null) { return false; }
-        if (exceeded || n > limit - cost) {
+        if (exceeded) { return true; }
+        if (n > limit - cost) {
           exceeded = true;
+          cost = if (n > costUnbounded - cost) { costUnbounded } else { cost + n };
           return true;
         }
         cost += n;
@@ -421,11 +470,11 @@ without their argument.
         let extension = p.extension;
         if (extension != null) {
           let result = extension.call(p.code, p.name, args, p.pattern);
-          if (costLimit != null && charge(extension.cost(p.code, args, result))) { return costExceeded; }
+          if (costLimit != null && !p.free && charge(extension.cost(p.code, args, result))) { return costExceeded; }
           return result;
         }
         let result = callFunction(p.code, p.name, args, p.pattern);
-        if (costLimit != null && charge(callCost(p.code, args, result))) { return costExceeded; }
+        if (costLimit != null && !p.free && charge(callCost(p.code, args, result))) { return costExceeded; }
         result
       }
 

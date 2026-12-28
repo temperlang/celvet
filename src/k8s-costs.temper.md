@@ -36,6 +36,12 @@ and has some quirks that change costs, which Celvet keeps
   alone (unbounded for a string).
 - `has()` costs nothing beyond its operand.
 
+As rules run, Kubernetes' environment for them builds what's constant
+as it compiles them (cel-go's `OptOptimize`), so a constant list or
+map literal, `in` on a constant list of scalars, and a conversion of a
+literal (`duration('1h')`) cost nothing: see
+[free constants](plan.temper.md#free-constants).
+
 The smallest JSON a value takes: `""` for strings and bytes, `"0"`
 for durations, a date's or date-time's shortest text with quotes,
 `true` (4) for booleans, one digit for numbers and int-or-string, and
@@ -117,6 +123,30 @@ A size as Celvet's estimates hold one, at most `CelCostEstimate.unbounded`.
     }
 
 ## Tests
+
+What `rule` costs as it runs on `data`, as Kubernetes runs CRD rules.
+
+    let ruleRunCost(schemaText: String, data: String, rule: String): String {
+      let schema = schemaOf(schemaText);
+      let vars = new MapBuilder<String, CelValue>();
+      vars.set("self", schema.value(jsonOf(data)) orelse panic());
+      let program = CelProgram.compile(rule, schema.ruleEnv()) orelse panic();
+      let d = program.evaluateDetails(vars, noImplementations, CelCostEstimate.unbounded);
+      "${d.value?.toString() ?? d.error?.message ?? ""} ${(d.actualCost ?? -1).toString()}"
+    }
+
+    test("kubernetes runtime costs with free constants") {
+      let schema = "{'type': 'object', 'properties': {'x': {'type': 'integer'}, 's': {'type': 'string'}}}";
+      let data = "{'x': 2, 's': 'ab'}";
+      assert(ruleRunCost(schema, data, "[1, 2, 3].size() == 3") == "true 2");
+      assert(ruleRunCost(schema, data, "{'a': [1]}.a == [1]") == "true 2");
+      assert(ruleRunCost(schema, data, "self.x in [1, 2, 3]") == "true 2");
+      assert(ruleRunCost(schema, data, "self.s in ['ab', 'cd']") == "true 2");
+      assert(ruleRunCost(schema, data, "b'a' in [b'a', b'b', b'c']") == "true 3");
+      assert(ruleRunCost(schema, data, "self.x in [1, self.x]") == "true 16");
+      assert(ruleRunCost(schema, data, "duration('1h') < duration('2h')") == "true 1");
+      assert(ruleRunCost(schema, data, "int(self.s.size()) == 2") == "true 5");
+    }
 
 The cost of `rule` with `self` and `oldSelf` of `schemaText`'s type,
 as Kubernetes compiles CRD rules.

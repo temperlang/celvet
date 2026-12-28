@@ -878,6 +878,31 @@ can't absorb; without a limit, nothing is counted.
       }
     }
 
+`evaluateDetails` gives what ran cost, with a limit, its own or the
+environment's, the same as the least limit it runs within; with an
+error, what ran before it; past the limit, the step that went past
+too; and without a limit, nothing.
+
+    let details(source: String, envLimit: Int?, limit: Int?): String {
+      let env: CelEnv = { declarations: costDeclarations, costLimit: envLimit, extensions: celGoExtensions() };
+      let d = (CelProgram.compile(source, env) orelse panic()).evaluateDetails(costVars(), noImplementations, limit);
+      "${d.value?.toString() ?? "-"}, ${d.error?.message ?? "-"}, ${d.actualCost?.toString() ?? "-"}"
+    }
+
+    test("evaluation details") {
+      for (let source of ["1 + 2", "[1, 2, 3]", "s.contains('abc')", "xs.map(i, [i])", "xs.transformMapEntry(i, v, {v: i})", "m.a"]) {
+        assert(details(source, null, CelCostEstimate.unbounded) == details(source, actualCost(source), null));
+      }
+      assert(details("xs.all(i, i > 0)", null, null) == "true, -, -");
+      assert(details("xs.all(i, i > 0)", null, 17) == "true, -, 17");
+      assert(details("xs.all(i, i > 0)", 17, null) == "true, -, 17");
+      assert(details("xs.all(i, i > 0)", null, 16) == "-, actual cost limit exceeded, 17");
+      assert(details("xs.all(i, i > 0)", 100, 16) == "-, actual cost limit exceeded, 17");
+      assert(details("xs.map(i, 1 / (i - 2))", null, 100) == "-, division by zero, 44");
+      assert(details("1 / 0", null, null) == "-, division by zero, -");
+      assert(details("x + 1", null, 0) == "-, actual cost limit exceeded, 1");
+    }
+
     test("cost limits") {
       assert(limitedRun("xs.all(i, i > 0)", 17) == "true");
       assert(limitedRun("xs.all(i, i > 0)", 16) == "error: actual cost limit exceeded");

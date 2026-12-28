@@ -65,12 +65,30 @@ cost estimates (pkg/cel/common/schemas.go, pkg/cel/limits.go,
 pkg/cel/library/cost.go, and apiextensions-apiserver's
 pkg/apiserver/schema/cel/compilation.go), with cases from their
 tests. Its estimates' cel-go cost model is cel-go's (see cel-go
-above), as Kubernetes configures it.
+above), as Kubernetes configures it. src/k8s-validation.temper.md
+translates, at the same commit, its validation of custom resources
+against their rules (apiextensions-apiserver's
+pkg/apiserver/schema/cel/validation.go and compilation.go, and
+pkg/apiserver/schema/cel/model, with apimachinery's
+pkg/util/validation/field errors and paths), with cases from its
+tests (validation_test.go).
 
 Copyright The Kubernetes Authors. Licensed under the Apache License,
 Version 2.0, at https://www.apache.org/licenses/LICENSE-2.0.
 kube-openapi's pkg/validation/strfmt is Copyright 2015 go-swagger
 maintainers, under the same license.
+
+==============================================================================
+Gateway API
+==============================================================================
+
+src/k8s-validation.temper.md's tests include schemas from Gateway
+API's CRDs (https://github.com/kubernetes-sigs/gateway-api, v1.7.1,
+config/crd/experimental: the Gateway's listeners and the
+GatewayClass's spec, without descriptions) and cases transcribed from
+its CEL tests (pkg/test/cel). Copyright The Kubernetes Authors.
+Licensed under the Apache License, Version 2.0, at
+https://www.apache.org/licenses/LICENSE-2.0.
 
 ==============================================================================
 blang/semver
