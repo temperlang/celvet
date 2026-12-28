@@ -62,9 +62,9 @@ is CEL text, as every value's is: `optional.of(1)`,
       }
       if (args.isEmpty) { return noOverload(name, args); }
       let a = args[0];
-      if (code == fnOptionalOf || code == fnOptionalOfNonZeroValue) {
+      if (code == fnOptionalOf || code == fnOptionalOfNonZeroValue || code == fnOptionalOfNonZeroValueCelGo) {
         if (args.length != 1) { return noOverload(name, args); }
-        return if (code == fnOptionalOf || !isZeroValue(a)) { new CelOptional(a) } else { celOptionalNone };
+        return if (code == fnOptionalOf || !isZeroValue(a, code == fnOptionalOfNonZeroValueCelGo)) { new CelOptional(a) } else { celOptionalNone };
       }
       if (code == fnOptIndex) {
         return if (args.length == 2) { optionalIndex(a, args[1], name) } else { noOverload(name, args) };
@@ -100,10 +100,10 @@ that holds a value decides them.
     }
 
 cel-go's zero values (its `Zeroer`s). The zero timestamp is the
-epoch, as protobuf's default is and cel-go's documentation says,
-where cel-go's code takes Go's zero time, year 1.
+epoch, as protobuf's default is and cel-go's documentation says, or,
+for `celGo`, Go's zero time, year 1, as cel-go's code takes it.
 
-    let isZeroValue(v: CelValue): Boolean {
+    let isZeroValue(v: CelValue, celGo: Boolean): Boolean {
       when (v) {
         is CelNull -> true;
         is CelBool -> !v.value;
@@ -114,11 +114,15 @@ where cel-go's code takes Go's zero time, year 1.
         is CelBytes -> v.bytes.isEmpty;
         is CelList -> v.items.isEmpty;
         is CelMap -> v.length == 0;
-        is CelTimestamp -> v.seconds == 0i64 && v.nanos == 0;
+        is CelTimestamp -> v.seconds == (if (celGo) { goZeroSeconds } else { 0i64 }) && v.nanos == 0;
         is CelDuration -> v.seconds == 0i64 && v.nanos == 0;
         else -> false;
       }
     }
+
+Go's zero time, `0001-01-01T00:00:00Z`, in seconds since the epoch.
+
+    let goZeroSeconds = -62135596800i64;
 
 ## Selection and indexing
 
@@ -218,6 +222,21 @@ lists and maps, the zero duration, and the epoch.
       for (let value of ["true", "1", "1u", "0.5", "'a'", "b'a'", "[0]", "{0: 0}", "duration('1ns')", "timestamp(1)", "int", "optional.none()"]) {
         assert(run("optional.ofNonZeroValue(${value}).hasValue()") == "true") { value }
       }
+    }
+
+With [`celGoCompatible`](eval.temper.md#cel-go-compatibility), or
+Kubernetes' environment, the zero timestamp is Go's, year 1, and the
+epoch is a value; the rest are as above.
+
+    test("cel-go's zero timestamp") {
+      let envs: List<CelEnv> = [{ celGoCompatible: true }, extensionsEnv(["kubernetes"]), extensionsEnv(["kubernetes"], new CelDeclarations([]))];
+      for (let env of envs) {
+        assert(runIn("optional.ofNonZeroValue(timestamp('0001-01-01T00:00:00Z'))", env) == "optional.none()");
+        assert(runIn("optional.ofNonZeroValue(timestamp(0)).hasValue()", env) == "true");
+        assert(runIn("optional.ofNonZeroValue(timestamp('0001-01-01T00:00:00.000000001Z')).hasValue()", env) == "true");
+        assert(runIn("[optional.ofNonZeroValue(0), optional.ofNonZeroValue(duration('0s'))]", env) == "[optional.none(), optional.none()]");
+      }
+      assert(run("optional.ofNonZeroValue(timestamp('0001-01-01T00:00:00Z')).hasValue()") == "true");
     }
 
 `a.?b` and `a[?k]` are optional: empty when the key or index isn't

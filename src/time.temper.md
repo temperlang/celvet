@@ -518,8 +518,8 @@ from 0 (`getDayOfMonth`) or 1 (`getDate`), the day of the week from 0
 for Sunday, the hours, minutes, seconds, and milliseconds. A
 duration's hours, minutes, and seconds are the whole of it in those
 units, toward zero, and its milliseconds only the part under a
-second, as the language definition says (cel-go gives all of it in
-milliseconds).
+second, as the language definition says; with `celGoCompatible`,
+all of it in milliseconds, as cel-go gives it.
 
     let timePart(code: Int, name: String, args: List<CelValue>): CelValue {
       let a = args[0];
@@ -557,6 +557,7 @@ milliseconds).
             fnGetMinutes -> new CelInt(a.seconds / 60i64 orelse panic());
             fnGetSeconds -> new CelInt(a.seconds);
             fnGetMilliseconds -> new CelInt((a.nanos / 1_000_000).toInt64());
+            fnGetMillisecondsCelGo -> new CelInt(a.seconds * 1000i64 + (a.nanos / 1_000_000).toInt64());
             else -> noOverload(name, args);
           }
         }
@@ -764,6 +765,25 @@ second.
       assert(run("duration('123.321456789s').getMilliseconds()") == "321");
       assert(run("duration('-1.5s').getMilliseconds()") == "-500");
       assert(isError("duration('1s').getDate()"));
+    }
+
+With [`celGoCompatible`](eval.temper.md#cel-go-compatibility), or
+Kubernetes' environment, a duration's milliseconds are all of it, as
+cel-go gives them, checked or not; a timestamp's are the same either
+way.
+
+    test("cel-go's duration milliseconds") {
+      let envs: List<CelEnv> = [
+        { celGoCompatible: true }, { celGoCompatible: true, declarations: new CelDeclarations([]) },
+        extensionsEnv(["kubernetes"]), extensionsEnv(["kubernetes"], new CelDeclarations([])),
+      ];
+      for (let env of envs) {
+        assert(runIn("duration('123.321456789s').getMilliseconds()", env) == "123321");
+        assert(runIn("duration('-1.5s').getMilliseconds()", env) == "-1500");
+        assert(runIn("timestamp('2009-02-13T23:31:30.123Z').getMilliseconds()", env) == "123");
+        assert(runIn("duration('1.5s').getSeconds()", env) == "1");
+      }
+      assert(runIn("duration('1.5s').getMilliseconds()", extensionsEnv(["kubernetes.lists"])) == "500");
     }
 
 The checker knows them all.

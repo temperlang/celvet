@@ -117,8 +117,9 @@ vendored at a pinned commit:
   doubles). Time zones are `UTC` and fixed offsets; IANA names are an
   error until question 3 is settled. A duration's
   `getMilliseconds()` is the part under a second, as the language
-  definition and the suite say (cel-go gives all of it), and
-  `int(duration)` is nanoseconds, as in cel-go.
+  definition and the suite say (cel-go gives all of it, as Celvet does
+  with `celGoCompatible`), and `int(duration)` is nanoseconds, as in
+  cel-go.
 - **JSON:** `celFromJson` reads `std/json`'s tree as CEL's JSON values
   (`google.protobuf.Value`: numbers are doubles), and `celToJson`
   writes protobuf's JSON mapping (integers past ±2^53 as strings, NaN
@@ -137,7 +138,15 @@ vendored at a pinned commit:
   `unwrapOpt()`, and `hasValue(v)`, `?` on message fields (with
   messages), and cel-go's `optSelect` costs (optional selection costs
   1, as selection does). The zero timestamp, for `ofNonZeroValue`, is
-  the epoch, as cel-go documents; its code takes Go's zero time, year 1.
+  the epoch, as cel-go documents, or with `celGoCompatible`, Go's zero
+  time, year 1, as cel-go's code takes it.
+- **cel-go compatibility:** Celvet follows the language definition by
+  default, as cel-cpp and cel-java do; `CelEnv`'s `celGoCompatible`,
+  on with `"kubernetes"`, is the one switch for cel-go's differences,
+  listed in [eval.temper.md](../src/eval.temper.md#cel-go-compatibility):
+  so far, duration `getMilliseconds()` and the zero timestamp. Each
+  is a function code of its own, chosen as the program is planned
+  (t2352, 2026-12-28).
 - **Extensions:** cel-go's strings, math, lists, sets, encoders,
   bindings, two-variable comprehensions, regex, block (`cel.@block`),
   and network extensions, each in a file of its own
@@ -371,8 +380,6 @@ invalid pattern, a documented departure from cel-go.
   throws, where Go wraps. Kubernetes' environment also rejects
   mixed-type list and map literals (`[1, 'a']`) and invalid literal
   durations and timestamps as it compiles, which Celvet doesn't yet.
-  Kubernetes' tests take `timestamp('0001-01-01T00:00:00Z')` as
-  `optional.ofNonZeroValue`'s zero timestamp; Celvet's is the epoch.
 
 ## Open questions
 

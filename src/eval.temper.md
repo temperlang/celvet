@@ -18,7 +18,8 @@ the `costLimit` past which evaluation stops (see
 [`extensions`](standard.temper.md#extensions) to enable, by name
 (`"strings"`, `"math"`, `"lists"`, `"sets"`, `"encoders"`,
 `"bindings"`, `"comprehensions"`, `"regex"`, `"block"`, and
-`"network"`), or null, the default, for all. It's a property bag,
+`"network"`), or null, the default, for all, and whether to be
+[`celGoCompatible`](#cel-go-compatibility). It's a property bag,
 written `{ container: "com.example" }`.
 
     export class CelEnv(
@@ -27,6 +28,7 @@ written `{ container: "com.example" }`.
       public declarations: CelDeclarations? = null,
       public costLimit: Int? = null,
       public extensions: List<String>? = null,
+      public celGoCompatible: Boolean = false,
     ) {}
 
     let defaultEnv = new CelEnv();
@@ -134,6 +136,22 @@ keeps them private, it could take the parsed tree.
         estimateOf(expr, env.container, env.declarations, builtins)
       }
     }
+
+## cel-go compatibility
+
+Celvet follows the CEL language definition and its conformance suite,
+as cel-cpp and cel-java do. Where cel-go, which Kubernetes runs,
+differs, `celGoCompatible: true` does as cel-go does, and
+`extensions` with `"kubernetes"` turns it on. It changes:
+
+- `duration.getMilliseconds()`: the whole duration in milliseconds
+  (`1234` for `duration('1.234s')`), not only the part under a second
+  (`234`).
+- The zero timestamp, for `optional.ofNonZeroValue`: Go's zero time,
+  `0001-01-01T00:00:00Z`, not the epoch.
+
+Programs choose these as they're planned, so evaluation costs the
+same either way.
 
 ## Scopes
 

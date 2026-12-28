@@ -1331,7 +1331,7 @@ differ only in wording. Rules on lists' `x-kubernetes-list-type`
         "self.val1.getHours() == 1",
         "self.val1.getMinutes() == 62",
         "self.val1.getSeconds() == 3723",
-        // Skipped, a duration's getMilliseconds() is the part under a second, as the language definition says, where cel-go gives the whole: "self.val1.getMilliseconds() == 3723004"
+        "self.val1.getMilliseconds() == 3723004",
         "type(self.val1) == google.protobuf.Duration",
       ], [
         ["duration('1')", "invalid duration: '1'"],
@@ -2105,7 +2105,7 @@ differ only in wording. Rules on lists' `x-kubernetes-list-type`
         "optional.ofNonZeroValue(false) == optional.none()",
         "optional.ofNonZeroValue([]) == optional.none()",
         "optional.ofNonZeroValue({}) == optional.none()",
-        // Skipped, the zero timestamp is the epoch: "optional.ofNonZeroValue(timestamp('0001-01-01T00:00:00.000+00:00')) == optional.none()"
+        "optional.ofNonZeroValue(timestamp('0001-01-01T00:00:00.000+00:00')) == optional.none()",
         "optional.ofNonZeroValue(duration('0s')) == optional.none()",
         "{?'k': optional.none(), 'k2': 'v2'} == {'k2': 'v2'}",
         "{?'k': optional.of('v'), 'k2': 'v2'} == {'k': 'v', 'k2': 'v2'}",

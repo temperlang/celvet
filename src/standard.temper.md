@@ -213,7 +213,9 @@ comprehensions, and network extensions, and Kubernetes' own libraries
 ([lists](ext-k8s-lists.temper.md), [regex](ext-k8s-regex.temper.md),
 [urls](ext-k8s-urls.temper.md), [format](ext-k8s-format.temper.md),
 [semver](ext-k8s-semver.temper.md), and
-[quantity](ext-k8s-quantity.temper.md)), each at its latest version.
+[quantity](ext-k8s-quantity.temper.md)), each at its latest version,
+and cel-go's behavior where it differs from the language definition
+(as [`celGoCompatible`](eval.temper.md#cel-go-compatibility)).
 Kubernetes' strings extension is cel-go's version 2, so this has more:
 `reverse`, and `format`'s later checks. Left out: its authorizer and
 JSON patch libraries, which need Kubernetes' own objects.
@@ -266,7 +268,7 @@ Whether a name no variable has is a type's.
       }
     }
 
-    let builtinsFor(extensions: List<String>): Builtins throws CelDeclarationError {
+    let builtinsFor(extensions: List<String>, celGo: Boolean): Builtins throws CelDeclarationError {
       for (let e of extensions) {
         if (e != "kubernetes" && !isOneOf(e, knownExtensions)) { throw new CelDeclarationError("unknown extension '${e}'"); }
       }
@@ -278,6 +280,7 @@ Whether a name no variable has is a type's.
       functions.addAll(standardFunctions);
       let codes = new MapBuilder<String, Int>();
       addStandardCodes(codes);
+      if (celGo || kubernetes) { addCelGoCodes(codes); }
       let strings = isOneOf("strings", on);
       if (strings) {
         functions.addAll(stringsFunctions);
@@ -332,11 +335,11 @@ Whether a name no variable has is a type's.
       new Builtins(on, functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList(), owners.toMap())
     }
 
-    let allBuiltins: Builtins = doPure { builtinsFor(extensionNames) orelse panic() };
+    let allBuiltins: Builtins = doPure { builtinsFor(extensionNames, false) orelse panic() };
 
     let builtinsOf(env: CelEnv): Builtins throws CelDeclarationError {
       let chosen = env.extensions;
-      if (chosen == null) { allBuiltins } else { try builtinsFor(chosen) }
+      if (chosen == null && !env.celGoCompatible) { allBuiltins } else { try builtinsFor(chosen ?? extensionNames, env.celGoCompatible) }
     }
 
 An environment with only `extensions`.

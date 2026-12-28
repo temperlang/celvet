@@ -41,7 +41,7 @@ extension, compiled with the program.
           fnType -> new CelType(typeName(a));
           fnTimestamp -> toTimestamp(a);
           fnDuration -> toDuration(a);
-          else -> if (code >= fnGetFullYear && code <= fnGetMilliseconds) {
+          else -> if (code >= fnGetFullYear && code <= fnGetMillisecondsCelGo) {
             timePart(code, name, args)
           } else {
             unknownFunction(code, name, args)
@@ -64,7 +64,7 @@ extension, compiled with the program.
           fnIn -> contains(b, a);
           fnContains, fnStartsWith, fnEndsWith -> stringTest(name, a, b);
           fnMatches -> matches(a, b, pattern);
-          else -> if (code >= fnGetFullYear && code <= fnGetMilliseconds) {
+          else -> if (code >= fnGetFullYear && code <= fnGetMillisecondsCelGo) {
             timePart(code, name, args)
           } else {
             unknownFunction(code, name, args)
@@ -129,7 +129,7 @@ them a program may call depends on its environment's
     let fnMatches = 28;
     let fnTimestamp = 29;
     let fnDuration = 30;
-    // The time accessors, from fnGetFullYear to fnGetMilliseconds.
+    // The time accessors, from fnGetFullYear to fnGetMillisecondsCelGo.
     let fnGetFullYear = 31;
     let fnGetMonth = 32;
     let fnGetDayOfYear = 33;
@@ -140,15 +140,17 @@ them a program may call depends on its environment's
     let fnGetMinutes = 38;
     let fnGetSeconds = 39;
     let fnGetMilliseconds = 40;
+    let fnGetMillisecondsCelGo = 41;
     // The optional functions, from fnOptionalNone on (see optional.temper.md).
-    let fnOptionalNone = 41;
-    let fnOptionalOf = 42;
-    let fnOptionalOfNonZeroValue = 43;
-    let fnHasValue = 44;
-    let fnValue = 45;
-    let fnOr = 46;
-    let fnOrValue = 47;
-    let fnOptIndex = 48;
+    let fnOptionalNone = 42;
+    let fnOptionalOf = 43;
+    let fnOptionalOfNonZeroValue = 44;
+    let fnHasValue = 45;
+    let fnValue = 46;
+    let fnOr = 47;
+    let fnOrValue = 48;
+    let fnOptIndex = 49;
+    let fnOptionalOfNonZeroValueCelGo = 50;
 
     let addStandardCodes(codes: MapBuilder<String, Int>): Void {
       codes.set("!_", fnNot);
@@ -199,6 +201,15 @@ them a program may call depends on its environment's
       codes.set("or", fnOr);
       codes.set("orValue", fnOrValue);
       codes.set("_[?_]", fnOptIndex);
+    }
+
+With [`celGoCompatible`](eval.temper.md#cel-go-compatibility), names
+whose meaning cel-go changes get codes of their own, so programs pick
+the behavior as they're planned, not on every call.
+
+    let addCelGoCodes(codes: MapBuilder<String, Int>): Void {
+      codes.set("getMilliseconds", fnGetMillisecondsCelGo);
+      codes.set("optional.ofNonZeroValue", fnOptionalOfNonZeroValueCelGo);
     }
 
 ## Regular expressions

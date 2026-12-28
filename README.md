@@ -119,7 +119,10 @@ default: `"kubernetes.lists"`, `"kubernetes.regex"`, `"kubernetes.urls"`,
 `"kubernetes.format"`, `"kubernetes.semver"`, and `"kubernetes.quantity"`
 each enable one, and
 `"kubernetes"` is Kubernetes' whole environment, those and the cel-go
-extensions it enables. A
+extensions it enables, with `celGoCompatible`. Celvet follows the CEL
+language definition; `celGoCompatible: true` does as cel-go does where
+they differ (a duration's `getMilliseconds()` and the zero timestamp,
+so far; [details](src/eval.temper.md#cel-go-compatibility)). A
 disabled extension's functions and macros are unknown, checked or not
 ([details](src/standard.temper.md#extensions)); the standard library
 is always on. For now every app carries every extension's code, even
@@ -171,7 +174,7 @@ Java (`new CelEnv.Builder().container("acme").build()`) and Rust
 (`celvet::builders::CelEnvBuilder {}.options().container(...).build()`,
 required settings in the struct). C++ and Lua take settings in order,
 `nullptr` or `nil` for those left out (`container`, `macros`,
-`declarations`, `costLimit`, `extensions`); that's Temper's translation, not
+`declarations`, `costLimit`, `extensions`, `celGoCompatible`); that's Temper's translation, not
 Celvet's, and the tours show each.
 
 For Kubernetes' CRD rules, `CelSchema.fromJson(schema)` reads a
