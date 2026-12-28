@@ -64,10 +64,15 @@ schema doesn't type are kept, unseen, and count in its equality, and
 doesn't fit the schema throws a `CelEvaluationError` with Kubernetes'
 message (Kubernetes gives an error value only when a rule reads it).
 
-Not yet: `x-kubernetes-list-type`'s `set` and `map` lists (compared
-as Kubernetes compares them), cost estimates from `maxLength`,
-`maxItems`, and `maxProperties`, and checking a whole object against
-its schema's rules (`oldSelf`, `messageExpression`).
+Lists with `x-kubernetes-list-type` `set` or `map` compare and join
+as Kubernetes' do: see [list types](k8s-list-types.temper.md).
+
+`ruleEnv()` is the environment Kubernetes compiles rules on the
+schema's root in, whose estimates follow Kubernetes' (see
+[costs](k8s-costs.temper.md)).
+
+Not yet: the CRD-wide cost limits, and checking a whole object
+against its schema's rules (`oldSelf`, `messageExpression`).
 
     export class CelSchema {
       /** The CEL type of the schema's data. */
@@ -96,14 +101,40 @@ its schema's rules (`oldSelf`, `messageExpression`).
       public value(data: JsonSyntaxTree): CelValue throws CelEvaluationError {
         try schemaValue(data, root)
       }
+
+      /**
+       * The environment Kubernetes compiles rules on the schema's root in:
+       * `self` and `oldSelf`, Kubernetes' extensions, and its estimator's sizes.
+       */
+      public ruleEnv(): CelEnv {
+        let all = kubernetesExtensions().toListBuilder();
+        let size = type.maxSize;
+        all.add(new SchemaSizes(if (size == null) { unboundedFloat } else { size.toFloat64() }));
+        {
+          declarations: new CelDeclarations([new CelVariable("self", type), new CelVariable("oldSelf", type)]),
+          extensions: all.toList(),
+        }
+      }
+    }
+
+Kubernetes' estimator sizes what isn't a declared variable's part by
+the root schema's size: see [costs](k8s-costs.temper.md#sizes).
+
+    class SchemaSizes(private rootSize: Float64) extends Extension {
+      public get name(): String { "kubernetes.schema" }
+      public functions(): List<CelFunction> { [] }
+      public addCodes(codes: MapBuilder<String, Int>): Void {}
+      public call(code: Int, name: String, args: List<CelValue>, pattern: Pattern?): CelValue { noOverload(name, args) }
+      public get unpathedSize(): Float64? { rootSize }
     }
 
 ## Reading schemas
 
 What CEL needs of a schema: its type and format, whether it's
-nullable, int-or-string, or kept as it is, and its properties, items,
-and additional properties. Whether it has a CEL type at all
-(`exposed`) is known as it's read.
+nullable, int-or-string, or kept as it is, its properties, items,
+and additional properties, and an array's
+[list type](k8s-list-types.temper.md) and map keys. Whether it has a
+CEL type at all (`exposed`) is known as it's read.
 
     class SchemaNode(
       public type: String,
@@ -114,7 +145,26 @@ and additional properties. Whether it has a CEL type at all
       public items: SchemaNode?,
       public additional: SchemaNode?,
       public exposed: Boolean,
+      public listType: String = "atomic",
+      public mapKeys: List<String> = [],
+      public limits: SchemaLimits = noLimits,
     ) {}
+
+What bounds a schema's data, for [cost estimates](k8s-costs.temper.md):
+`maxLength`, `maxItems`, `maxProperties`, the `required` properties,
+whether it has a `default`, and the longest of its `enum`'s strings,
+in bytes (null with no `enum`).
+
+    class SchemaLimits(
+      public maxLength: Int64?,
+      public maxItems: Int64?,
+      public maxProperties: Int64?,
+      public required: List<String>,
+      public hasDefault: Boolean,
+      public enumLength: Int64?,
+    ) {}
+
+    let noLimits = new SchemaLimits(null, null, null, [], false, null);
 
 A property, with its name escaped for CEL, or null when it can't be.
 
@@ -164,7 +214,48 @@ A property, with its name escaped for CEL, or null when it can't be.
         "" -> false;
         else -> true;
       };
-      new SchemaNode(type, try stringIn(o, "format", at), try flagIn(o, "nullable", at), intOrString, properties, items, additional, exposed)
+      let listType = try stringIn(o, "x-kubernetes-list-type", at);
+      if (listType != "" && !isOneOf(listType, ["atomic", "set", "map"])) {
+        throw schemaProblem("invalid x-kubernetes-list-type, expected 'map', 'set' or 'atomic' but got ${listType}", at);
+      }
+      let mapKeys = try stringsIn(o, "x-kubernetes-list-map-keys", at);
+      if (listType == "map" && mapKeys.isEmpty) {
+        throw schemaProblem("x-kubernetes-list-map-keys must be specified if x-kubernetes-list-type is map", at);
+      }
+      let limits = new SchemaLimits(
+        try integerIn(o, "maxLength", at), try integerIn(o, "maxItems", at), try integerIn(o, "maxProperties", at),
+        try stringsIn(o, "required", at), o.propertyValueOrNull("default") != null, enumLength(o),
+      );
+      new SchemaNode(
+        type, try stringIn(o, "format", at), try flagIn(o, "nullable", at), intOrString, properties, items, additional, exposed,
+        if (listType == "") { "atomic" } else { listType }, mapKeys, limits,
+      )
+    }
+
+    let integerIn(o: JsonObject, key: String, at: String): Int64? throws CelDeclarationError {
+      let v = o.propertyValueOrNull(key);
+      if (v == null) { return null; }
+      let i = if (v is JsonNumeric) { jsonInteger(v as JsonNumeric orelse panic()) } else { null };
+      if (i == null) { throw schemaProblem("'${key}' must be an integer", at); }
+      i
+    }
+
+The longest of an `enum`'s strings, in bytes, as Kubernetes bounds a
+string by, or null without one.
+
+    let enumLength(o: JsonObject): Int64? {
+      let v = o.propertyValueOrNull("enum");
+      if (!(v is JsonArray)) { return null; }
+      let values = (v as JsonArray orelse panic()).elements;
+      if (values.isEmpty) { return null; }
+      var most = 0;
+      for (let e of values) {
+        if (e is JsonString) {
+          let n = utf8Size((e as JsonString orelse panic()).content);
+          if (n > most) { most = n; }
+        }
+      }
+      most.toInt64()
     }
 
     let schemaProblem(message: String, at: String): CelDeclarationError {
@@ -180,6 +271,19 @@ A property, with its name escaped for CEL, or null when it can't be.
       (v as JsonString orelse panic()).content
     }
 
+    let stringsIn(o: JsonObject, key: String, at: String): List<String> throws CelDeclarationError {
+      let v = o.propertyValueOrNull(key);
+      if (v == null) { return []; }
+      let problem = schemaProblem("'${key}' must be a list of strings", at);
+      if (!(v is JsonArray)) { throw problem; }
+      let out = new ListBuilder<String>();
+      for (let e of (v as JsonArray orelse panic()).elements) {
+        if (!(e is JsonString)) { throw problem; }
+        out.add((e as JsonString orelse panic()).content);
+      }
+      out.toList()
+    }
+
     let flagIn(o: JsonObject, key: String, at: String): Boolean throws CelDeclarationError {
       let v = o.propertyValueOrNull(key);
       if (v == null) { return false; }
@@ -190,7 +294,8 @@ A property, with its name escaped for CEL, or null when it can't be.
 A resource's `properties`, with string `kind` and `apiVersion`, and
 `metadata` with string `name` and `generateName`: as they are when
 they have all those, and otherwise with them set, and `metadata` only
-those two, as Kubernetes' `WithTypeAndObjectMeta` has it.
+those two, at most 253 and 252 characters long (or the schema's own
+`maxLength`, if less), as Kubernetes' `WithTypeAndObjectMeta` has it.
 
     let withTypeAndObjectMeta(found: List<SchemaProperty>?): List<SchemaProperty> {
       let properties = found ?? [];
@@ -207,15 +312,24 @@ those two, as Kubernetes' `WithTypeAndObjectMeta` has it.
       for (let p of properties) {
         if (!isOneOf(p.name, ["kind", "apiVersion", "metadata"])) { out.add(p); }
       }
-      let meta = new SchemaNode("object", "", false, false, [plainString("name"), plainString("generateName")], null, null, true);
-      out.add(plainString("kind"));
-      out.add(plainString("apiVersion"));
+      let found = metaProperties ?? [];
+      let meta = new SchemaNode(
+        "object", "", false, false, [cappedString(found, "name", 253i64), cappedString(found, "generateName", 252i64)], null, null, true,
+      );
+      out.add(plainString("kind", noLimits));
+      out.add(plainString("apiVersion", noLimits));
       out.add(new SchemaProperty("metadata", "metadata", meta));
       out.toList()
     }
 
-    let plainString(name: String): SchemaProperty {
-      new SchemaProperty(name, name, new SchemaNode("string", "", false, false, null, null, null, true))
+    let plainString(name: String, limits: SchemaLimits): SchemaProperty {
+      new SchemaProperty(name, name, new SchemaNode("string", "", false, false, null, null, null, true, "atomic", [], limits))
+    }
+
+    let cappedString(found: List<SchemaProperty>, name: String, most: Int64): SchemaProperty {
+      let own = propertyNamed(found, name)?.schema?.limits?.maxLength;
+      let limit = if (own != null && own < most) { own } else { most };
+      plainString(name, new SchemaLimits(limit, null, null, [], false, null))
     }
 
     let hasType(p: SchemaProperty?, type: String): Boolean { p != null && p.schema.type == type }
@@ -230,10 +344,17 @@ those two, as Kubernetes' `WithTypeAndObjectMeta` has it.
 ## Types
 
 A schema's CEL type, named `name` if it's an object, or null when it
-has none.
+has none, with its values' [sizes](k8s-costs.temper.md) as Kubernetes
+bounds them.
 
     let schemaType(s: SchemaNode, name: String): CelTypeSpec? {
       if (!s.exposed) { return null; }
+      let t = unsizedType(s, name);
+      let size = maxElements(s);
+      if (t == null || size == null) { t } else { t.withMaxSize(sizeLimit(size)) }
+    }
+
+    let unsizedType(s: SchemaNode, name: String): CelTypeSpec? {
       if (s.intOrString) { return CelTypeSpec.dynType; }
       when (s.type) {
         "array" -> do {
@@ -244,7 +365,7 @@ has none.
         "object" -> do {
           let additional = s.additional;
           if (additional != null) {
-            return CelTypeSpec.mapOf(CelTypeSpec.stringType, schemaType(additional, "${name}.@elem") ?? CelTypeSpec.dynType);
+            return CelTypeSpec.mapOf(mapKeyType, schemaType(additional, "${name}.@elem") ?? CelTypeSpec.dynType);
           }
           let fields = new ListBuilder<CelField>();
           for (let p of s.properties ?? []) {
@@ -292,7 +413,7 @@ type come here: data of others is kept as it is.
           let out = new ListBuilder<CelValue>();
           if (items == null) { return new CelList([]); }
           for (let e of (json as JsonArray orelse panic()).elements) { out.add(try schemaValue(e, items)); }
-          new CelList(out.toList())
+          new CelList(out.toList(), s.listType, s.mapKeys)
         }
         "string" -> do {
           if (!(json is JsonString)) { throw new CelEvaluationError("invalid data, expected string, got ${goTypeName(json)}"); }
@@ -1035,7 +1156,9 @@ data's names back.
 ### Costs
 
 Selecting an object's field gives its type, as selecting a map's
-value does.
+value does, with the schema's [sizes](k8s-costs.temper.md#sizes):
+an integer's size is 0, so `==` on it costs nothing, and the list
+has at most as many items as fit in a request.
 
     test("object field costs") {
       let s = schemaOf("{'type': 'object', 'properties': {'n': {'type': 'integer'}, 's': {'type': 'string'}, 'l': {'type': 'array', 'items': {'type': 'integer'}}}}");
@@ -1045,10 +1168,14 @@ value does.
         new CelVariable("ms", CelTypeSpec.mapOf(CelTypeSpec.stringType, CelTypeSpec.stringType)),
         new CelVariable("ml", CelTypeSpec.mapOf(CelTypeSpec.stringType, CelTypeSpec.listOf(CelTypeSpec.intType))),
       ]);
-      for (let pair of [["self.n == 1", "mn.n == 1"], ["self.s == 'a'", "ms.s == 'a'"], ["self.l.all(x, x > 0)", "ml.l.all(x, x > 0)"]]) {
+      for (let pair of [["self.s == 'a'", "ms.s == 'a'"], ["self.n == 1", "2..2"], ["self.l.all(x, x > 0)", "3..7864318"], ["mn.n == 1", "3..3"]]) {
         let a = (CelProgram.compile(pair[0], env) orelse panic()).estimateCost();
-        let b = (CelProgram.compile(pair[1], env) orelse panic()).estimateCost();
-        assert(a.min == b.min && a.max == b.max) { "${pair[0]}: ${a.min.toString()}..${a.max.toString()}, not ${b.min.toString()}..${b.max.toString()}" };
+        let got = "${a.min.toString()}..${a.max.toString()}";
+        let want = if (startsWithText(pair[1], "m")) {
+          let b = (CelProgram.compile(pair[1], env) orelse panic()).estimateCost();
+          "${b.min.toString()}..${b.max.toString()}"
+        } else { pair[1] };
+        assert(got == want) { "${pair[0]}: ${got}, not ${want}" };
       }
     }
 
@@ -1120,12 +1247,15 @@ Kubernetes' escaping, checked against its `Escape` and `Unescape`.
 Kubernetes' own rules (`TestValidationExpressions` in
 `apiextensions-apiserver/pkg/apiserver/schema/cel/validation_test.go`),
 each on its schema and data; error messages are Celvet's where they
-differ only in wording. Rules on lists' `x-kubernetes-list-type`
-(`set` and `map` lists' equality and concatenation) are to come.
+differ only in wording. Rules on `set` and `map` lists' equality and
+concatenation are with [list types](k8s-list-types.temper.md).
 
     test("kubernetes rules: listMaps with unsupported identity characters in property names") {
-      let failures = k8sRules("{'type': 'object', 'properties': {'objs': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'object', 'properties': {'k!': {'type': 'string'}, 'k.': {'type': 'string'}}}}}}}", "{'objs': [[{'k!': 'a', 'k.': '1'}, {'k!': 'b', 'k.': '2'}]]}", false, [
+      let failures = k8sRules("{'type': 'object', 'properties': {'objs': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'object', 'properties': {'k!': {'type': 'string'}, 'k.': {'type': 'string'}}}, 'x-kubernetes-list-type': 'map', 'x-kubernetes-list-map-keys': ['k!', 'k.']}}}}", "{'objs': [[{'k!': 'a', 'k.': '1'}, {'k!': 'b', 'k.': '2'}], [{'k!': 'b', 'k.': '2'}, {'k!': 'a', 'k.': '1'}], [{'k!': 'b', 'k.': '2'}, {'k!': 'c', 'k.': '1'}], [{'k!': 'b', 'k.': '2'}, {'k!': 'a', 'k.': '3'}]]}", false, [
+        "self.objs[0] == self.objs[1]",
         "self.objs[0][0].k__dot__ == '1'",
+        "self.objs[0] != self.objs[2]",
+        "self.objs[0] != self.objs[3]",
       ], [
         ["self.objs[0][0].k! == '1'", "unexpected"],
       ]);

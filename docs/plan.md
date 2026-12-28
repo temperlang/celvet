@@ -298,7 +298,7 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    beside the code. Left out: `quantity` (arbitrary-precision
    decimals, a chunk of its own), `authz` and `jsonpatch`, older
    library versions, and its estimator's prices for cel-go's string
-   functions but `indexOf` and `lastIndexOf`. Next: quantity, then
+   functions but `indexOf` and `lastIndexOf` (since done). Next: quantity, then
    structural schemas.
    *Quantity done* (2026-12-25): Kubernetes' quantity library, with
    `resource.Quantity`'s reading, writing, arithmetic, and comparisons
@@ -321,6 +321,18 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    code. Next: `set` and `map` lists' equality, costs from `maxLength`,
    `maxItems`, and `maxProperties`, then validating a whole object
    against its schema's rules (`oldSelf`, `messageExpression`).
+   *List types and costs done* (2026-12-28): `set` and `map` lists
+   compare and join as Kubernetes' do; `CelSchema.ruleEnv()` gives
+   Kubernetes' environment for a schema's rules, with its sizes,
+   cel-go's cost model version 0, free `has()`, its prices for
+   cel-go's string functions, and its estimator's path quirks, so
+   estimates match all of Kubernetes' estimated-cost tests. All 445
+   rules in gateway-api v1.7.1's CRDs compile, each within
+   Kubernetes' per-rule limit times its cardinality. `optMap` now
+   evaluates its target twice, as cel-go does. Next: the CRD-wide
+   limits and their messages, then the validator walk (`oldSelf`,
+   `messageExpression`, `reason`, `fieldPath`, runtime budgets), checked
+   against gateway-api's CEL tests.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.

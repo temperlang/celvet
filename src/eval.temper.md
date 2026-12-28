@@ -244,7 +244,7 @@ being absorbed.
           is PGlobal -> if (charge(1)) { costExceeded } else { global(p.names) ?? missing(p) };
           is PLocal -> if (charge(1)) { costExceeded } else { local(scope, p.depth) };
           is PCall -> call(p, scope);
-          is PSelect -> if (charge(1)) { costExceeded } else { select(p, scope) };
+          is PSelect -> if (charge(p.cost)) { costExceeded } else { select(p, scope) };
           is PLogical -> logical(p, scope);
           is PConditional -> do {
             let c = eval(p.condition, scope);

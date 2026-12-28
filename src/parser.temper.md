@@ -867,7 +867,7 @@ levels higher than its arguments.
           try rise(below, offset);
           return new CelCall(offset, target, name, args);
         }
-        try rise(below + 3, offset);
+        try rise(below + 4, offset);
         let x = try macroVariable(args[0], offset);
         let accu = "@result";
         let result = new CelIdent(offset, accu);
@@ -925,22 +925,18 @@ The [optional](optional.temper.md) macros, as cel-go expands them:
 `o.optMap(x, e)` is `o.hasValue() ? optional.of(e) : optional.none()`
 with `x` bound to `o.value()` in `e` (by a comprehension over nothing,
 as `cel.bind` is), and `optFlatMap` the same without `optional.of`.
-`o` is evaluated once: unless it's a name, it's bound first, to
-`@target`, a name no expression can write. The expansion is at most
-four levels higher than its arguments.
+As in cel-go, `o` is evaluated twice when it has a value, and costs
+so. The expansion is at most four levels higher than its arguments.
 
       private optionalMacro(offset: Int, target: CelExpr, wrap: Boolean, args: List<CelExpr>, below: Int): CelExpr throws CelSyntaxError {
         try rise(below + 4, offset);
         let x = try macroVariable(args[0], offset);
-        let named = target is CelIdent;
-        let t = if (named) { target } else { new CelIdent(offset, "@target") };
-        let bound = bind(offset, x, new CelCall(offset, t, "value", []), args[1]);
-        let result = call(offset, "_?_:_", [
-          new CelCall(offset, t, "hasValue", []),
+        let bound = bind(offset, x, new CelCall(offset, target, "value", []), args[1]);
+        call(offset, "_?_:_", [
+          new CelCall(offset, target, "hasValue", []),
           if (wrap) { call(offset, "optional.of", [bound]) } else { bound },
           call(offset, "optional.none", []),
-        ]);
-        if (named) { result } else { bind(offset, "@target", target, result) }
+        ])
       }
 
 `e` with `name` bound to `value`.

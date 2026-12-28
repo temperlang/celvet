@@ -63,7 +63,16 @@ Temper has bytes of its own, RFC 663.)
       public toString(): String { celText(this) }
     }
 
-    export class CelList(public items: List<CelValue>) extends CelValue {
+A list's `listType` is `atomic`, but for a Kubernetes list a
+[schema](k8s-schemas.temper.md) reads as a `set` or a `map` list, whose
+`==` and `+` work as Kubernetes' do ([list types](k8s-list-types.temper.md)),
+with `mapKeys`, a map list's key fields.
+
+    export class CelList(
+      public items: List<CelValue>,
+      public listType: String = "atomic",
+      public mapKeys: List<String> = [],
+    ) extends CelValue {
       public toString(): String { celText(this) }
     }
 
@@ -272,46 +281,63 @@ equal to nothing, lists by element, maps by key and value, optionals by
 what they hold, addresses by bytes, ranges by address and prefix
 length, Kubernetes' URLs by their text, formats by name, versions
 by precedence, and quantities by value, Kubernetes objects with their
-unknown fields too, and any other types never equal. (Errors are handled before this, by the caller.)
+unknown fields too, Kubernetes' `set` and `map` lists by their
+[list type](k8s-list-types.temper.md), and any other types never equal.
+(Errors are handled before this, by the caller.) `celEquality` gives
+`true`, `false`, or the error a Kubernetes `set` list gives for items
+it can't compare; `celEquals` whether it's `true`.
 
-    export let celEquals(a: CelValue, b: CelValue): Boolean {
+    export let celEquals(a: CelValue, b: CelValue): Boolean { isCelTrue(celEquality(a, b)) }
+
+    let isCelTrue(v: CelValue): Boolean {
+      when (v) {
+        is CelBool -> v.value;
+        else -> false;
+      }
+    }
+
+    let celEquality(a: CelValue, b: CelValue): CelValue {
       if (isNumber(a) && isNumber(b)) {
-        return compareNumbers(a, b) == 0;
+        return celBool(compareNumbers(a, b) == 0);
       }
       when (a) {
-        is CelNull -> b is CelNull;
-        is CelBool -> b is CelBool && a.value == (b as CelBool).value orelse false;
-        is CelString -> b is CelString && a.value == (b as CelString).value orelse false;
-        is CelBytes -> b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0;
-        is CelType -> b is CelType && a.name == (b as CelType).name orelse false;
-        is CelTimestamp, is CelDuration -> compareTime(a, b) == 0;
-        is CelOpaque -> a.equals(b);
+        is CelNull -> celBool(b is CelNull);
+        is CelBool -> celBool(b is CelBool && a.value == (b as CelBool).value orelse false);
+        is CelString -> celBool(b is CelString && a.value == (b as CelString).value orelse false);
+        is CelBytes -> celBool(b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0);
+        is CelType -> celBool(b is CelType && a.name == (b as CelType).name orelse false);
+        is CelTimestamp, is CelDuration -> celBool(compareTime(a, b) == 0);
+        is CelOpaque -> celBool(a.equals(b));
         is CelOptional -> do {
-          if (!(b is CelOptional)) { return false; }
+          if (!(b is CelOptional)) { return celFalse; }
           let x = a.value;
           let y = (b as CelOptional orelse panic()).value;
-          if (x == null || y == null) { x == null && y == null } else { celEquals(x, y) }
+          if (x == null || y == null) { celBool(x == null && y == null) } else { celEquality(x, y) }
         }
         is CelList -> do {
-          if (!(b is CelList)) { return false; }
+          if (!(b is CelList)) { return celFalse; }
           let other = (b as CelList) orelse panic();
-          if (a.items.length != other.items.length) { return false; }
+          if (a.listType != "atomic") { return listTypeEquality(a, other); }
+          if (a.items.length != other.items.length) { return celFalse; }
           for (var i = 0; i < a.items.length; i += 1) {
-            if (!celEquals(a.items[i], other.items[i])) { return false; }
+            let e = celEquality(a.items[i], other.items[i]);
+            if (!isCelTrue(e)) { return e; }
           }
-          true
+          celTrue
         }
         is CelMap -> do {
-          if (!(b is CelMap)) { return false; }
+          if (!(b is CelMap)) { return celFalse; }
           let other = (b as CelMap) orelse panic();
-          if (a.length != other.length || !sameUnknownFields(a.unknownFields, other.unknownFields)) { return false; }
+          if (a.length != other.length || !sameUnknownFields(a.unknownFields, other.unknownFields)) { return celFalse; }
           for (var i = 0; i < a.keys.length; i += 1) {
             let found = other.lookup(a.keys[i]);
-            if (found == null || !celEquals(a.values[i], found)) { return false; }
+            if (found == null) { return celFalse; }
+            let e = celEquality(a.values[i], found);
+            if (!isCelTrue(e)) { return e; }
           }
-          true
+          celTrue
         }
-        else -> false;
+        else -> celFalse;
       }
     }
 

@@ -23,7 +23,9 @@ in `map(string, list(int))`.
 
 The statics make them; a type is the same type as another when its
 name, whether it's a parameter, its parameters, and an object's fields
-(in any order) are the same.
+(in any order) are the same. A type may also bound its values' sizes
+for [cost estimates](cost.temper.md#estimates), as Kubernetes'
+schema types do (`withMaxSize`), which isn't part of the type.
 
     export class CelTypeSpec {
       /** `int`, `list`, `type`, `dyn`, an opaque type's name, or a parameter's. */
@@ -33,13 +35,19 @@ name, whether it's a parameter, its parameters, and an object's fields
       public isParameter: Boolean;
       /** An object type's fields, or null for any other type. */
       public fields: List<CelField>?;
+      /** The most code points, bytes, items, or entries its values have, if bounded, for cost estimates. */
+      public maxSize: Int?;
 
-      private constructor(name: String, parameters: List<CelTypeSpec>, isParameter: Boolean, fields: List<CelField>? = null) {
+      private constructor(name: String, parameters: List<CelTypeSpec>, isParameter: Boolean, fields: List<CelField>? = null, maxSize: Int? = null) {
         this.name = name;
         this.parameters = parameters;
         this.isParameter = isParameter;
         this.fields = fields;
+        this.maxSize = maxSize;
       }
+
+      /** This type, with its values' sizes at most `maxSize`, or any size with null. */
+      public withMaxSize(maxSize: Int?): CelTypeSpec { new CelTypeSpec(name, parameters, isParameter, fields, maxSize) }
 
       public static boolType: CelTypeSpec = doPure { new CelTypeSpec("bool", [], false) }
       public static intType: CelTypeSpec = doPure { new CelTypeSpec("int", [], false) }
@@ -150,9 +158,8 @@ to them too.)
 A variable has a name, which may be qualified (`acme.limit`), and a
 type, and may have a `maxSize`, the most code points, bytes, items, or
 entries its values have, for [cost estimates](cost.temper.md#estimates)
-(as Kubernetes derives from a schema's `maxLength` and `maxItems`),
-and an `itemMaxSize`, the most each of its items has (a list's
-elements, a map's keys and values).
+(its type's `maxSize` otherwise), and an `itemMaxSize`, the most each
+of its items has (a list's elements, a map's keys and values).
 
     export class CelVariable(
       public name: String,

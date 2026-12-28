@@ -35,7 +35,8 @@ scopes out, and a block, whose slots run when first used.
 `operand.field`, or with `testOnly`, `has(operand.field)`, or with
 `optional`, `operand.?field`. When the whole is a dotted name
 (`a.b.c`), `names` are the variables it may be, tried first, and
-`isType` whether it's a type's name.
+`isType` whether it's a type's name. It costs `cost`: 1, but nothing
+for `has()` where presence tests are free.
 
     class PSelect(
       public operand: Plan,
@@ -44,6 +45,7 @@ scopes out, and a block, whose slots run when first used.
       public names: List<String>,
       public optional: Boolean,
       public isType: Boolean,
+      public cost: Int,
     ) extends Plan {}
 
 `left && right`, or with `decider` true, `left || right`.
@@ -215,7 +217,8 @@ unless its first part is a comprehension variable or a slot.
           }
         }
         let isType = !names.isEmpty && builtins.isType(names[names.length - 1]);
-        new PSelect(plan(e.operand, scope), new CelString(e.field), e.testOnly, names, e.optional, isType)
+        let cost = if (e.testOnly && builtins.freePresenceTests) { 0 } else { 1 };
+        new PSelect(plan(e.operand, scope), new CelString(e.field), e.testOnly, names, e.optional, isType, cost)
       }
 
 The macros build lists by `accu + [x]` and maps by

@@ -46,8 +46,11 @@ the program.
         return when (code) {
           fnAdd -> add(a, b);
           fnSubtract, fnMultiply, fnDivide, fnModulo -> arithmetic(name, a, b);
-          fnEq -> celBool(celEquals(a, b));
-          fnNe -> celBool(!celEquals(a, b));
+          fnEq -> celEquality(a, b);
+          fnNe -> do {
+            let e = celEquality(a, b);
+            if (e is CelBool) { celBool(!isCelTrue(e)) } else { e }
+          }
           fnLt -> compare(name, a, b, -1, -1);
           fnLe -> compare(name, a, b, -1, 0);
           fnGt -> compare(name, a, b, 1, 1);
@@ -267,6 +270,7 @@ Both operands must have the same type: `1 + 1u` has no overload.
         };
         is CelList -> when (b) {
           is CelList -> do {
+            if (a.listType != "atomic") { return listTypeSum(a, b); }
             let out = a.items.toListBuilder();
             out.addAll(b.items);
             new CelList(out.toList())

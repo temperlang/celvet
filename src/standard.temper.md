@@ -215,6 +215,12 @@ beyond the standard library's.
       public codes: Map<String, Int>,
       public types: List<CelTypeSpec>,
       public owners: Map<String, Extension>,
+      /** Whether `has()` costs nothing beyond its operand, as in Kubernetes. */
+      public freePresenceTests: Boolean,
+      /** The size of what isn't a declared variable's part, if not its type's. */
+      public unpathedSize: Float64?,
+      /** Whether estimates follow cel-go's cost model version 0, as Kubernetes'. */
+      public legacyCostModel: Boolean,
     ) {
 
 Whether `name` is a function's, the standard library's or an
@@ -281,6 +287,18 @@ Whether a name no variable has is a type's.
         }
         types.addAll(e.types());
       }
+      for (let e of extensions.toList()) {
+        let own = new MapBuilder<String, Int>();
+        e.addCodes(own);
+        for (let name of e.pricedFunctions()) {
+          let known = sources.getOr(name, null);
+          if (known != null) {
+            known.add(e);
+            (sourceCodes.get(name) orelse panic()).add(own.getOr(name, fnNone));
+            (sourceOverloads.get(name) orelse panic()).add([]);
+          }
+        }
+      }
       let owners = new MapBuilder<String, Extension>();
       for (let entry of sources.toList()) {
         let name = entry.key;
@@ -310,7 +328,16 @@ Whether a name no variable has is a type's.
       let macros = all.filter { (e: Extension): Boolean => e.hasMacros };
       let estimators = all.filter { (e: Extension): Boolean => e.estimatesFirst }.toListBuilder();
       estimators.addAll(all.filter { (e: Extension): Boolean => !e.estimatesFirst });
-      new Builtins(all, macros, estimators.toList(), functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList(), owners.toMap())
+      let freePresence = !all.filter { (e: Extension): Boolean => e.freePresenceTests }.isEmpty;
+      let legacyCostModel = !all.filter { (e: Extension): Boolean => e.legacyCostModel }.isEmpty;
+      var unpathedSize: Float64? = null;
+      for (let e of all) {
+        if (unpathedSize == null) { unpathedSize = e.unpathedSize; }
+      }
+      new Builtins(
+        all, macros, estimators.toList(), functions.toList(), overloads.toMap(), ids.toMap(), codes.toMap(), types.toList(), owners.toMap(),
+        freePresence, unpathedSize, legacyCostModel,
+      )
     }
 
     let sourceList(e: Extension?): ListBuilder<Extension?> {

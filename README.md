@@ -194,7 +194,11 @@ structural schema (`resourceFromJson` for a resource's root, with
 `self`, with an object type for each object, whose fields rules
 select by their escaped names (`self.spec.replicas`, `self.x__dash__y`),
 and `value(data)` reads data as Kubernetes shows it to rules
-([details](src/k8s-schemas.temper.md)).
+([details](src/k8s-schemas.temper.md)), with `set` and `map` lists
+compared as Kubernetes compares them. `ruleEnv()` is the environment
+Kubernetes compiles the schema's rules in, whose estimates match
+Kubernetes', with its sizes from `maxLength`, `maxItems`, and
+`maxProperties` ([costs](src/k8s-costs.temper.md)).
 
 A [tour](demos/README.md) uses Celvet from each language, from
 variables of every kind to an access policy, with identical output.
@@ -301,7 +305,9 @@ once, `time.temper.md` timestamps, durations, and time zones,
 `ext-k8s-*.temper.md` the extensions (each an object with its
 declarations, codes, and costs, as `extensions.temper.md` has them,
 which an environment's `extensions` bring in),
-`k8s-schemas.temper.md` Kubernetes' structural schemas,
+`k8s-schemas.temper.md` Kubernetes' structural schemas, with
+`k8s-list-types.temper.md` their `set` and `map` lists and
+`k8s-costs.temper.md` their sizes and costs,
 `json.temper.md` JSON in and out,
 `declarations.temper.md` types and declarations,
 `checker.temper.md` the type checker, `standard.temper.md` the

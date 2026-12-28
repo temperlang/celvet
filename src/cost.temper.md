@@ -14,8 +14,9 @@ exceeded", once past it, so an untrusted expression can't run long.
 - A scalar literal costs nothing. A list literal costs 10 and a map
   literal 30, as it's built, even when Celvet builds a constant one
   once, as the program compiles: cel-go builds it every time.
-- A name, a field selection (`has()` too), and an index (`x[i]`)
-  cost 1 each. `&&`, `||`, and `_?_:_` cost nothing themselves, only
+- A name, a field selection (`has()` too, but in
+  [Kubernetes' environment](ext-k8s.temper.md#kubernetes-environment)),
+  and an index (`x[i]`) cost 1 each. `&&`, `||`, and `_?_:_` cost nothing themselves, only
   their arguments that run.
 - Any other call costs 1, a host function's its overload's declared
   `cost`, except those that traverse strings, bytes, or lists, by
@@ -157,7 +158,10 @@ Sizes come from the declarations: a scalar (`int`, `bool`) has size
 1, and a string, bytes, list, map, or `dyn` up to its variable's
 declared `maxSize`, or any size without one; its items (a list's
 elements, a map's keys and values) up to its `itemMaxSize`, unless
-their type is a scalar. Results take sizes from their arguments
+their type is a scalar. A type with a `maxSize` bounds its values,
+scalars too, wherever they're named: a variable, an object's field, a
+list's item, or a map's key or value, as Kubernetes' schema types
+bound them. Results take sizes from their arguments
 (`a + b`) or their types (`size(x)` is an `int`). As in cel-go, a
 call's cost is the range over the overloads it may call. Unlike
 cel-go, the least cost assumes that a loop whose condition isn't the
@@ -177,6 +181,8 @@ most its items' sizes can be. Every number is saturated at
       public maxSize: Float64,
       public type: CelTypeSpec?,
       public itemMaxSize: Float64 = unboundedFloat,
+      /** Whether it's a declared variable's, or its fields', items, or entries'. */
+      public pathed: Boolean = false,
     ) {}
 
     class EstimateScope(
@@ -214,13 +220,16 @@ and objects.
         networkSize(t) == null
     }
 
-The size range of a value of type `t`: 1 for scalars, 4 to 16 for an
-IP address, 0 to 16 for a CIDR range, any for the rest, and for an
-unknown type.
+The size range of a value of type `t`: up to its `maxSize` when it has
+one, else 1 for scalars, 4 to 16 for an IP address, 0 to 16 for a CIDR
+range, any for the rest, and for an unknown type.
 
     let sizedBy(t: CelTypeSpec?, minCost: Float64, maxCost: Float64): Estimate {
       let network = networkSize(t);
-      if (isScalar(t)) {
+      let bound = t?.maxSize;
+      if (bound != null) {
+        new Estimate(minCost, maxCost, 0.0, bound.toFloat64(), t)
+      } else if (isScalar(t)) {
         new Estimate(minCost, maxCost, 1.0, 1.0, t)
       } else if (network != null) {
         new Estimate(minCost, maxCost, network.min, network.max, t)
@@ -336,8 +345,8 @@ false when unknown).
             new Estimate(cost, cost, size, size, literalType(v), items)
           }
           is CelIdent -> ident(e.name, scope);
-          is CelSelect -> select(e, scope);
-          is CelCall -> call(e, scope);
+          is CelSelect -> if (e.optional && builtins.legacyCostModel) { unsizedOptional(select(e, scope)) } else { select(e, scope) };
+          is CelCall -> legacySized(call(e, scope));
           is CelListExpr -> do {
             var min = listCreateCost.toFloat64();
             var max = min;
@@ -377,19 +386,64 @@ false when unknown).
         if (!startsWithText(name, ".")) {
           let local = findLocalEstimate(scope, name);
           if (local != null) {
-            return new Estimate(1.0, 1.0, local.minSize, local.maxSize, local.type, local.itemMaxSize);
+            return new Estimate(1.0, 1.0, local.minSize, local.maxSize, local.type, local.itemMaxSize, local.pathed);
           }
         }
         let v = lookupVariable(name);
-        if (v == null) { return sizedBy(null, 1.0, 1.0); }
+        if (v == null) { return unpathed(sizedBy(null, 1.0, 1.0)); }
         let declared = sizedBy(v.type, 1.0, 1.0);
-        if (isScalar(v.type) || networkSize(v.type) != null) { return declared; }
-        let bound = v.maxSize;
+        let bound = v.maxSize ?? v.type.maxSize;
+        if (bound == null && (isScalar(v.type) || networkSize(v.type) != null)) { return withPath(declared); }
         let items = v.itemMaxSize;
         new Estimate(
           1.0, 1.0, 0.0, if (bound == null) { unboundedFloat } else { bound.toFloat64() }, v.type,
-          if (items == null) { unboundedFloat } else { items.toFloat64() },
+          if (items == null) { unboundedFloat } else { items.toFloat64() }, true,
         )
+      }
+
+`e`, but with cel-go's cost model version 0 (Kubernetes'), which
+sizes an optional only when its value is a scalar, unsized otherwise.
+
+      private legacySized(e: Estimate): Estimate {
+        let t = e.type;
+        if (
+          !builtins.legacyCostModel || t == null || t.isParameter || t.name != optionalTypeName ||
+          (t.parameters.length == 1 && isScalar(t.parameters[0]))
+        ) {
+          return e;
+        }
+        unsizedOptional(e)
+      }
+
+An optional selection's (`a.?f`) estimate, `e` but for its size,
+there.
+
+      private unsizedOptional(e: Estimate): Estimate {
+        new Estimate(e.minCost, e.maxCost, 0.0, unboundedFloat, e.type, e.itemMaxSize, e.pathed)
+      }
+
+`e`, as a declared variable's part.
+
+      private withPath(e: Estimate): Estimate {
+        new Estimate(e.minCost, e.maxCost, e.minSize, e.maxSize, e.type, e.itemMaxSize, true)
+      }
+
+`e`, which isn't a declared variable's part: with
+`unpathedSize` (Kubernetes' environment for a schema's rules), it has
+up to that size, as Kubernetes' estimator, which sizes such parts by
+the rule's root schema, gives it.
+
+      private unpathed(e: Estimate): Estimate {
+        let root = builtins.unpathedSize;
+        if (root == null) { e } else { new Estimate(e.minCost, e.maxCost, 0.0, root, e.type) }
+      }
+
+An item of what `e` estimates (see `itemOf`), a declared variable's
+part if `e` is.
+
+      private item(e: Estimate, which: Int, minCost: Float64, maxCost: Float64): Estimate {
+        let found = itemOf(e, which, minCost, maxCost);
+        if (e.pathed) { withPath(found) } else { unpathed(found) }
       }
 
       private lookupVariable(name: String): CelVariable? {
@@ -410,16 +464,24 @@ field is one of its values, and an object's has its field's type.
         if (!e.testOnly) {
           let name = qualifiedName(e);
           if (name != null && (startsWithText(name, ".") || findLocalEstimate(scope, firstPart(name)) == null)) {
-            if (lookupVariable(name) != null) { return ident(name, scope); }
+            if (lookupVariable(name) != null || builtins.isType(name)) { return ident(name, scope); }
           }
         }
         let operand = estimate(e.operand, scope);
-        let min = plusCost(1.0, operand.minCost);
-        let max = plusCost(1.0, operand.maxCost);
+        let own = if (e.testOnly && builtins.freePresenceTests) { 0.0 } else { 1.0 };
+        let min = plusCost(own, operand.minCost);
+        let max = plusCost(own, operand.maxCost);
         if (e.testOnly) { return sizedBy(CelTypeSpec.boolType, min, max); }
         let t = operand.type;
-        if (t != null && t.fields != null) { return sizedBy(objectField(t, e.field)?.type, min, max); }
-        itemOf(operand, 1, min, max)
+        if (t != null && t.fields != null) {
+          let field = sizedBy(objectField(t, e.field)?.type, min, max);
+          return if (operand.pathed) { withPath(field) } else { unpathed(field) };
+        }
+        // A map's field isn't sized by its values' type, as Kubernetes'
+        // estimator, which sizes them by path, finds no such field.
+        let value = sizedBy(elementType(t, 1)?.withMaxSize(null), min, max);
+        let found = new Estimate(min, max, minOf(value.minSize, operand.itemMaxSize), minOf(value.maxSize, operand.itemMaxSize), value.type);
+        if (operand.pathed) { withPath(found) } else { unpathed(found) }
       }
 
       private call(e: CelCall, scope: EstimateScope?): Estimate {
@@ -461,7 +523,7 @@ field is one of its values, and an object's has its field's type.
         let own = if (found.min > found.max) { fixedCost(1.0) } else { found };
         // An optional's `or` and `orValue` may not run their argument.
         let least = if (target != null && args.length == 2 && (name == "or" || name == "orValue")) { args[0].minCost } else { min };
-        new Estimate(plusCost(least, own.min), plusCost(max, own.max), result.minSize, result.maxSize, result.type, result.itemMaxSize)
+        new Estimate(plusCost(least, own.min), plusCost(max, own.max), result.minSize, result.maxSize, result.type, result.itemMaxSize, result.pathed)
       }
 
 The first estimate of a call of `name` among the environment's
@@ -555,10 +617,18 @@ A call's result: its sizes, from its arguments or its type.
           when (name) {
             "_+_" -> do {
               let type = a.type ?? b.type;
-              if (isScalar(type)) { return sizedBy(type, 0.0, 0.0); }
-              return new Estimate(0.0, 0.0, plusCost(a.minSize, b.minSize), plusCost(a.maxSize, b.maxSize), type, maxOf(a.itemMaxSize, b.itemMaxSize));
+              // A sum has no schema's size.
+              if (isScalar(type)) { return sizedBy(type?.withMaxSize(null), 0.0, 0.0); }
+              return new Estimate(0.0, 0.0, plusCost(a.minSize, b.minSize), plusCost(a.maxSize, b.maxSize), type?.withMaxSize(null), maxOf(a.itemMaxSize, b.itemMaxSize));
             }
-            "_[_]" -> return itemOf(a, 1, 0.0, 0.0);
+            "_[_]" -> return item(a, 1, 0.0, 0.0);
+            // Arithmetic on two numbers of a type gives that type.
+            "_-_", "_*_", "_/_", "_%_" -> do {
+              let type = a.type;
+              if (type != null && b.type != null && isKnown(type, ["int", "uint", "double"]) && sameType(type, b.type as CelTypeSpec orelse panic())) {
+                return sizedBy(type.withMaxSize(null), 0.0, 0.0);
+              }
+            }
             else -> do {}
           }
         }
@@ -575,7 +645,8 @@ A call's result: its sizes, from its arguments or its type.
             } else if (isKnown(a.type, ["bytes"])) {
               new Estimate(0.0, 0.0, a.minSize / 4.0, a.maxSize, CelTypeSpec.stringType)
             } else {
-              new Estimate(0.0, 0.0, 0.0, if (isKnownOther(a.type, textNames)) { 24.0 } else { maxOf(a.maxSize, 24.0) }, CelTypeSpec.stringType)
+              // cel-go doesn't size other conversions' text.
+              new Estimate(0.0, 0.0, 0.0, unboundedFloat, CelTypeSpec.stringType)
             };
             "bytes" -> return if (isKnown(a.type, ["bytes"])) {
               a
@@ -614,16 +685,16 @@ estimated as if it didn't; its actual cost is still counted). A pass may stop th
         let init = estimate(e.accuInit, scope);
         let accu = new Estimate(0.0, 0.0, init.minSize, maxOf(init.maxSize, range.maxSize), init.type);
         let accuScope = new EstimateScope(e.accuVar, accu, scope);
-        let item = itemOf(range, 0, 0.0, 0.0);
+        let first = item(range, 0, 0.0, 0.0);
         let iterVar2 = e.iterVar2;
         let loopScope = if (iterVar2 == null) {
-          new EstimateScope(e.iterVar, item, accuScope)
+          new EstimateScope(e.iterVar, first, accuScope)
         } else {
           // A list's index and item, or a map's key and value.
           let t = range.type;
           let listRange = t != null && !t.isParameter && t.name == "list";
-          let first = if (listRange) { sizedBy(CelTypeSpec.intType, 0.0, 0.0) } else { item };
-          new EstimateScope(iterVar2, itemOf(range, 1, 0.0, 0.0), new EstimateScope(e.iterVar, first, accuScope))
+          let key = if (listRange) { sizedBy(CelTypeSpec.intType, 0.0, 0.0) } else { first };
+          new EstimateScope(iterVar2, item(range, 1, 0.0, 0.0), new EstimateScope(e.iterVar, key, accuScope))
         };
         let condition = estimate(e.loopCondition, loopScope);
         let step = estimate(e.loopStep, loopScope);

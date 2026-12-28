@@ -831,7 +831,9 @@ integer, half to even, as digits (at least one).
 
 ## Costs
 
-cel-go's (version 5 of the extension), as it tracks them by default:
+cel-go's (version 5 of the extension), as it tracks them by default
+(Kubernetes' environment [prices](ext-k8s.temper.md#cel-gos-string-functions)
+most of them its own way):
 with `f(n)` a tenth of `n`, rounded up, `charAt` costs 2 + `f` of the
 string's size; `indexOf` and `lastIndexOf` 1 + `f` of the string's
 size times the substring's; `lowerAscii`, `upperAscii`, `reverse`,

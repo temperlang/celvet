@@ -92,6 +92,30 @@ Whether bringing it in makes the environment
 Kubernetes' environment does.
 
       public get celGoCompatible(): Boolean { false }
+
+Whether bringing it in makes `has()` cost nothing beyond its operand,
+as Kubernetes' environment does (cel-go's `PresenceTestHasCost(false)`).
+
+      public get freePresenceTests(): Boolean { false }
+
+Names of other extensions' functions whose calls it prices, estimated
+and run, before their own extensions do, with codes from `addCodes`,
+as Kubernetes' environment does cel-go's string functions.
+
+      public pricedFunctions(): List<String> { [] }
+
+Whether bringing it in makes estimates follow cel-go's cost model
+version 0, as Kubernetes' environment does
+(`CostModelVersion(0)`): optionals of other than scalars are unsized.
+
+      public get legacyCostModel(): Boolean { false }
+
+The size, for `estimateCost()`, of what isn't a declared variable's
+part (a name that isn't a variable, or an item of a call's result), or
+null to size it by its type; Kubernetes' estimator gives these its
+rule's root schema's size.
+
+      public get unpathedSize(): Float64? { null }
     }
 
 ## Shared names

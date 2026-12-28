@@ -58,7 +58,14 @@ types and values for structural schemas (staging/src/k8s.io/apiserver/
 pkg/cel/types.go and escaping.go, pkg/cel/common, and
 apiextensions-apiserver's pkg/apiserver/schema/cel), with
 kube-openapi's strfmt reading of durations and date-times, and cases
-from their tests.
+from their tests. src/k8s-list-types.temper.md and
+src/k8s-costs.temper.md translate, at the same commit, its `set` and
+`map` lists (pkg/cel/common/values.go) and its schemas' sizes and
+cost estimates (pkg/cel/common/schemas.go, pkg/cel/limits.go,
+pkg/cel/library/cost.go, and apiextensions-apiserver's
+pkg/apiserver/schema/cel/compilation.go), with cases from their
+tests. Its estimates' cel-go cost model is cel-go's (see cel-go
+above), as Kubernetes configures it.
 
 Copyright The Kubernetes Authors. Licensed under the Apache License,
 Version 2.0, at https://www.apache.org/licenses/LICENSE-2.0.
