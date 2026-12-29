@@ -286,12 +286,6 @@ The number in `n` decimal digits at `start`, or -1 (also for more than 6 digits)
       v
     }
 
-    let codePoints(text: String): List<Int> {
-      let out = new ListBuilder<Int>();
-      text.forEach { (c: Int): Void => out.add(c); };
-      out.toList()
-    }
-
 A timestamp as RFC 3339 in UTC, with as many digits of fraction as it
 needs, as Go's `RFC3339Nano` writes it: `2009-02-13T23:31:30.5Z`.
 
@@ -638,6 +632,8 @@ is an error.
       assert(isError("timestamp('2009-02-13T23:31:30.Z')"));
       assert(isError("timestamp('2009-02-13T23:31:30+2:00')"));
       assert(isError("timestamp('2009-02-13T23:31:30+24:00')"));
+      assert(isError("timestamp('2009-02-13T1/:31:30Z')"));
+      assert(isError("timestamp('2009-02-13T23:31:30+1/:00')"));
       assert(isError("timestamp(' 2009-02-13T23:31:30Z')"));
       assert(isError("timestamp('0000-12-31T23:59:59Z')"));
       assert(isError("timestamp('0001-01-01T00:00:00+00:01')"));
@@ -750,6 +746,7 @@ A time zone is `UTC` or a fixed offset, `+05:30`, `-02:00`, or
       assert(isError("${t}.getHours('+24:00')"));
       assert(isError("${t}.getHours('+02:60')"));
       assert(isError("${t}.getHours('0200')"));
+      assert(isError("${t}.getHours('+1/:00')"));
       assert(isError("${t}.getHours('America/New_York')"));
       assert(isError("${t}.getHours(1)"));
     }

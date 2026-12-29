@@ -199,7 +199,6 @@ result must fit the overload's result type.
 
 ## Tests
 
-    let tInt = CelTypeSpec.intType;
     let tStr = CelTypeSpec.stringType;
     let tList = CelTypeSpec.listOf(CelTypeSpec.dynType);
 

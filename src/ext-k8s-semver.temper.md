@@ -321,10 +321,6 @@ rest.
       if (parts.length == 2) { parts } else { null }
     }
 
-Go's `%q`, for the printable ASCII these messages quote.
-
-    let goQuote(s: String): String { quote(s) }
-
 The codes of the library's functions, which the
 [planner](plan.temper.md) looks up by name.
 
@@ -442,6 +438,7 @@ precedence and `blang/semver`'s errors.
         ["semver('1.0.0-01')", "error(Numeric PreRelease version must not contain leading zeroes \"01\")"],
         ["semver('1.0.0-')", "error(Prerelease is empty)"],
         ["semver('1.0.0-a_b')", "error(Invalid character(s) found in prerelease \"a_b\")"],
+        ["semver('1.0.0-a\\x01\\u00a0')", "error(Invalid character(s) found in prerelease \"a\\x01\\u00a0\")"],
         ["semver('1.0.0+')", "error(Build meta data is empty)"],
         ["semver('1.0.0+a.b_c')", "error(Invalid character(s) found in build meta data \"b_c\")"],
         ["semver('18446744073709551616.0.0')", "error(strconv.ParseUint: parsing \"18446744073709551616\": value out of range)"],

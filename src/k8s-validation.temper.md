@@ -593,9 +593,11 @@ quotes them, numbers and booleans as they are.
       }
     }
 
-Go's `strconv.Quote`: `\"`, `\\`, and escapes for control
-characters and Unicode's white space and format characters past ASCII
-(those Go's `unicode.IsPrint` rejects that rules are likely to meet).
+Go's `strconv.Quote`, as `%q` writes it here and in
+[semver](ext-k8s-semver.temper.md)'s errors: `\"`, `\\`, and escapes
+for control characters and Unicode's white space and format characters
+past ASCII (those Go's `unicode.IsPrint` rejects that rules are likely
+to meet).
 
     let goQuote(text: String): String {
       let out = new StringBuilder();

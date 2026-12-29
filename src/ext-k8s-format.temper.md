@@ -344,19 +344,6 @@ the day in its month.
       month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month)
     }
 
-    let digitsAt(c: List<Int>, start: Int, n: Int): Int {
-      var v = 0;
-      for (var i = start; i < start + n; i += 1) { v = v * 10 + c[i] - char'0'; }
-      v
-    }
-
-    let daysInMonth(year: Int, month: Int): Int {
-      if (month == 2) {
-        return if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) { 29 } else { 28 };
-      }
-      if (month == 4 || month == 6 || month == 9 || month == 11) { 30 } else { 31 }
-    }
-
 `strfmt`'s `IsDateTime`: in lower case, split at every `t`, the first
 part a date and the second a time, `HH:MM:SS`, maybe any character
 and digits, then `z` or an offset, `+HH:MM` or `-HH:MM`; hours to 23
