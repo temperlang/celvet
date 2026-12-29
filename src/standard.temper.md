@@ -239,7 +239,33 @@ Whether a name no variable has is a type's.
         }
         false
       }
+
+The extension making the messages of `name`'s type, a message
+literal's, resolved in `container` as variables' names are, or null.
+
+      public messageOwner(name: String, container: String): MessageOwner? {
+        if (startsWithText(name, ".")) { return ownerOf(withoutDot(name)); }
+        var prefix = container;
+        while (prefix != "") {
+          let found = ownerOf("${prefix}.${name}");
+          if (found != null) { return found; }
+          prefix = parentName(prefix);
+        }
+        ownerOf(name)
+      }
+
+      private ownerOf(name: String): MessageOwner? {
+        for (let e of extensions) {
+          let t = e.messageType(name);
+          if (t != null) { return new MessageOwner(name, t, e); }
+        }
+        null
+      }
     }
+
+A message type's full name, type, and extension.
+
+    class MessageOwner(public name: String, public type: CelTypeSpec, public extension: Extension) {}
 
     let builtinsFor(chosen: List<CelExtension>, celGoCompatible: Boolean): Builtins {
       let extensions = new ListBuilder<Extension>();

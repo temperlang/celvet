@@ -99,7 +99,18 @@ A list or map macro's step: the accumulator, `depth` scopes out, with
 
     class PAdd(public depth: Int, public name: String, public args: List<Plan>) extends Plan {}
 
-An expression that's always this error, such as a message literal.
+A message literal of an extension's type, `name`, with its fields'
+names and values.
+
+    class PMessage(
+      public owner: Extension,
+      public name: String,
+      public fields: List<String>,
+      public values: List<Plan>,
+    ) extends Plan {}
+
+An expression that's always this error, such as a message literal of
+a type no extension makes.
 
     class PFail(public error: CelError) extends Plan {}
 
@@ -164,7 +175,14 @@ scope (those before a slot, or all of them for the result).
             }
             new PBlock(slots.toList(), plan(e.result, new PlanScope("", scope, e.slots.length)))
           }
-          is CelStructExpr -> new PFail(new CelError("unknown type '${e.typeName}': Celvet has no message types yet"));
+          is CelStructExpr -> do {
+            let owner = builtins.messageOwner(e.typeName, container);
+            if (owner == null) {
+              new PFail(new CelError("unknown type '${e.typeName}'"))
+            } else {
+              new PMessage(owner.extension, owner.name, e.fields, plans(e.values, scope))
+            }
+          }
           else -> new PFail(new CelError("unknown expression"));
         }
       }

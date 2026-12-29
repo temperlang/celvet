@@ -38,11 +38,10 @@ Go tests give only expressions written as whole literals.
 | cel-go | 0 | 295 | 268 | 18 | 9 |
 | cel-spec | 0 | 164 | 152 | 2 | 10 |
 | gateway-api | 300 | 16 | 316 | 0 | 0 |
-| kubernetes | 26 | 77 | 92 | 11 | 0 |
+| kubernetes | 26 | 77 | 103 | 0 | 0 |
 
 What Celvet is missing: protobuf messages and Go types (out of
-scope), IANA time-zone names, Kubernetes' authorizer library, and
-MutatingAdmissionPolicy's typed `Object` values. The oddities:
+scope) and IANA time-zone names. The oddities:
 examples that are wrong (`-2 * 6 // 12`, `string(123u) // "123u"`),
 that use the strings extension without saying so, or that use `error`
 and `value` as placeholders, and cel-go's policies that test errors.

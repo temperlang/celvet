@@ -75,7 +75,9 @@ staging/src/k8s.io/apiserver/pkg/cel/library and pkg/cel) at commit
 99bf58449c7bc01d5de02b645c60b9f9ab7c2a98, with the validators they
 use from k8s.io/apimachinery (pkg/util/validation,
 pkg/api/validate/content, and pkg/api/resource, for quantities) and
-k8s.io/kube-openapi (pkg/validation/strfmt), and their tests' cases.
+k8s.io/kube-openapi (pkg/validation/strfmt), and their tests' cases;
+src/ext-k8s-mutation.temper.md translates, at the same commit, its
+mutations' type resolver (staging/src/k8s.io/apiserver/pkg/cel/mutation).
 src/k8s-schemas.temper.md translates, at the same commit, its CEL
 types and values for structural schemas (staging/src/k8s.io/apiserver/
 pkg/cel/types.go and escaping.go, pkg/cel/common, and

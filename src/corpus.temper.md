@@ -27,10 +27,14 @@ apart), or an error. The environments:
 - `admission`: a ValidatingAdmissionPolicy's or
   MutatingAdmissionPolicy's expression, with Kubernetes' extensions
   and its variables (`object`, `oldObject`, `request`, `params`,
-  `namespaceObject`, `authorizer`, and `variables`), each `dyn`, as
-  Kubernetes has them when it doesn't know the types.
-- `webhook`: a webhook's match condition: the same, with `object`,
-  `oldObject`, `request`, and `authorizer`.
+  `namespaceObject`, and `variables`), each `dyn`, as Kubernetes has
+  them when it doesn't know the types, and its
+  [authorizer](ext-k8s-authz.temper.md)'s, `authorizer` and
+  `authorizer.requestResource`.
+- `mutation`: a MutatingAdmissionPolicy's mutation: the same, with
+  its [typed objects](ext-k8s-mutation.temper.md) (`Object{...}`).
+- `webhook`: a webhook's match condition: the same as `admission`,
+  with `object`, `oldObject`, `request`, and the authorizer's.
 - `cel-go`: cel-go's environment, with the case's declarations and
   extensions, and `celGoCompatible`.
 - `cel-spec`: the language definition's, with the case's extensions.
@@ -106,13 +110,25 @@ failures that pass, or the empty string.
 
     let corpusEnv(c: CorpusCase): CelEnv throws CelDeclarationError {
       let names = when (c.env) {
-        "admission" -> ["object", "oldObject", "request", "params", "namespaceObject", "authorizer", "variables"];
-        "webhook" -> ["object", "oldObject", "request", "authorizer"];
+        "admission", "mutation" -> ["object", "oldObject", "request", "params", "namespaceObject", "variables"];
+        "webhook" -> ["object", "oldObject", "request"];
         else -> [];
       };
       let decls = c.decls.toListBuilder();
       for (let name of names) { decls.add("var;${name};dyn"); }
-      let extensions = if (names.isEmpty) { try extensionsNamed(c.extensions) } else { kubernetesExtensions() };
+      if (!names.isEmpty) {
+        decls.add("var;authorizer;kubernetes.authorization.Authorizer");
+        decls.add("var;authorizer.requestResource;kubernetes.authorization.ResourceCheck");
+      }
+      let extensions = if (names.isEmpty) {
+        try extensionsNamed(c.extensions)
+      } else if (c.env == "mutation") {
+        let all = kubernetesExtensions().toListBuilder();
+        all.add(kubernetesMutationExtension());
+        all.toList()
+      } else {
+        kubernetesExtensions()
+      };
       {
         container: c.container,
         declarations: declarationsOf(decls.toList()),

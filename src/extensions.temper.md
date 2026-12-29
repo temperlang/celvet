@@ -122,6 +122,17 @@ null to size it by its type; Kubernetes' estimator gives these its
 rule's root schema's size.
 
       public get unpathedSize(): Float64? { null }
+
+The type of a message literal, `name{field: value, ...}`, of a type
+it makes (`name` as resolved in the container), or null; the type of
+its field `field`, or null for none; and the value, from its fields'
+names and values, none an error.
+
+      public messageType(name: String): CelTypeSpec? { null }
+
+      public messageField(name: String, field: String): CelTypeSpec? { null }
+
+      public makeMessage(name: String, fields: List<String>, values: List<CelValue>): CelValue { new CelError("unknown type '${name}'") }
     }
 
 ## Shared names
@@ -202,12 +213,14 @@ cel-go's extensions, in the order `allExtensions()` gives them.
       ]
     }
 
-Every extension: cel-go's, then Kubernetes' libraries. Kubernetes'
-cel-go behavior stays off, as `kubernetesExtensions()` has it on.
+Every extension: cel-go's, then Kubernetes' libraries, and its
+mutations' typed objects. Kubernetes' cel-go behavior stays off, as
+`kubernetesExtensions()` has it on.
 
     export let allExtensions(): List<CelExtension> {
       let all = celGoExtensions().toListBuilder();
       all.addAll(kubernetesLibraries());
+      all.add(kubernetesMutationExtension());
       all.toList()
     }
 
@@ -289,7 +302,7 @@ those it brings in; `allExtensions()` brings in every one, and
       assert(runIn("math.greatest(1, 2) + [1].sortBy(x, -x)[0]", all) == "3");
       assert(runIn("duration('1.5s').getMilliseconds()", all) == "500");
       let names = allExtensions().map { (e: CelExtension): String => e.name };
-      assert(names.join(", ") { (n: String): String => n } == "strings, math, lists, sets, encoders, bindings, comprehensions, regex, block, network, kubernetes.lists, kubernetes.regex, kubernetes.urls, kubernetes.format, kubernetes.semver, kubernetes.quantity");
+      assert(names.join(", ") { (n: String): String => n } == "strings, math, lists, sets, encoders, bindings, comprehensions, regex, block, network, kubernetes.lists, kubernetes.regex, kubernetes.urls, kubernetes.format, kubernetes.semver, kubernetes.quantity, kubernetes.authz, kubernetes.mutation");
       let k8s: CelEnv = { extensions: kubernetesExtensions() };
       assert(runIn("duration('1.5s').getMilliseconds()", k8s) == "1500");
       assert(runIn("'a'.charAt(0) + string(sets.contains([1], [1]))", k8s) == "\"atrue\"");
@@ -314,7 +327,7 @@ choose extensions by name reach every extension.
       }
       assert(named(["strings", "math"]) == "strings, math");
       assert(named([]) == "");
-      assert(named(["kubernetes"]) == "strings, lists, sets, comprehensions, network, kubernetes.lists, kubernetes.regex, kubernetes.urls, kubernetes.format, kubernetes.semver, kubernetes.quantity, kubernetes");
+      assert(named(["kubernetes"]) == "strings, lists, sets, comprehensions, network, kubernetes.lists, kubernetes.regex, kubernetes.urls, kubernetes.format, kubernetes.semver, kubernetes.quantity, kubernetes.authz, kubernetes");
       assert(named(["net"]) == "declaration error: unknown extension 'net'");
       assert(runIn("duration('1.5s').getMilliseconds()", extensionsEnv(["kubernetes"])) == "1500");
       assert(runIn("duration('1.5s').getMilliseconds()", extensionsEnv(["kubernetes.lists"])) == "500");

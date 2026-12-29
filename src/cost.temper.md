@@ -59,6 +59,7 @@ by its arguments' values, checked or not.
 
     let listCreateCost = 10;
     let mapCreateCost = 30;
+    let messageCreateCost = 40;
     let traversalFactor = 0.1;
     let regexFactor = 0.25;
 
@@ -378,6 +379,16 @@ false when unknown).
           }
           is CelComprehension -> comprehension(e, scope);
           is CelBlock -> block(e, scope);
+          is CelStructExpr -> do {
+            var min = messageCreateCost.toFloat64();
+            var max = min;
+            for (let v of e.values) {
+              let x = estimate(v, scope);
+              min = plusCost(min, x.minCost);
+              max = plusCost(max, x.maxCost);
+            }
+            new Estimate(min, max, 0.0, unboundedFloat, builtins.messageOwner(e.typeName, container)?.type)
+          }
           else -> new Estimate(0.0, 0.0, 0.0, 0.0, null);
         }
       }

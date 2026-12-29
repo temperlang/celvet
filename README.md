@@ -24,11 +24,14 @@ comprehensions, regex, block, and network extensions
 `sets.contains(a, b)`, `base64.encode(b)`, `cel.bind(x, e, x + x)`,
 `m.transformMap(k, v, v + 1)`, `regex.extract(s, 'id:(\\d+)')`,
 `cidr('10.0.0.0/8').containsIP(addr)`), and
-Kubernetes' lists, regex, URL, format, semver, and quantity libraries
+Kubernetes' lists, regex, URL, format, semver, quantity, and
+authorizer libraries
 (`xs.sum()`, `s.findAll('[0-9]+')`, `url(s).getHost()`,
 `format.dns1123Label().validate(name)`,
 `semver(v).isLessThan(semver('1.30.0'))`,
-`quantity(mem).isLessThan(quantity('2Gi'))`), with its costs, each
+`quantity(mem).isLessThan(quantity('2Gi'))`,
+`authorizer.group('apps').resource('deployments').check('create').allowed()`)
+and its mutations' typed objects (`Object{spec: Object.spec{replicas: 3}}`), with its costs, each
 brought in by an environment that asks for it, and
 Kubernetes' structural schemas, to check CRD rules without a
 cluster. Values go to
@@ -131,10 +134,15 @@ of its own: `stringsExtension()`, `mathExtension()`,
 `regexExtension()`, `blockExtension()`, and `networkExtension()`,
 cel-go's, and `kubernetesListsExtension()`, `kubernetesRegexExtension()`,
 `kubernetesUrlsExtension()`, `kubernetesFormatExtension()`,
-`kubernetesSemverExtension()`, and `kubernetesQuantityExtension()`,
-Kubernetes'. `allExtensions()` is every one, and
+`kubernetesSemverExtension()`, `kubernetesQuantityExtension()`, and
+`kubernetesAuthzExtension()`, Kubernetes', and
+`kubernetesMutationExtension()`, its mutations' `Object` types.
+`allExtensions()` is every one, and
 `kubernetesExtensions()` Kubernetes' whole environment, the cel-go
-extensions it has and its libraries, with `celGoCompatible`.
+extensions it has and its libraries, with `celGoCompatible`. The
+authorizer asks the host: `kubernetesAuthorizer(a)` is `authorizer`'s
+value, for a host's `CelAuthorizer` `a`, which decides each
+`CelAuthzRequest`.
 `extensionsNamed(["strings", "kubernetes"])` gives them by name, for
 apps that choose by name. (Until 2026-12-28, cel-go's ten extensions were
 on by default, and `extensions` took names; now `allExtensions()`
@@ -277,9 +285,8 @@ policies, and CEL's language definition
 type-checked, in its own environment (a CRD rule on its schema node,
 within Kubernetes' cost limit), and evaluate to its result where the
 source gives one. All pass but those needing what Celvet doesn't have
-(protobuf messages, IANA time zones, Kubernetes' authorizer, and
-mutating policies' typed objects) and the sources' own slips, each
-listed with its reason.
+(protobuf messages and IANA time zones) and the sources' own slips,
+each listed with its reason.
 
 ## Development
 
@@ -330,7 +337,8 @@ once, `time.temper.md` timestamps, durations, and time zones,
 `ext-bindings.temper.md`, `ext-comprehensions.temper.md`,
 `ext-regex.temper.md`, `ext-block.temper.md`,
 `ext-network.temper.md`, and `ext-k8s.temper.md` with its
-`ext-k8s-*.temper.md` the extensions (each an object with its
+`ext-k8s-*.temper.md` (`ext-k8s-mutation.temper.md` the message
+literals of mutations) the extensions (each an object with its
 declarations, codes, and costs, as `extensions.temper.md` has them,
 which an environment's `extensions` bring in),
 `k8s-schemas.temper.md` Kubernetes' structural schemas, with

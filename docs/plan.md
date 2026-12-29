@@ -298,7 +298,8 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    `"kubernetes"` for its whole environment); its IP and CIDR
    libraries are the network extension. Tests from Kubernetes' own,
    beside the code. Left out: `quantity` (arbitrary-precision
-   decimals, a chunk of its own), `authz` and `jsonpatch`, older
+   decimals, a chunk of its own), `authz` and `jsonpatch` (authz since
+   done), older
    library versions, and its estimator's prices for cel-go's string
    functions but `indexOf` and `lastIndexOf` (since done). Next: quantity, then
    structural schemas.
@@ -383,6 +384,20 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    taken: DRA's device selectors (their own environment and
    `includes` function) and expressions Kubernetes' Go tests build at
    run time.
+   *Authorizer and mutations done* (2026-12-29): Kubernetes'
+   [authorizer library](../src/ext-k8s-authz.temper.md) (with its
+   selectors), with its types, overload ids, and costs, in
+   `kubernetesExtensions()` as in Kubernetes' environment; the host
+   decides each check, by a `CelAuthorizer` of its own. Message
+   literals of an extension's types, checked, estimated (40 each, as
+   cel-go), and run, and with them MutatingAdmissionPolicy's
+   [typed objects](../src/ext-k8s-mutation.temper.md)
+   (`Object{spec: Object.spec{...}}`, every field `dyn`, as
+   Kubernetes' own resolver has them). All 103 of Kubernetes' corpus
+   cases pass. Left out: JSON patches (`JSONPatch{...}`,
+   `jsonpatch.escapeKey`), selecting these objects' fields, and the
+   check, as one applies, that each object's type name follows its
+   field path.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.

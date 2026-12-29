@@ -129,8 +129,9 @@ The values of `exprs`, or null unless all are literals.
       out.toList()
     }
 
-`Type{field: value, ...}`. Celvet parses message literals but has no
-message types to build yet.
+`Type{field: value, ...}`, a message literal: of a type an extension
+makes, such as Kubernetes' [mutations'](ext-k8s-mutation.temper.md)
+`Object`, or else an error.
 
     class CelStructExpr(
       public offset: Int,

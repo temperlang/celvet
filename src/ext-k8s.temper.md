@@ -2,14 +2,16 @@
 
 Kubernetes adds libraries of its own to cel-go's for validation rules
 and admission policies, in `k8s.io/apiserver/pkg/cel/library` (read at
-commit 99bf58449c7bc01d5de02b645c60b9f9ab7c2a98). Celvet has six, each an
+commit 99bf58449c7bc01d5de02b645c60b9f9ab7c2a98). Celvet has seven, each an
 [extension object](extensions.temper.md) of its own
 (`kubernetesListsExtension()` and the rest): [lists](ext-k8s-lists.temper.md) (`sum`,
 `min`, `isSorted`, ...), [regex](ext-k8s-regex.temper.md) (`find`,
 `findAll`), [urls](ext-k8s-urls.temper.md) (`url`),
 [format](ext-k8s-format.temper.md) (`format.dns1123Label()` and the
-rest), [semver](ext-k8s-semver.temper.md) (`semver`), and
-[quantity](ext-k8s-quantity.temper.md) (`quantity`). Its IP and
+rest), [semver](ext-k8s-semver.temper.md) (`semver`),
+[quantity](ext-k8s-quantity.temper.md) (`quantity`), and
+[authz](ext-k8s-authz.temper.md) (`authorizer.path()` and the rest,
+with its selectors). Its IP and
 CIDR libraries are cel-go's [network](ext-network.temper.md#kubernetes)
 extension. `kubernetesExtensions()` is Kubernetes' whole environment,
 and `extensionsNamed(["kubernetes"])` the same.
@@ -20,12 +22,13 @@ declarations line up with Kubernetes', and Kubernetes' costs: its
 `CostEstimator` (`library/cost.go`) for these functions, which
 Celvet's [cost model](cost.temper.md) runs where cel-go would ask it.
 Like Kubernetes, the libraries' functions and their types' names
-(`kubernetes.URL`, `kubernetes.NamedFormat`, `kubernetes.Semver`, and
-`kubernetes.Quantity`)
-are unknown without them.
+(`kubernetes.URL`, `kubernetes.NamedFormat`, `kubernetes.Semver`,
+`kubernetes.Quantity`, and `kubernetes.authorization.Authorizer` and
+the rest) are unknown without them. Its mutations' `Object` types
+are [an extension](ext-k8s-mutation.temper.md) of their own, since
+Kubernetes has them only for mutations.
 
-Left out: the `authz` and `jsonpatch` libraries, which need
-Kubernetes' objects and authorizers; Kubernetes' older
+Left out: the `jsonpatch` library, for JSON patches; Kubernetes' older
 versions of each library, chosen by its compatibility version; and
 and Kubernetes' prices for cel-go's own string functions on their
 own, without its whole environment: `kubernetes` brings in those
@@ -36,7 +39,7 @@ own, without its whole environment: `kubernetes` brings in those
 
 `kubernetesExtensions()` is Kubernetes' environment for validation
 rules and admission policies: cel-go's strings, lists, sets,
-two-variable comprehensions, and network extensions, Kubernetes' six
+two-variable comprehensions, and network extensions, Kubernetes' seven
 libraries, and `kubernetes`, which brings in no functions, only
 Kubernetes' settings: cel-go's behavior where it differs from the
 language definition (as
@@ -47,8 +50,8 @@ version 0 (`CostModelVersion(0)`), which leaves optionals of other
 than scalars unsized; and Kubernetes' prices for cel-go's string
 functions ([below](#cel-gos-string-functions)). Kubernetes' strings
 extension is cel-go's version 2, so this has more: `reverse`, and
-`format`'s later checks. Left out: its authorizer and JSON patch
-libraries, which need Kubernetes' own objects.
+`format`'s later checks. Left out: its JSON patch library, and its
+mutations' types, which `kubernetesMutationExtension()` adds.
 
     export let kubernetesExtensions(): List<CelExtension> {
       let all = [stringsExtension(), listsExtension(), setsExtension(), comprehensionsExtension(), networkExtension()].toListBuilder();
@@ -57,12 +60,13 @@ libraries, which need Kubernetes' own objects.
       all.toList()
     }
 
-Kubernetes' six libraries.
+Kubernetes' seven libraries.
 
     let kubernetesLibraries(): List<CelExtension> {
       [
         kubernetesListsExtension(), kubernetesRegexExtension(), kubernetesUrlsExtension(),
         kubernetesFormatExtension(), kubernetesSemverExtension(), kubernetesQuantityExtension(),
+        kubernetesAuthzExtension(),
       ]
     }
 

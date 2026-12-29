@@ -198,7 +198,7 @@ def admission_cases(doc: dict, at: str) -> list[dict]:
             add(a.get("valueExpression"), "", f"auditAnnotations[{i}]")
         for i, m in enumerate(spec.get("mutations") or []):
             for key in ("applyConfiguration", "jsonPatch"):
-                add((m.get(key) or {}).get("expression"), "", f"mutations[{i}].{key}")
+                add((m.get(key) or {}).get("expression"), "", f"mutations[{i}].{key}", "mutation")
     elif kind in ("ValidatingWebhookConfiguration", "MutatingWebhookConfiguration"):
         for w in doc.get("webhooks") or []:
             for i, c in enumerate(w.get("matchConditions") or []):
@@ -226,13 +226,17 @@ def go_string(lit: str) -> str:
 
 def go_fields(path: Path, label: str) -> list[dict]:
     """`Expression:`, `MessageExpression:`, and `ValueExpression:` fields
-    whose values are whole literals (not built with `+` or Sprintf)."""
+    whose values are whole literals (not built with `+` or Sprintf); a
+    mutation's, in an `ApplyConfiguration` or `JSONPatch`, in its own
+    environment."""
     text = path.read_text(encoding="utf-8")
     out = []
     for m in re.finditer(r"\b(Expression|MessageExpression|ValueExpression):\s*(" + GO_STRING + r")\s*(,|\n|\})", text):
         line = text.count("\n", 0, m.start()) + 1
         types = {"Expression": "", "MessageExpression": "string", "ValueExpression": ""}
-        out.append({"at": f"{label}:{line}", "env": "admission", "expr": go_string(m.group(2)), "type": types[m.group(1)]})
+        within = re.search(r"(\w+)\{\s*$", text[:m.start()])
+        env = "mutation" if within and within.group(1) in ("ApplyConfiguration", "JSONPatch") else "admission"
+        out.append({"at": f"{label}:{line}", "env": env, "expr": go_string(m.group(2)), "type": types[m.group(1)]})
     return out
 
 

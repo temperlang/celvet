@@ -355,6 +355,16 @@ cost then shows it went past (saturated, so it can't wrap).
             }
             celMapOf(keys.toList(), values.toList())
           }
+          is PMessage -> do {
+            if (charge(messageCreateCost)) { return costExceeded; }
+            let values = new ListBuilder<CelValue>();
+            for (let item of p.values) {
+              let v = eval(item, scope);
+              if (v is CelError) { return v; }
+              values.add(v);
+            }
+            p.owner.makeMessage(p.name, p.fields, values.toList())
+          }
           is PFail -> p.error;
           else -> new CelError("unknown expression");
         }

@@ -114,6 +114,7 @@ name has `%`), which its arguments bind.
       private var fresh: Int;
       private used: MapBuilder<String, Boolean>;
       private builtinIds: Map<String, Boolean>;
+      private builtins: Builtins;
 
       public constructor(source: String, container: String, declarations: CelDeclarations, used: MapBuilder<String, Boolean>, builtins: Builtins) {
         let variables = new MapBuilder<String, CelTypeSpec>();
@@ -135,6 +136,7 @@ name has `%`), which its arguments bind.
         this.fresh = 0;
         this.used = used;
         this.builtinIds = builtins.ids;
+        this.builtins = builtins;
       }
 
       private error(message: String, offset: Int): CelTypeSpec {
@@ -178,12 +180,30 @@ error is reported, and gives `dyn`, so it doesn't cascade.
             }
             check(e.result, slots)
           }
-          is CelStructExpr -> do {
-            for (let v of e.values) { check(v, scope); }
-            error("undeclared reference to '${e.typeName}' (in container '${container}')", e.offset)
-          }
+          is CelStructExpr -> messageLiteral(e, scope);
           else -> CelTypeSpec.dynType;
         }
+      }
+
+A message literal's type is its extension's, for a type one makes,
+and each field's value must fit the field.
+
+      private messageLiteral(e: CelStructExpr, scope: TypeScope?): CelTypeSpec {
+        let owner = builtins.messageOwner(e.typeName, container);
+        for (var i = 0; i < e.values.length; i += 1) {
+          let t = check(e.values[i], scope);
+          if (owner == null) { continue; }
+          let field = owner.extension.messageField(owner.name, e.fields[i]);
+          if (field == null) {
+            error("undefined field '${e.fields[i]}'", e.offset);
+          } else if (!isAssignable(field, t)) {
+            error("expected type of field '${e.fields[i]}' is '${display(field)}' but provided type is '${display(t)}'", e.offset);
+          }
+        }
+        if (owner == null) {
+          return error("undeclared reference to '${e.typeName}' (in container '${container}')", e.offset);
+        }
+        owner.type
       }
 
 An item's type in a list or map literal: for an optional one (`[?e]`,

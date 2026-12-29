@@ -39,8 +39,6 @@ TITLES = {
 # source itself is wrong, or meant to fail.
 PROTOBUF = ("missing", "protobuf messages and Go types")
 TIME_ZONES = ("missing", "IANA time zone names")
-AUTHZ = ("missing", "Kubernetes' authorizer library")
-APPLY = ("missing", "MutatingAdmissionPolicy's typed Object values")
 PLACEHOLDER = ("source", "`error` and `value` stand for any error and value")
 POLICY_ERRORS = ("source", "cel-go's test of how policies report errors")
 EXAMPLES = "examples/example_cel_"
@@ -62,9 +60,6 @@ KNOWN: dict[tuple, tuple[str, str]] = {
     ("cel-spec", "doc/langdef.md:1908"): TIME_ZONES,
     ("cel-spec", "doc/langdef.md:1923"): TIME_ZONES,
     ("cel-spec", "doc/langdef.md:2197"): ("source", "string(123u) is \"123\", as the conformance suite has it"),
-    ("kubernetes", "mutating-admission-policy.yaml MutatingAdmissionPolicy mutations[0].applyConfiguration"): APPLY,
-    **{("kubernetes", f"mutatingadmissionpolicy.go:{n}"): APPLY for n in [80, 141, 264]},
-    **{("kubernetes", f"validatingadmissionpolicy_test.go:{n}"): AUTHZ for n in [2161, 2172, 2187, 2816, 2824, 2827, 2830]},
 }
 
 
