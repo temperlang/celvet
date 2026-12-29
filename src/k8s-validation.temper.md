@@ -690,6 +690,19 @@ Kubernetes' tests check; what doesn't, or empty.
       problems.join("\n", fn (p: String): String { p })
     }
 
+The README's example, as it's written there.
+
+    test("readme validate example") {
+      let rule = "{\"rule\": \"self.replicas <= 10\", \"message\": \"at most 10\"}";
+      let crd = CelSchema.fromJson(parseJson(
+        "{\"type\": \"object\", \"properties\": {\"replicas\": {\"type\": \"integer\"}}, \"x-kubernetes-validations\": [${rule}]}"
+      ) orelse panic()) orelse panic();
+      let violations = crd.validate(parseJson("{\"replicas\": 11}") orelse panic());
+      assert(violations.length == 1);
+      assert(violations[0].toString() == "<nil>: Invalid value: at most 10") { violations[0].toString() }
+      assert(crd.validate(parseJson("{\"replicas\": 10}") orelse panic()).isEmpty);
+    }
+
 ### Kubernetes' cases
 
 From `TestMessageExpression`: a rule `false` on `{str: 'a string'}`,

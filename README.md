@@ -269,6 +269,18 @@ type with the suite's where it gives one. Hand-written tests cover the
 rest: edges of integer and double arithmetic, syntax errors, and
 conversions, each in the source file whose code it checks.
 
+Beyond the suite, CEL as people write it: the 326 rules of Gateway
+API's CRDs (every release from v0.8.1) and Kubernetes' own, and 552
+expressions from admission policies, cel-go's examples, codelab, and
+policies, and CEL's language definition
+([tests/corpus](tests/corpus/README.md)). Each must compile,
+type-checked, in its own environment (a CRD rule on its schema node,
+within Kubernetes' cost limit), and evaluate to its result where the
+source gives one. All pass but those needing what Celvet doesn't have
+(protobuf messages, IANA time zones, Kubernetes' authorizer, and
+mutating policies' typed objects) and the sources' own slips, each
+listed with its reason.
+
 ## Development
 
 Written with Claude Code and Opus 5.5.

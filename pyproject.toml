@@ -18,6 +18,10 @@ bench = [
     "temper-regex-parser",
     "temper-std",
 ]
+# scripts/corpus_json.py's, to read the YAML of the CEL corpus's sources.
+corpus = [
+    "pyyaml>=6.0.5",
+]
 
 [tool.uv]
 package = false

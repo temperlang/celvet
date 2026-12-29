@@ -42,6 +42,29 @@ Copyright Google LLC. Licensed under the Apache License, Version 2.0;
 the license's text is in vendor/cel-spec/LICENSE, and at
 https://www.apache.org/licenses/LICENSE-2.0.
 
+tests/corpus/cel-spec.json, and the tests generated from it in
+src/corpus-cel-spec.temper.md, hold the examples of that language
+definition and of cel-spec's doc/extensions/strings.md, at the same
+commit, with their results.
+
+==============================================================================
+cel-go
+==============================================================================
+
+src/cost.temper.md follows cel-go's cost model
+(https://github.com/cel-expr/cel-go, v0.30.0: common/cost.go,
+interpreter/runtimecost.go, and checker/cost.go). tests/corpus/cel-go.json,
+and the tests generated from it in src/corpus-cel-go.temper.md, hold
+expressions from cel-go v0.33.5 (commit
+c65a65b6c8d525ef814748df4f94a1d8079c2382): its examples
+(examples/*_test.go), with their inputs and outputs transcribed, its
+codelab's solution (codelab/solution/codelab.go), and its policies'
+test data (policy/testdata/*/config.yaml and policy.yaml), with their
+declarations.
+
+Copyright Google LLC. Licensed under the Apache License, Version 2.0,
+at https://www.apache.org/licenses/LICENSE-2.0.
+
 ==============================================================================
 Kubernetes
 ==============================================================================
@@ -71,7 +94,14 @@ against their rules (apiextensions-apiserver's
 pkg/apiserver/schema/cel/validation.go and compilation.go, and
 pkg/apiserver/schema/cel/model, with apimachinery's
 pkg/util/validation/field errors and paths), with cases from its
-tests (validation_test.go).
+tests (validation_test.go). tests/corpus/kubernetes.json, and the
+tests generated from it in src/corpus-kubernetes.temper.md, hold, from
+the same commit, the CEL rules of the CRDs in
+cluster/addons/volumesnapshots/crd and apiextensions-apiserver's
+pkg/test/example (their schemas pruned), and the expressions of its
+admission policies and webhook match conditions in YAML test data and
+in Go tests (test/e2e/apimachinery and test/integration/apiserver/cel);
+the JSON lists each file.
 
 Copyright The Kubernetes Authors. Licensed under the Apache License,
 Version 2.0, at https://www.apache.org/licenses/LICENSE-2.0.
@@ -86,8 +116,12 @@ src/k8s-validation.temper.md's tests include schemas from Gateway
 API's CRDs (https://github.com/kubernetes-sigs/gateway-api, v1.7.1,
 config/crd/experimental: the Gateway's listeners and the
 GatewayClass's spec, without descriptions) and cases transcribed from
-its CEL tests (pkg/test/cel). Copyright The Kubernetes Authors.
-Licensed under the Apache License, Version 2.0, at
+its CEL tests (pkg/test/cel). tests/corpus/gateway-api.json, and the
+tests generated from it in src/corpus-gateway-api.temper.md, hold the
+CEL rules of its CRDs, with their schemas pruned, and the expressions
+of its admission policy, from the standard and experimental install
+files of each release from v0.8.1 to v1.7.1. Copyright The Kubernetes
+Authors. Licensed under the Apache License, Version 2.0, at
 https://www.apache.org/licenses/LICENSE-2.0.
 
 ==============================================================================

@@ -365,9 +365,24 @@ protobuf messages (`proto2_ext`'s 18 among them), 5 IANA time zones
    `bool`); defaults; and `value(data)`'s errors as values, where data
    doesn't fit its schema.
    *Next priorities*: size (the linker work, after Temper's
-   `js-pure-classes`, so bundles keep only what's used), speed, the
-   docs and site, and real CEL corpora (Kubernetes', gateway-api's,
-   and policy engines' rules, for tests and benchmarks; to-do t2336).
+   `js-pure-classes`, so bundles keep only what's used), speed, and
+   the docs and site.
+   *Real CEL done* (2026-12-28): a corpus of CEL as people write it
+   ([tests/corpus](../tests/corpus/README.md)): the rules of Gateway
+   API's CRDs from v0.8.1 to v1.7.1 and Kubernetes' in-tree ones, each
+   on its pruned schema node, and the expressions of admission
+   policies, Kubernetes' tests, cel-go's examples, codelab, and
+   policies, and the language definition's examples, with results
+   where the sources give them. All 326 rules compile within
+   Kubernetes' per-expression cost limit, and of the 552 expressions
+   all but 50 pass: protobuf messages and Go types (out of scope),
+   IANA time zones, Kubernetes' authorizer library, and mutating
+   policies' typed `Object` values are missing; the rest are the
+   sources' slips (two wrong results in the language definition) and
+   cel-go's tests of policy errors. No Celvet bugs turned up. Not
+   taken: DRA's device selectors (their own environment and
+   `includes` function) and expressions Kubernetes' Go tests build at
+   run time.
 5. **Showcase:** a tour in seven languages, and a site with a
    playground running one expression in all seven languages, with the
    conformance table.
