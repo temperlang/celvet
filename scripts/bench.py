@@ -240,10 +240,18 @@ def skipped(workload, library):
     return library in workload.get("skip", {})
 
 
+def escape_field(text):
+    """A workloads file's field: backslashes, tabs, and newlines escaped as
+    `\\`, `\\t`, and `\\n`, which the workers of scripts/bench_corpus.py
+    undo (C++'s and Lua's get only these workloads, which have none)."""
+    return text.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
 def make_workloads():
     """Writes the workloads file, one per line: name, expression, variables."""
     BUILD.mkdir(parents=True, exist_ok=True)
-    lines = [f"{w['name']}\t{w['expression']}\t{literal(w['vars'])}" for w in WORKLOADS]
+    lines = [f"{w['name']}\t{escape_field(w['expression'])}\t{escape_field(literal(w['vars']))}"
+             for w in WORKLOADS]
     WORKLOADS_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

@@ -24,18 +24,9 @@ switch (args[0])
     case "check":
         foreach (var (name, (expression, vars)) in workloads)
         {
-            string result;
-            try
-            {
-                result = Show(CelProgram.Compile(expression, null).Evaluate(Variables(vars)));
-            }
-            catch (CelvetException error)
-            {
-                result = $"error: {error.Message}";
-            }
-            Console.WriteLine($"celvet\t{name}\t{result}");
-            Console.WriteLine($"celly\t{name}\t{Attempt(() => CellyShow(CellyCompile(expression).Eval(CellyVariables(vars))))}");
-            Console.WriteLine($"cel.net\t{name}\t{Attempt(() => CelNetShow(CelNetCompile(expression).Eval(CelNetVariables(vars)).Val))}");
+            Console.WriteLine($"celvet\t{name}\t{Attempt(() => CelProgram.Compile(expression, null), program => Show(program.Evaluate(Variables(vars))))}");
+            Console.WriteLine($"celly\t{name}\t{Attempt(() => CellyCompile(expression), program => CellyShow(program.Eval(CellyVariables(vars))))}");
+            Console.WriteLine($"cel.net\t{name}\t{Attempt(() => CelNetCompile(expression), program => CelNetShow(program.Eval(CelNetVariables(vars)).Val))}");
         }
         break;
     case "time":
@@ -155,9 +146,28 @@ static Dictionary<string, (string, string)> ReadWorkloads(string path)
     foreach (var line in File.ReadAllLines(path).Where(line => line.Length > 0))
     {
         var fields = line.Split('\t');
-        workloads[fields[0]] = (fields[1], fields[2]);
+        workloads[fields[0]] = (Unescape(fields[1]), Unescape(fields[2]));
     }
     return workloads;
+}
+
+// Undoes scripts/bench.py's escape_field.
+static string Unescape(string field)
+{
+    var out_ = new System.Text.StringBuilder();
+    for (var i = 0; i < field.Length; i += 1)
+    {
+        if (field[i] == '\\' && i + 1 < field.Length)
+        {
+            i += 1;
+            out_.Append(field[i] switch { 't' => '\t', 'n' => '\n', var c => c });
+        }
+        else
+        {
+            out_.Append(field[i]);
+        }
+    }
+    return out_.ToString();
 }
 
 // A workload's variables, from its literal, evaluated once.
@@ -168,17 +178,52 @@ static IReadOnlyDictionary<string, ICelValue> Variables(string literal)
         .ToDictionary(entry => entry.Item1, entry => entry.Item2);
 }
 
-static string Attempt(Func<string> run)
+// A library's result as text: compiled, then evaluated, either failing.
+static string Attempt<T>(Func<T> compile, Func<T, string> evaluate)
 {
+    T program;
     try
     {
-        return run();
+        program = compile();
     }
     catch (Exception error)
     {
-        return $"error: {error.Message.Split('\n')[0]}";
+        return Failure("compile error: ", error);
+    }
+    try
+    {
+        // Shown errors can have several lines.
+        return evaluate(program).Replace('\n', ' ').Replace('\t', ' ');
+    }
+    catch (Exception error)
+    {
+        return Failure("error: ", error);
     }
 }
+
+static string Failure(string prefix, Exception error)
+{
+    var text = (prefix + error.Message.Split('\n')[0]).Replace('\t', ' ');
+    return text.Length > 200 ? text[..200] : text;
+}
+
+// Values as text, the same in every worker (see ../README.md).
+static string ShowString(string s) =>
+    System.Text.Json.JsonSerializer.Serialize(s, new System.Text.Json.JsonSerializerOptions
+    {
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    });
+
+static string ShowDouble(double x)
+{
+    var text = x.ToString("R", CultureInfo.InvariantCulture);
+    return text.IndexOfAny(['.', 'E', 'I', 'N']) >= 0 ? text : text + ".0";
+}
+
+static string ShowBytes(IEnumerable<byte> bytes) => $"b\"{string.Concat(bytes.Select(b => b.ToString("x2")))}\"";
+
+static string ShowEntries(IEnumerable<(string, string)> entries) =>
+    "{" + string.Join(", ", entries.Select(e => $"{e.Item1}: {e.Item2}")) + "}";
 
 // Celly, parsed and planned, without its type checker, as Celvet has none.
 static Celly.CelProgram CellyCompile(string source) => Celly.CelEnv.Default.Compile(source);
@@ -192,13 +237,26 @@ static IReadOnlyDictionary<string, object?> CellyVariables(string literal)
 
 static string CellyShow(CellyValues.CelValue value) => value switch
 {
+    CellyValues.NullValue => "null",
     CellyValues.BoolValue b => b.Value ? "true" : "false",
     CellyValues.IntValue n => n.Value.ToString(CultureInfo.InvariantCulture),
-    CellyValues.StringValue s => $"\"{s.Value}\"",
+    CellyValues.UintValue n => n.Value.ToString(CultureInfo.InvariantCulture) + "u",
+    CellyValues.DoubleValue d => ShowDouble(d.Value),
+    CellyValues.StringValue s => ShowString(s.Value),
+    CellyValues.BytesValue b => ShowBytes(CellyBytes(b)),
     CellyValues.ListValue l => $"[{string.Join(", ", l.Elements.Select(CellyShow))}]",
+    CellyValues.MapValue m => ShowEntries(m.Keys.Select(k => (CellyShow(k), CellyShow(m.Get(k))))),
     CellyValues.ErrorValue e => $"error: {e.Message}",
     _ => $"<{value.Type}>",
 };
+
+// Celly's bytes, which it keeps without a public property.
+static byte[] CellyBytes(CellyValues.BytesValue b)
+{
+    var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public
+        | System.Reflection.BindingFlags.NonPublic;
+    return b.GetType().GetFields(flags).Select(f => f.GetValue(b)).OfType<byte[]>().First();
+}
 
 // Cel.NET, parsed and planned, without its type checker, as Celvet has none.
 static CelNet.IProgram CelNetCompile(string source)
@@ -222,21 +280,57 @@ static IDictionary<string, object> CelNetVariables(string literal)
     return found;
 }
 
-static string CelNetShow(CelNetRef.IVal value) => value switch
+static string CelNetShow(CelNetRef.IVal value)
 {
-    CelNetTypes.Err e => $"error: {e}",
-    CelNetTypes.BoolT b => b.BooleanValue() ? "true" : "false",
-    CelNetTypes.IntT n => n.IntValue().ToString(CultureInfo.InvariantCulture),
-    CelNetTypes.StringT s => $"\"{s.Value()}\"",
-    _ => $"<{value.Type()}>",
-};
+    switch (value)
+    {
+        case CelNetTypes.Err e:
+            return $"error: {e}";
+        case CelNetTypes.NullT:
+            return "null";
+        case CelNetTypes.BoolT b:
+            return b.BooleanValue() ? "true" : "false";
+        case CelNetTypes.IntT n:
+            return n.IntValue().ToString(CultureInfo.InvariantCulture);
+        case CelNetTypes.UintT u:
+            return ((ulong)u.Value()).ToString(CultureInfo.InvariantCulture) + "u";
+        case CelNetTypes.DoubleT d:
+            return ShowDouble((double)d.Value());
+        case CelNetTypes.StringT s:
+            return ShowString((string)s.Value());
+        case CelNetTypes.BytesT b:
+            return ShowBytes(b.Value() is byte[] raw ? raw : ((Google.Protobuf.ByteString)b.Value()).ToByteArray());
+        case CelNetTypes.Traits.IMapper m:
+            var entries = new List<(string, string)>();
+            var keys = m.Iterator();
+            while (keys.HasNext().BooleanValue())
+            {
+                var key = keys.Next();
+                entries.Add((CelNetShow(key), CelNetShow(m.Get(key))));
+            }
+            return ShowEntries(entries);
+        case CelNetTypes.Traits.ILister l:
+            var items = new List<string>();
+            var size = ((CelNetTypes.IntT)l.Size()).IntValue();
+            for (long i = 0; i < size; i += 1) items.Add(CelNetShow(l.Get(CelNetTypes.IntT.IntOf(i))));
+            return $"[{string.Join(", ", items)}]";
+        default:
+            return $"<{value.Type()}>";
+    }
+}
 
 static string Show(ICelValue value) => value switch
 {
+    CelNull => "null",
     CelBool b => b.Value ? "true" : "false",
     CelInt n => n.Value.ToString(CultureInfo.InvariantCulture),
-    CelString s => $"\"{s.Value}\"",
+    // A uint's 64 bits, held in a signed long.
+    CelUint u => ((ulong)u.Bits).ToString(CultureInfo.InvariantCulture) + "u",
+    CelDouble d => ShowDouble(d.Value),
+    CelString s => ShowString(s.Value),
+    CelBytes b => ShowBytes(b.Bytes.Select(x => (byte)x)),
     CelList l => $"[{string.Join(", ", l.Items.Select(Show))}]",
+    CelMap m => ShowEntries(m.Keys.Zip(m.Values, (k, v) => (Show(k), Show(v)))),
     _ => $"<{CelvetGlobal.TypeName(value)}>",
 };
 

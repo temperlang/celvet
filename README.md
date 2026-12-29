@@ -253,8 +253,19 @@ on seven typical workloads giving the same results
 - **Rust:** compiles about as fast as cel-rust (1.9 times faster to
   1.2 times as long); cel-rust evaluates up to 25 times faster.
 
-Except JavaScript's, these numbers predate Celvet's planner; all compare
-each library's unchecked programs (and cel-java's checked ones too);
+On 790 real expressions (Kubernetes' and Gateway API's CRD rules and
+policies, cel-go's and CEL's own examples; [real
+CEL](docs/benchmarks.md#real-cel-2026-12-29)), every CRD rule gives the
+same result in every library but two JavaScript ones. Celvet evaluates
+about 20 times faster than cel-python, and CRD rules in about half
+cel-java's time; Celly, Cel.NET, and `@bufbuild/cel` evaluate 1.4 to
+2.8 times faster, and cel-rust and `@marcbachmann/cel-js` 10 to 17
+times. Celvet compiles faster than all but cel-js,
+`@marcbachmann/cel-js`, and Celly (about level).
+
+Except JavaScript's, the seven workloads' numbers predate Celvet's
+planner; all compare each library's unchecked programs (and cel-java's
+checked ones too);
 docs/benchmarks.md has the planner's later gains, and since, the list
 and map macros build their results in place: 1.1 to 2.9 times faster
 over 50 maps. Timings are from one shared, noisy machine; ratios are
@@ -315,9 +326,11 @@ their output (see [demos](demos/README.md)):
 
 Benchmark Celvet against cel-java, cel-js, `@bufbuild/cel`,
 `@marcbachmann/cel-js`, cel-python, cel-rust, Celly, and Cel.NET, after the same builds (see [bench](bench/README.md); results in
-[docs/benchmarks.md](docs/benchmarks.md)):
+[docs/benchmarks.md](docs/benchmarks.md)), on seven workloads or on
+the corpus's real CEL:
 
     uv run scripts/bench.py [LANGUAGE ...]
+    uv run scripts/bench_corpus.py [LANGUAGE ...]
 
 After changing the conversion scripts or `tests/conformance/skips.toml`,
 regenerate the JSON and the tests:

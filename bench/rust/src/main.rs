@@ -14,7 +14,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use cel::{Context, Env, Value};
-use celvet::{CelBool, CelInt, CelList, CelMap, CelProgram, CelString, CelValue, CelvetError};
+use celvet::{CelBool, CelBytes, CelDouble, CelInt, CelList, CelMap, CelNull, CelProgram, CelString, CelUint, CelValue, CelvetError};
 use temper_core::{cast, Map, Mapped};
 
 type Vars = Mapped<Arc<String>, CelValue>;
@@ -40,16 +40,62 @@ fn variables(literal: &str) -> Vars {
     Mapped::new(Map::new(entries))
 }
 
+// Values as text, the same in every worker (see ../README.md).
+
+fn show_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' | '\\' => {
+                out.push('\\');
+                out.push(c);
+            }
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn show_double(x: f64) -> String {
+    let text = x.to_string();
+    if text.contains(['.', 'e', 'i', 'N']) {
+        text
+    } else {
+        format!("{text}.0")
+    }
+}
+
+fn show_bytes(bytes: impl Iterator<Item = u8>) -> String {
+    format!("b\"{}\"", bytes.map(|b| format!("{b:02x}")).collect::<String>())
+}
+
+fn show_entries(entries: impl Iterator<Item = (String, String)>) -> String {
+    format!("{{{}}}", entries.map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>().join(", "))
+}
+
 fn show(value: &CelValue) -> String {
-    if let Some(b) = cast::<CelBool>(value.clone()) {
+    if cast::<CelNull>(value.clone()).is_some() {
+        "null".to_string()
+    } else if let Some(b) = cast::<CelBool>(value.clone()) {
         b.value().to_string()
     } else if let Some(n) = cast::<CelInt>(value.clone()) {
         n.value().to_string()
+    } else if let Some(u) = cast::<CelUint>(value.clone()) {
+        // A uint's 64 bits, held in a signed i64.
+        format!("{}u", u.bits() as u64)
+    } else if let Some(d) = cast::<CelDouble>(value.clone()) {
+        show_double(d.value())
     } else if let Some(s) = cast::<CelString>(value.clone()) {
-        format!("\"{}\"", s.value())
+        show_string(&s.value())
+    } else if let Some(b) = cast::<CelBytes>(value.clone()) {
+        show_bytes(b.bytes().iter().map(|b| *b as u8))
     } else if let Some(l) = cast::<CelList>(value.clone()) {
         let items: Vec<_> = l.items().iter().map(show).collect();
         format!("[{}]", items.join(", "))
+    } else if let Some(m) = cast::<CelMap>(value.clone()) {
+        show_entries(m.keys().iter().zip(m.values().iter()).map(|(k, v)| (show(k), show(v))))
     } else {
         format!("<{}>", celvet::type_name(value.clone()))
     }
@@ -78,26 +124,50 @@ fn cel_context(env: &Arc<Env>, literal: &str) -> Context<'static, 'static> {
     context
 }
 
-fn cel_show(value: &Value) -> String {
-    match value {
-        Value::Bool(b) => b.to_string(),
-        Value::Int(n) => n.to_string(),
-        Value::String(s) => format!("\"{s}\""),
-        Value::List(items) => format!("[{}]", items.iter().map(cel_show).collect::<Vec<_>>().join(", ")),
-        other => format!("<{other:?}>"),
+fn cel_key(key: &cel::objects::Key) -> String {
+    use cel::objects::Key;
+    match key {
+        Key::Int(n) => n.to_string(),
+        Key::Uint(n) => format!("{n}u"),
+        Key::Bool(b) => b.to_string(),
+        Key::String(s) => show_string(s),
     }
 }
 
-/// cel-rust's result as text, or the first line of its error.
+fn cel_show(value: &Value) -> String {
+    match value {
+        Value::Null => "null".to_string(),
+        Value::Bool(b) => b.to_string(),
+        Value::Int(n) => n.to_string(),
+        Value::UInt(n) => format!("{n}u"),
+        Value::Float(x) => show_double(*x),
+        Value::String(s) => show_string(s),
+        Value::Bytes(b) => show_bytes(b.iter().copied()),
+        Value::List(items) => format!("[{}]", items.iter().map(cel_show).collect::<Vec<_>>().join(", ")),
+        Value::Map(m) => show_entries(m.map.iter().map(|(k, v)| (cel_key(k), cel_show(v)))),
+        Value::Timestamp(_) => "<timestamp>".to_string(),
+        Value::Duration(_) => "<duration>".to_string(),
+        _ => "<other>".to_string(),
+    }
+}
+
+/// cel-rust's result as text, or the first line of its error, or of its
+/// panic, caught.
 fn cel_check(env: &Arc<Env>, workload: &Workload) -> String {
-    let error = |error: String| format!("error: {}", error.lines().next().unwrap_or(""));
-    match env.compile(&workload.expression) {
-        Err(e) => error(e.to_string()),
+    let error = |prefix: &str, error: String| format!("{prefix}{}", error.lines().next().unwrap_or(""));
+    let run = || match env.compile(&workload.expression) {
+        Err(e) => error("compile error: ", e.to_string()),
         Ok(program) => match program.execute(&cel_context(env, &workload.vars)) {
             Ok(value) => cel_show(&value),
-            Err(e) => error(e.to_string()),
+            Err(e) => error("error: ", e.to_string()),
         },
-    }
+    };
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)).unwrap_or_else(|panic| {
+        let message = panic.downcast_ref::<String>().cloned()
+            .or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string()))
+            .unwrap_or_default();
+        error("error: panicked: ", message)
+    })
 }
 
 struct Workload {
@@ -113,9 +183,28 @@ fn read_workloads(path: &str) -> Vec<Workload> {
         .filter(|line| !line.is_empty())
         .map(|line| {
             let fields: Vec<_> = line.split('\t').collect();
-            Workload { name: fields[0].into(), expression: fields[1].into(), vars: fields[2].into() }
+            Workload { name: fields[0].into(), expression: unescape(fields[1]), vars: unescape(fields[2]) }
         })
         .collect()
+}
+
+/// Undoes scripts/bench.py's escape_field.
+fn unescape(field: &str) -> String {
+    let mut out = String::new();
+    let mut chars = field.chars();
+    while let Some(c) = chars.next() {
+        if c == '\\' {
+            match chars.next() {
+                Some('t') => out.push('\t'),
+                Some('n') => out.push('\n'),
+                Some(other) => out.push(other),
+                None => out.push(c),
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 
 /// Per-op seconds for each sample, and the ops per sample.
@@ -152,8 +241,8 @@ fn main() {
         "check" => {
             for workload in read_workloads(&args[1]) {
                 let result = match CelProgram::compile(workload.expression.clone(), None) {
-                    Err(CelvetError::CelSyntaxError(error)) => format!("error: {}", error.message()),
-                    Err(error) => format!("error: {error:?}"),
+                    Err(CelvetError::CelSyntaxError(error)) => format!("compile error: {}", error.message()),
+                    Err(error) => format!("compile error: {error:?}"),
                     Ok(program) => match evaluate(&program, &variables(&workload.vars)) {
                         Ok(value) => show(&value),
                         Err(message) => format!("error: {message}"),

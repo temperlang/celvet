@@ -76,12 +76,18 @@ gives instead.
 ## How
 
 Each `<language>/` worker reads the workloads file (one line each:
-name, expression, and the variables literal, tab-separated) and takes
-one of three commands:
+name, expression, and the variables literal, tab-separated, with `\`,
+tabs, and newlines escaped as `\\`, `\t`, and `\n`; the corpus's
+workloads add a fourth field, names to declare when type-checking) and
+takes one of three commands:
 
-- `check WORKLOADS`: every library's result on every workload, as CEL
-  text, one `library<TAB>workload<TAB>result` line each (or `error:`
-  and the message).
+- `check WORKLOADS`: every library's result on every workload, one
+  `library<TAB>workload<TAB>result` line each, or `compile error:` or
+  `error:` and the message. Results are shown the same way in every
+  worker: `null`, `true`, `42`, `42u`, doubles always with a `.` or an
+  exponent (`1.0`, `1e+21`, `NaN`), strings as JSON, bytes as
+  `b"<hex>"`, `[a, b]`, `{k: v}`, and anything else (timestamps,
+  durations, types) only by its type's name, in `<...>`.
 - `time PLAN WORKLOADS`: the plan has a header line `warmup_ms
   sample_ms samples budget_ms`, then one `library<TAB>task<TAB>workload`
   line per job. It prints one line per job: `library`, `task`,
@@ -105,6 +111,58 @@ spread over all libraries. The summary gives medians over all samples
 of all rounds, with the fastest and slowest sample. Ratios are per
 round, Celvet's median over the other library's: the summary gives the
 median round's, with the lowest and highest.
+
+## Real CEL
+
+`scripts/bench_corpus.py` runs the same workers on the expressions of
+Celvet's corpus ([tests/corpus](../tests/corpus/README.md)): the
+Kubernetes and Gateway API CRD rules (and their message expressions),
+Kubernetes' and Gateway API's admission policies, cel-go's examples,
+codelab, and policies, and the examples in CEL's language definition.
+C++ and Lua, with nothing to compare, are left out.
+
+    uv run scripts/bench_corpus.py [LANGUAGE ...] [--rounds N] [--quick]
+
+It takes the same options as `scripts/bench.py`, and `--check-only`
+and `--add-rounds` (add this run's rounds to the day's file, keeping its
+checks, to split a long run: `--rounds 1` for each language, then
+`--rounds 1 --add-rounds --no-build --no-memory` for more, and `--part
+K/N` to split a round into parts run one by one), and writes
+`results/<date>-corpus.json` and `.md`. The JSON keeps each job's
+median per round, not every sample, and each library's result only
+where it isn't Celvet's and the source's anyway. How:
+
+- **Inputs.** A CRD rule gets `self` made from its schema node, every
+  property given (by Kubernetes' escaped names, like `__namespace__`),
+  two items in each list and map, the first enum value, and strings by
+  format or name (`2024-01-15T10:30:45Z`, `app0.example.com`), and
+  `oldSelf` the same, as on an update that keeps the node. cel-go's
+  examples get their bindings, and the language definition's examples
+  need none. Admission policies and cel-go's policies have no inputs in
+  their sources, so they're only compiled.
+- **Standard CEL only.** The Python worker's `core WORKLOADS` says which
+  expressions Celvet compiles type-checked in its default environment,
+  with every variable `dyn`. The rest need an extension (Kubernetes',
+  cel-go's strings, lists, and sets), a host function, or Kubernetes'
+  typed objects; and expressions with optional values (`.?`, `[?`),
+  which Celvet has without asking but cel-go and most others only as an
+  extension, count with them. Those, and the source's own oddities that
+  Celvet's corpus tests list, aren't compared.
+- **Correctness.** Each library's result is compared with Celvet's in
+  the same language (any two errors alike; 1 and 1.0 differ), and with
+  the source's result where it gives one (by CEL's `==`, as the corpus
+  tests compare). Where a result is shown only by its type's name, each
+  library evaluates `(expression) == (expected)` instead. Celvet's
+  results are also compared across languages.
+- **Timing.** Compile is timed wherever Celvet and the library both
+  compile; eval wherever the library gives Celvet's result, and that
+  isn't an error. Jobs are short (10 ms of warm-up, 30 ms for the JIT
+  compilers, then up to five samples of about 3 ms), since there are
+  about 1,400 per library; the summary gives each round's geometric
+  mean, over the expressions both ran, of Celvet's median over the
+  library's.
+- **Memory.** `mem` keeps 10 compiled programs of each expression every
+  library in the language runs right (but cel-js, which runs too few).
 
 ## JavaScript: size and conformance
 

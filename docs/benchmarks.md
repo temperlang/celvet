@@ -3,7 +3,10 @@
 Celvet against the other CEL implementations in each language, on the
 same expressions and variables, after checking that every library gives
 the same results. How to run them, and exactly what each task times, is
-in [bench/README.md](../bench/README.md). Every number below, but
+in [bench/README.md](../bench/README.md). [Real CEL](#real-cel-2026-12-29),
+first, is from
+[bench/results/2026-12-29-corpus.md](../bench/results/2026-12-29-corpus.md).
+Every number after it, but
 for [four JavaScript libraries](#javascript-four-libraries) on
 2026-12-24, is from
 [bench/results/2026-12-22.md](../bench/results/2026-12-22.md), which
@@ -11,6 +14,170 @@ has the full tables per language (each workload and task, times with
 their ranges, and peak memory), and its `.json` has every sample;
 the before-and-after of prebuilt literals, below, compares runs of its
 own and the day's earlier results (in git history).
+
+## Real CEL (2026-12-29)
+
+The workloads below are seven, written for the benchmark. These are
+the 878 expressions of Celvet's [corpus](../tests/corpus/README.md),
+as people write CEL: 326 CRD rules from Kubernetes and Gateway API
+(with their message expressions), 93 of their admission policies'
+expressions, 295 from cel-go's examples, codelab, and policies, and
+164 examples from CEL's language definition. Each library is compared
+on the 790 that need only standard CEL: the rest need an extension
+(Kubernetes' libraries, cel-go's strings, lists, and sets), a host
+function, optional values, or Kubernetes' typed objects, which each
+library has its own set of, or none; 24 are the sources' own oddities
+and are left out. 606 of the 790 have inputs: a CRD rule gets an
+object made from its schema (every field set, two items in each list),
+cel-go's examples their bindings; the policies have none in their
+sources and are only compiled. 290 have the source's result.
+
+On the same machine as below, three rounds of each language, each
+round a language at a time (JavaScript's in two parts), holding the
+machine's heavy-job lock; other agents' light work went on beside
+them. Celvet at 962113e, built by Temper at 94e172d3e (Celvet's pin),
+with each library's defaults, unchecked but cel-java's second run,
+which type-checks with every variable `dyn`.
+
+**Correctness.** Each library's result on each expression with inputs
+against Celvet's in the same language, and against the source's:
+
+| Language | Library | Compiled (of 790) | Same as Celvet (of 606) | Error where Celvet has a value | Another value | Source's result (of 290) |
+|---|---|---:|---:|---:|---:|---:|
+| all five | Celvet | 790 | 606 in each language | | | 287 |
+| C# | Celly 1.2.1 | 790 | 603 | 0 | 0 | 290 |
+| C# | Cel.NET 2.3.1 | 790 | 591 | 5 | 7 | 278 |
+| Java | cel-java 0.16.0 (both runs) | 790 | 603 | 0 | 0 | 290 |
+| JavaScript | cel-js 0.8.2 | 712 | 414 | 188 | 4 | 144 |
+| JavaScript | `@bufbuild/cel` 0.6.2 | 790 | 600 | 1 | 2 | 287 |
+| JavaScript | `@marcbachmann/cel-js` 8.0.1 | 790 | 580 | 22 | 1 | 285 |
+| Python | cel-python 0.5.0 | 790 | 589 | 11 | 3 | 276 |
+| Rust | cel-rust 0.16.1 | 790 | 602 | 0 | 1 | 289 |
+
+- **Celvet's three misses are IANA time zones**
+  (`getHours('America/New_York')`), which it doesn't have yet; every
+  other library here but cel-js has them. Its results are the same in
+  all five languages run (C++ and Lua, with nothing to compare, weren't).
+- **Every Kubernetes and Gateway API rule gives the same result in
+  every library** but two: `@marcbachmann/cel-js` fails 18 Gateway API
+  rules with `has() invalid argument`, as it can't test a field of an
+  indexed element (`has(self.matches[0].path)`), and cel-js lacks
+  `matches` and the rest below.
+- **cel-java and Celly give the source's result on all 290**, and
+  match Celvet everywhere but the time zones.
+- **The others' departures**, each checked against CEL's language
+  definition and conformance suite:
+  - `duration('1.234s').getMilliseconds()` is 1234 in cel-python,
+    cel-rust, and `@marcbachmann/cel-js`, where the language
+    definition and the suite (`get_milliseconds`) say 234, the
+    milliseconds part;
+  - cel-python has no three-argument `map` (`xs.map(x, x > 1, x * 2)`),
+    no `timestamp(int)`, no `duration('0')`, and errors comparing
+    across numeric types under `dyn` (`dyn(3.0) == 3`); its
+    `string(true)` is `"True"`, as is Cel.NET's;
+  - Cel.NET reads durations with NodaTime, which rejects
+    `duration('-500ms')`, `duration('1.234s')`, and `duration('0')`,
+    and keeps them unnormalized, so `duration('1h') ==
+    duration('60m')` is false; its `size(string(b))` counts UTF-16
+    units, 2 for one emoji;
+  - `@bufbuild/cel` reads `timestamp(int)` as milliseconds (as found
+    before), and neither it nor `@marcbachmann/cel-js` has `matches`
+    as a global function (`matches(s, re)`), which the language
+    definition lists beside the method;
+  - `@marcbachmann/cel-js` also fails `[].exists(i, i > 0)` with an
+    internal error about overlapping overloads, and has no
+    `string(duration)`.
+
+**Speed.** Celvet's time over each library's: per round, the geometric
+mean over the expressions both ran right of the ratio of medians; the
+median round, and in brackets the lowest and highest. Under 1, Celvet
+is faster. CRD rules are compiled (316) and evaluated on their objects
+(314); the policies (169) only compiled; the examples (305) compiled
+and evaluated (270 to 284, as each library got them right).
+
+| Language | Against | CRD rules, compile | CRD rules, eval | policies, compile | examples, compile | examples, eval |
+|---|---|---|---|---|---|---|
+| C# | Celly | 1.2 (1.2 to 1.2) | 2.1 (2 to 2.2) | 0.83 (0.79 to 0.85) | 0.91 (0.85 to 0.92) | 2.5 (2.5 to 2.6) |
+| C# | Cel.NET | 0.2 (0.2 to 0.2) | 1.4 (1.4 to 1.5) | 0.12 (0.12 to 0.13) | 0.13 (0.13 to 0.14) | 1.9 (1.9 to 2.1) |
+| Java | cel-java, parsed only | 0.17 (0.15 to 0.17) | 0.55 (0.51 to 0.56) | 0.12 (0.12 to 0.12) | 0.14 (0.14 to 0.14) | 0.85 (0.82 to 0.87) |
+| Java | cel-java, type-checked | 0.078 (0.072 to 0.079) | 0.72 (0.69 to 0.75) | 0.068 (0.066 to 0.07) | 0.072 (0.071 to 0.074) | 1.1 (1.1 to 1.1) |
+| JavaScript | cel-js | 3.4 (3.1 to 3.5) | 0.9 (0.89 to 0.92) | 3.5 (3.2 to 3.6) | 3.1 (2.9 to 3.2) | 0.52 (0.51 to 0.53) |
+| JavaScript | `@bufbuild/cel` | 0.19 (0.17 to 0.19) | 1.5 (1.5 to 1.5) | 0.19 (0.17 to 0.19) | 0.21 (0.19 to 0.21) | 2.8 (2.8 to 2.8) |
+| JavaScript | `@marcbachmann/cel-js` | 18 (18 to 19) | 17 (17 to 18) | 27 (24 to 27) | 19 (19 to 19) | 15 (15 to 15) |
+| Python | cel-python | 0.49 (0.48 to 0.49) | 0.049 (0.049 to 0.049) | 0.45 (0.44 to 0.46) | 0.39 (0.39 to 0.4) | 0.057 (0.055 to 0.058) |
+| Rust | cel-rust | 0.77 (0.77 to 0.77) | 9.9 (9.8 to 9.9) | 0.77 (0.76 to 0.77) | 0.62 (0.62 to 0.63) | 11 (11 to 11) |
+
+What it means:
+
+- **Python: about 20 times faster to evaluate than cel-python**, and
+  faster on every one of the 584 expressions both ran (8 to 60 times
+  on CRD rules), and 2 to 2.6 times faster to compile.
+- **Java: faster than cel-java, Google's own, at both.** Celvet
+  compiles 6 to 8 times faster than cel-java parses, 13 to 15 times
+  faster than it type-checks, and evaluates CRD rules in a little over
+  half its time (faster on 254 of 314); the examples a little faster
+  (0.85), or about level with cel-java's checked programs (1.1).
+  cel-java's checked programs evaluate a little faster than its
+  unchecked ones; Celvet's numbers here are unchecked.
+- **C#: compiles 5 to 8 times faster than Cel.NET and about as fast as
+  Celly; both evaluate faster**: Celly 2 to 2.5 times, Cel.NET 1.4 to
+  1.9 times. The exception is `matches`: on the 38 expressions with it,
+  Celvet evaluates 2.5 times faster than Cel.NET (up to 800 times),
+  which seems to build its pattern on every call. Celvet evaluates a CRD rule
+  in about 0.5 µs at the median.
+- **JavaScript: `@marcbachmann/cel-js` is 15 to 27 times faster at
+  everything**, on every expression but one. Celvet compiles 5 times
+  faster than `@bufbuild/cel` and evaluates in 1.5 to 2.8 times its
+  time; cel-js (on the 269 CRD rules it runs) compiles 3 times faster
+  than Celvet and evaluates about as fast.
+- **Rust: compiles 1.3 to 1.6 times faster than cel-rust, and
+  evaluates in 10 to 11 times its time**, as on the seven workloads:
+  Temper's Rust holds every value in a reference-counted pointer, and
+  every call goes through them. Celvet evaluates a CRD rule in about
+  6 µs at the median.
+
+Celvet's own times, the median over the expressions of each one's
+median over the rounds:
+
+| Language | CRD rules, compile | CRD rules, eval | policies, compile | examples, compile | examples, eval |
+|---|---|---|---|---|---|
+| C# | 5.1 µs | 511 ns | 1.5 µs | 1.6 µs | 218 ns |
+| Java | 3.2 µs | 252 ns | 870 ns | 1.2 µs | 90 ns |
+| JavaScript | 68 µs | 10 µs | 19 µs | 22 µs | 2.6 µs |
+| Python | 167 µs | 18 µs | 70 µs | 61 µs | 6.6 µs |
+| Rust | 29 µs | 6.2 µs | 9.7 µs | 9.6 µs | 1.9 µs |
+
+**Memory**, keeping 10 compiled programs of each of the 573 to 598
+expressions every library in the language runs right (cel-js aside),
+each evaluated once, above a worker that only loads the libraries:
+
+| Language | Expressions | Celvet | Others |
+|---|---:|---:|---|
+| C# | 586 | 39 MiB | Celly 27 MiB, Cel.NET 64 MiB |
+| Java | 598 | 65 MiB | cel-java 83 MiB parsed, 223 MiB checked |
+| JavaScript | 573 | 54 MiB | `@bufbuild/cel` 96 MiB, `@marcbachmann/cel-js` 55 MiB |
+| Python | 584 | 23 MiB | cel-python 401 MiB |
+| Rust | 597 | 40 MiB | cel-rust 20 MiB |
+
+About 4 to 11 KiB a program for Celvet, single runs, and for the
+garbage-collected runtimes, peaks that depend on when they collect.
+
+**Not compared.** cel-go, as before: Go modules are on the container's
+firewall list since 2026-12-23, but the firewall hasn't been refreshed
+since, so `proxy.golang.org` doesn't answer; and the Go here is 1.21,
+where cel-go's `go.mod` now asks for 1.26. Static cost estimation: Celvet has it,
+and so do Celly (`CelEnv.EstimateCost`) and Cel.NET; comparing them
+needs typed declarations from each CRD's schema in each library, not
+done here. cel-java, cel-rust, cel-python, and the JavaScript libraries
+have none. C++ and Lua have no other implementation.
+
+**Caveats.** Jobs are short, since there are about 1,400 per library:
+one expression's time can be off by a lot (a JIT compiling, a
+collection), so only means over many expressions are given; rounds
+agreed within a few percent. The inputs are made up from schemas, the
+same for every library, so they say how fast a rule runs, not how
+often it passes. Most CRD rules are short (`self == oldSelf` is the
+most common), which favors libraries with little fixed cost per call.
 
 ## Results (2026-12-22)
 

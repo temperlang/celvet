@@ -7,11 +7,15 @@
 // See ../README.md for the formats and what each task does.
 
 import celvet.CelBool;
+import celvet.CelBytes;
+import celvet.CelDouble;
 import celvet.CelInt;
 import celvet.CelList;
 import celvet.CelMap;
+import celvet.CelNull;
 import celvet.CelProgram;
 import celvet.CelString;
+import celvet.CelUint;
 import celvet.CelValue;
 import celvet.CelvetGlobal;
 import dev.cel.common.CelAbstractSyntaxTree;
@@ -53,12 +57,51 @@ public class Bench {
         return vars;
     }
 
+    // Values as text, the same in every worker (see ../README.md).
+
+    static String showString(String s) {
+        StringBuilder out = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            if (c == '"' || c == '\\') out.append('\\').append(c);
+            else if (c < 0x20) out.append(String.format("\\u%04x", (int) c));
+            else out.append(c);
+        }
+        return out.append('"').toString();
+    }
+
+    static String showDouble(double x) {
+        String text = Double.toString(x);
+        return text.matches(".*[.EIN].*") ? text : text + ".0";
+    }
+
+    static String showBytes(byte[] bytes) {
+        StringBuilder out = new StringBuilder("b\"");
+        for (byte b : bytes) out.append(String.format("%02x", b & 255));
+        return out.append('"').toString();
+    }
+
     static String showCelvet(Object value) {
+        if (value instanceof CelNull) return "null";
         if (value instanceof CelBool b) return String.valueOf(b.isValue());
         if (value instanceof CelInt n) return String.valueOf(n.getValue());
-        if (value instanceof CelString s) return "\"" + s.getValue() + "\"";
+        // A uint's 64 bits, held in a signed long.
+        if (value instanceof CelUint u) return Long.toUnsignedString(u.getBits()) + "u";
+        if (value instanceof CelDouble d) return showDouble(d.getValue());
+        if (value instanceof CelString s) return showString(s.getValue());
+        if (value instanceof CelBytes b) {
+            byte[] bytes = new byte[b.getBytes().size()];
+            for (int i = 0; i < bytes.length; i += 1) bytes[i] = (byte) (int) b.getBytes().get(i);
+            return showBytes(bytes);
+        }
         if (value instanceof CelList l) {
             return l.getItems().stream().map(Bench::showCelvet).collect(Collectors.joining(", ", "[", "]"));
+        }
+        if (value instanceof CelMap m) {
+            List<String> entries = new ArrayList<>();
+            for (int i = 0; i < m.getLength(); i += 1) {
+                entries.add(showCelvet(m.getKeys().get(i)) + ": " + showCelvet(m.getValues().get(i)));
+            }
+            return String.join(", ", entries).transform(text -> "{" + text + "}");
         }
         return "<" + CelvetGlobal.typeName((CelValue) value) + ">";
     }
@@ -84,10 +127,22 @@ public class Bench {
         };
     }
 
+    /** cel-java's values: Java's, Guava's UnsignedLong, and its own bytes and null. */
     static String showJava(Object value) {
-        if (value instanceof String s) return "\"" + s + "\"";
+        if (value == null || value instanceof dev.cel.common.values.NullValue
+            || value instanceof com.google.protobuf.NullValue) return "null";
+        if (value instanceof Boolean || value instanceof Long) return String.valueOf(value);
+        if (value instanceof com.google.common.primitives.UnsignedLong u) return u + "u";
+        if (value instanceof Double d) return showDouble(d);
+        if (value instanceof String s) return showString(s);
+        if (value instanceof dev.cel.common.values.CelByteString b) return showBytes(b.toByteArray());
+        if (value instanceof com.google.protobuf.ByteString b) return showBytes(b.toByteArray());
         if (value instanceof List<?> l) return l.stream().map(Bench::showJava).collect(Collectors.joining(", ", "[", "]"));
-        return String.valueOf(value);
+        if (value instanceof Map<?, ?> m) {
+            return m.entrySet().stream().map(e -> showJava(e.getKey()) + ": " + showJava(e.getValue()))
+                .collect(Collectors.joining(", ", "{", "}"));
+        }
+        return "<" + value.getClass().getSimpleName() + ">";
     }
 
     /**
@@ -127,22 +182,50 @@ public class Bench {
         };
     }
 
-    record Workload(String expression, String vars) {}
+    /** A workload, and the names it needs declared beyond its variables, if any. */
+    record Workload(String expression, String vars, List<String> names) {}
+
+    /** Undoes scripts/bench.py's escape_field. */
+    static String unescape(String field) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < field.length(); i += 1) {
+            char c = field.charAt(i);
+            if (c == '\\' && i + 1 < field.length()) {
+                char next = field.charAt(++i);
+                out.append(next == 't' ? '\t' : next == 'n' ? '\n' : next);
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
 
     static Map<String, Workload> readWorkloads(String path) throws Exception {
         Map<String, Workload> workloads = new LinkedHashMap<>();
         for (String line : Files.readAllLines(Path.of(path), StandardCharsets.UTF_8)) {
             if (line.isEmpty()) continue;
-            String[] fields = line.split("\t");
-            workloads.put(fields[0], new Workload(fields[1], fields[2]));
+            String[] fields = line.split("\t", -1);
+            List<String> names = fields.length > 3 && !fields[3].isEmpty() ? List.of(fields[3].split(",")) : List.of();
+            workloads.put(fields[0], new Workload(unescape(fields[1]), unescape(fields[2]), names));
         }
         return workloads;
+    }
+
+    static String failure(String prefix, Exception error) {
+        String result = (prefix + error).replaceAll("[\t\n]", " ");
+        return result.substring(0, Math.min(200, result.length()));
     }
 
     static Map<String, Library> libraries(Map<String, Workload> workloads) throws Exception {
         List<String> names = new ArrayList<>();
         for (Workload workload : workloads.values()) {
-            for (String name : celvetVariables(workload.vars()).keySet()) {
+            List<String> found = new ArrayList<>(workload.names());
+            try {
+                found.addAll(celvetVariables(workload.vars()).keySet());
+            } catch (Exception error) {
+                // A literal Celvet can't evaluate declares nothing.
+            }
+            for (String name : found) {
                 if (!names.contains(name)) names.add(name);
             }
         }
@@ -196,12 +279,20 @@ public class Bench {
                 Library lib = library.getValue();
                 for (var workload : workloads.entrySet()) {
                     String result;
+                    Workload w = workload.getValue();
+                    Object program = null;
                     try {
-                        Workload w = workload.getValue();
-                        result = lib.show(lib.evaluate(lib.compile(w.expression()), lib.variables(w.vars())));
+                        program = lib.compile(w.expression());
+                        result = null;
                     } catch (Exception error) {
-                        result = ("error: " + error).replaceAll("[\t\n]", " ");
-                        result = result.substring(0, Math.min(200, result.length()));
+                        result = failure("compile error: ", error);
+                    }
+                    if (result == null) {
+                        try {
+                            result = lib.show(lib.evaluate(program, lib.variables(w.vars())));
+                        } catch (Exception error) {
+                            result = failure("error: ", error);
+                        }
                     }
                     System.out.println(library.getKey() + "\t" + workload.getKey() + "\t" + result);
                 }

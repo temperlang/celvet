@@ -1,19 +1,28 @@
 """Times CEL implementations in Python, for scripts/bench.py.
 
-    .venv/bin/python bench/py/bench.py check WORKLOADS
+    .venv/bin/python bench/py/bench.py check WORKLOADS [LIBRARY]
     .venv/bin/python bench/py/bench.py time PLAN WORKLOADS
     .venv/bin/python bench/py/bench.py mem LIBRARY WORKLOADS COPIES
+    .venv/bin/python bench/py/bench.py core WORKLOADS
 
 See bench/README.md for the formats and what each task does.
 """
 
 import gc
+import json
 import sys
 import time
 
 import celpy
 from celpy import celtypes
-from celvet import CelBool, CelInt, CelList, CelProgram, CelString
+from celpy.evaluation import CELEvalError
+from celvet import (CelBool, CelBytes, CelDeclarations, CelDouble, CelEnv, CelInt, CelList, CelMap, CelNull,
+                    CelProgram, CelString, CelTypeSpec, CelUint, CelVariable, type_name)
+
+
+def show_double(x):
+    text = repr(float(x))
+    return text if any(c in text for c in ".enia") else text + ".0"
 
 
 def celvet_library():
@@ -25,15 +34,26 @@ def celvet_library():
         return {key.value: value for key, value in zip(values.keys, values.values)}
 
     def show(value):
+        if isinstance(value, CelNull):
+            return "null"
         if isinstance(value, CelBool):
             return "true" if value.value else "false"
         if isinstance(value, CelInt):
             return str(value.value)
+        if isinstance(value, CelUint):
+            # A uint's 64 bits, held in a signed int.
+            return f"{value.bits & 0xFFFF_FFFF_FFFF_FFFF}u"
+        if isinstance(value, CelDouble):
+            return show_double(value.value)
         if isinstance(value, CelString):
-            return f'"{value.value}"'
+            return json.dumps(value.value, ensure_ascii=False)
+        if isinstance(value, CelBytes):
+            return 'b"' + bytes(value.bytes).hex() + '"'
         if isinstance(value, CelList):
             return f"[{', '.join(show(item) for item in value.items)}]"
-        return f"<{type(value).__name__}>"
+        if isinstance(value, CelMap):
+            return "{" + ", ".join(f"{show(k)}: {show(v)}" for k, v in zip(value.keys, value.values)) + "}"
+        return f"<{type_name(value)}>"
 
     return compile, variables, lambda program, vars: program.evaluate(vars), show
 
@@ -48,16 +68,29 @@ def cel_python_library():
         return {str(key): value for key, value in compile(literal).evaluate({}).items()}
 
     def show(value):
+        if value is None:
+            return "null"
+        if isinstance(value, CELEvalError):
+            return f"error: {value.args[0] if value.args else value}"
         # BoolType is an int too, so it comes first.
-        if isinstance(value, celtypes.BoolType):
+        if isinstance(value, (celtypes.BoolType, bool)):
             return "true" if value else "false"
-        if isinstance(value, celtypes.IntType):
+        if isinstance(value, celtypes.UintType):
+            return f"{int(value)}u"
+        # Some operators give plain Python values.
+        if isinstance(value, int):
             return str(int(value))
+        if isinstance(value, float):
+            return show_double(value)
         # Concatenation gives a plain str.
         if isinstance(value, (celtypes.StringType, str)):
-            return f'"{value}"'
-        if isinstance(value, celtypes.ListType):
+            return json.dumps(str(value), ensure_ascii=False)
+        if isinstance(value, bytes):
+            return 'b"' + bytes(value).hex() + '"'
+        if isinstance(value, list):
             return f"[{', '.join(show(item) for item in value)}]"
+        if isinstance(value, dict):
+            return "{" + ", ".join(f"{show(k)}: {show(v)}" for k, v in value.items()) + "}"
         return f"<{type(value).__name__}>"
 
     return compile, variables, lambda program, vars: program.evaluate(vars), show
@@ -66,11 +99,27 @@ def cel_python_library():
 LIBRARIES = {"celvet": celvet_library, "cel-python": cel_python_library}
 
 
+def unescape(field):
+    """Undoes scripts/bench.py's `escape_field`."""
+    return field.replace("\\\\", "\0").replace("\\t", "\t").replace("\\n", "\n").replace("\0", "\\")
+
+
 def read_workloads(path):
     """Each workload's expression and variables literal, by name."""
     with open(path, encoding="utf-8") as file:
-        return {name: (expression, vars) for name, expression, vars in
-                (line.split("\t") for line in file.read().splitlines() if line)}
+        rows = [line.split("\t") for line in file.read().splitlines() if line]
+    return {row[0]: (unescape(row[1]), unescape(row[2])) for row in rows}
+
+
+def read_names(path):
+    """Each workload's names to declare, for checking, if the file has them."""
+    with open(path, encoding="utf-8") as file:
+        rows = [line.split("\t") for line in file.read().splitlines() if line]
+    return {row[0]: [n for n in (row[3] if len(row) > 3 else "").split(",") if n] for row in rows}
+
+
+def failure(prefix, error):
+    return f"{prefix}{type(error).__name__}: {error}".replace("\n", " ").replace("\t", " ")[:200]
 
 
 def measure(op, warmup_ms, sample_ms, samples, budget_ms):
@@ -96,15 +145,42 @@ def measure(op, warmup_ms, sample_ms, samples, budget_ms):
     return times, inner, result
 
 
-def check(workloads):
+def check(workloads, only=None):
     for library, make in LIBRARIES.items():
+        if only and library != only:
+            continue
         compile, variables, evaluate, show = make()
         for name, (expression, vars) in workloads.items():
             try:
-                result = show(evaluate(compile(expression), variables(vars)))
+                program = compile(expression)
             except Exception as error:  # noqa: BLE001 (any failure is a result here)
-                result = f"error: {type(error).__name__}: {error}".replace("\n", " ").replace("\t", " ")[:200]
+                print(library, name, failure("compile error: ", error), sep="\t")
+                continue
+            try:
+                result = show(evaluate(program, variables(vars)))
+            except Exception as error:  # noqa: BLE001
+                result = failure("error: ", error)
             print(library, name, result, sep="\t")
+
+
+def core(path):
+    """Whether each workload is standard CEL: empty if Celvet compiles it
+    type-checked with no extensions, every variable declared `dyn`, and
+    otherwise why not."""
+    workloads, names = read_workloads(path), read_names(path)
+    for name, (expression, vars) in workloads.items():
+        declared = list(names[name])
+        try:
+            declared += [n for n in celvet_library()[1](vars) if n not in declared]
+        except Exception:  # noqa: BLE001
+            pass
+        env = CelEnv(declarations=CelDeclarations([CelVariable(n, CelTypeSpec.dyn_type) for n in declared]))
+        try:
+            CelProgram.compile(expression, env)
+            reason = ""
+        except Exception as error:  # noqa: BLE001
+            reason = failure("", error)
+        print(name, reason, sep="\t")
 
 
 def time_plan(plan_path, workloads):
@@ -153,7 +229,9 @@ def peak_kib():
 def main():
     mode, *args = sys.argv[1:]
     if mode == "check":
-        check(read_workloads(args[0]))
+        check(read_workloads(args[0]), args[1] if len(args) > 1 else None)
+    elif mode == "core":
+        core(args[0])
     elif mode == "time":
         time_plan(args[0], read_workloads(args[1]))
     else:
