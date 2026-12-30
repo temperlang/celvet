@@ -68,6 +68,8 @@ keeps them private, it could take the parsed tree.
       private host: Map<String, List<CelOverload>>;
       /** The ids of the host's overloads, each with whether a call may use it. */
       private hostIds: Map<String, Boolean>;
+      /** The ids of the overloads a call may use, which need implementations. */
+      private usedIds: List<String>;
       /** The functions the environment's extensions give. */
       private builtins: Builtins;
 
@@ -86,8 +88,12 @@ keeps them private, it could take the parsed tree.
           try checkExpr(source, expr, env.container, declarations, used, builtins)
         };
         let hostIds = new MapBuilder<String, Boolean>();
+        let usedIds = new ListBuilder<String>();
         for (let entry of host.toList()) {
-          for (let o of entry.value) { hostIds.set(o.id, used.has(o.id)); }
+          for (let o of entry.value) {
+            hostIds.set(o.id, used.has(o.id));
+            if (used.has(o.id)) { usedIds.add(o.id); }
+          }
         }
         this.source = source;
         this.env = env;
@@ -96,6 +102,7 @@ keeps them private, it could take the parsed tree.
         this.plan = planOf(expr, env.container, host, builtins);
         this.host = host;
         this.hostIds = hostIds.toMap();
+        this.usedIds = usedIds.toList();
         this.builtins = builtins;
       }
 
@@ -143,15 +150,15 @@ keeps them private, it could take the parsed tree.
 
       /** Why `functions` don't fit the host's declared overloads, or null when they do. */
       private bindingProblem(functions: Mapped<String, CelImplementation>): String? {
-        let ids = functions.keys();
-        for (var i = 0; i < ids.length; i += 1) {
-          let id = ids[i];
-          if (!hostIds.has(id)) { return "no overload '${id}' is declared"; }
-        }
-        for (let entry of hostIds.toList()) {
-          if (entry.value && !functions.has(entry.key)) {
-            return "no implementation bound for overload '${entry.key}'";
+        if (functions.length != 0) {
+          let ids = functions.keys();
+          for (var i = 0; i < ids.length; i += 1) {
+            let id = ids[i];
+            if (!hostIds.has(id)) { return "no overload '${id}' is declared"; }
           }
+        }
+        for (let id of usedIds) {
+          if (!functions.has(id)) { return "no implementation bound for overload '${id}'"; }
         }
         null
       }
@@ -223,20 +230,19 @@ A block's slots, and which have run, with their values.
       public keys: ListBuilder<CelValue> = new ListBuilder<CelValue>();
       /** The values of a map, or the items of a list. */
       public values: ListBuilder<CelValue> = new ListBuilder<CelValue>();
-      public index: MapBuilder<String, Int> = new MapBuilder<String, Int>();
+      public index: KeyIndex = new KeyIndex();
 
 Adds `keys` with `values`, or gives the error making a new map with
 them would.
 
       public insert(keys: List<CelValue>, values: List<CelValue>): CelError? {
         for (let k of keys) {
-          let key = mapKey(k);
-          if (key != null && index.has(key)) { return new CelError("insert failed: key ${celText(k)} already exists"); }
+          if (index.has(k)) { return new CelError("insert failed: key ${celText(k)} already exists"); }
         }
         for (var i = 0; i < keys.length; i += 1) {
           let k = keys[i];
           if (!isKeyType(k)) { return new CelError("unsupported key type"); }
-          index.set(mapKey(k) ?? "", this.keys.length);
+          index.set(k, this.keys.length);
           this.keys.add(k);
           this.values.add(values[i]);
         }
@@ -247,7 +253,7 @@ What's built, a map or list like `empty`.
 
       public result(empty: CelValue): CelValue {
         when (empty) {
-          is CelMap -> new CelMap(keys.toList(), values.toList(), index.toMap());
+          is CelMap -> index.map(keys.toList(), values.toList());
           else -> new CelList(values.toList());
         }
       }
@@ -435,7 +441,7 @@ key is there.
         if (p.optional || operand is CelOptional) { return optionalSelect(operand, p.field, p.testOnly); }
         when (operand) {
           is CelMap -> do {
-            let v = operand.lookup(p.field);
+            let v = operand.field(p.field.value);
             if (p.testOnly) {
               celBool(v != null)
             } else {

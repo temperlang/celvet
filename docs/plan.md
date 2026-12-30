@@ -88,8 +88,9 @@ vendored at a pinned commit:
   out, since Temper's own `==` and `<` order NaN and the zeros for
   sorting. Division by zero gives infinities, where Temper's `/`
   bubbles.
-- **Maps** index keys by a canonical text (`n1` for `1`, `1u`, and
-  `1.0`), giving CEL's cross-type key lookup in constant time.
+- **Maps** index string keys by themselves, and others by a canonical
+  text (`n1` for `1`, `1u`, and `1.0`), giving CEL's cross-type key
+  lookup in constant time.
 - **Strings** are compared by code point, as Temper's strings are.
   `size` counts code points. `bytes` is an interim `List<Int>` until
   Temper has bytes (RFC 663).

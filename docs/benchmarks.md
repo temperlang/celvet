@@ -129,12 +129,29 @@ What it means:
   everything**, on every expression but one. Celvet compiles 5 times
   faster than `@bufbuild/cel` and evaluates in 1.5 to 2.8 times its
   time; cel-js (on the 269 CRD rules it runs) compiles 3 times faster
-  than Celvet and evaluates about as fast.
+  than Celvet and evaluates about as fast. Profiled, a quarter of
+  Celvet's evaluation time is Temper's own `instanceof`, which runs a
+  function of its own even for a class; with the engine's own for
+  classes (tried by hand on Temper's output, not yet in Temper), it evaluates
+  CRD rules 3 times faster, and the examples 1.4 times.
 - **Rust: compiles 1.3 to 1.6 times faster than cel-rust, and
-  evaluates in 10 to 11 times its time**, as on the seven workloads:
-  Temper's Rust holds every value in a reference-counted pointer, and
-  every call goes through them. Celvet evaluates a CRD rule in about
-  6 µs at the median.
+  evaluates in 10 to 11 times its time**, as on the seven workloads.
+  Celvet evaluates a CRD rule in about 6 µs at the median. Profiled,
+  about two thirds of that is type tests (`is`) and the casts after
+  them, as Temper's Rust allocates for each; without that (tried by
+  hand on Temper's output, not yet in Temper) Celvet evaluates 1.7 to
+  2 times faster.
+
+**Since these runs**, Celvet evaluates faster in every language (after
+757aa92): a map indexes its string keys by themselves, apart from its
+other keys, so selecting a field looks it up by its name without
+making a key each time, and equality and map keys test the common
+types first. Its time over before, CRD rules and then examples, the
+median of four to six runs of each, alternating: Java 0.8 and 0.91,
+JavaScript 0.81 and 0.82, Python 0.8 and 0.88, and Rust 0.84 and
+0.93; and, measured on a first version that's as fast in those four,
+C++ 0.82 and 0.9, C# 0.8 and 0.72, and Lua 0.86 and 0.92. The tables
+here are from before.
 
 Celvet's own times, the median over the expressions of each one's
 median over the rounds:
@@ -162,10 +179,9 @@ each evaluated once, above a worker that only loads the libraries:
 About 4 to 11 KiB a program for Celvet, single runs, and for the
 garbage-collected runtimes, peaks that depend on when they collect.
 
-**Not compared.** cel-go, as before: Go modules are on the container's
-firewall list since 2026-12-23, but the firewall hasn't been refreshed
-since, so `proxy.golang.org` doesn't answer; and the Go here is 1.21,
-where cel-go's `go.mod` now asks for 1.26. Static cost estimation: Celvet has it,
+**Not compared.** cel-go, still: Go 1.27 is here now, and the Go
+module proxy answers, but Go's checksum database (`sum.golang.org`)
+doesn't, so the modules can't be verified to build against. Static cost estimation: Celvet has it,
 and so do Celly (`CelEnv.EstimateCost`) and Cel.NET; comparing them
 needs typed declarations from each CRD's schema in each library, not
 done here. cel-java, cel-rust, cel-python, and the JavaScript libraries
@@ -521,10 +537,11 @@ measured.
 
 ## Not compared
 
-- **Go (cel-go):** blocked. The container's firewall doesn't allow the
-  Go module proxy (`proxy.golang.org`), and cel-go's sources on GitHub
-  aren't on the allowed list. Celvet has no Go backend, so cel-go would
-  be a reference point across languages, not a comparison in one.
+- **Go (cel-go):** blocked. The container reaches the Go module proxy
+  (`proxy.golang.org`) but not Go's checksum database
+  (`sum.golang.org`), so the modules can't be verified. Celvet has no Go
+  backend, so cel-go would be a reference point across languages, not a
+  comparison in one.
 - **C++ (cel-cpp):** builds only with Bazel, which isn't installed;
   it would also need its dependencies (Abseil, protobuf, RE2, ANTLR)
   fetched by Bazel.

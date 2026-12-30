@@ -77,31 +77,41 @@ with `mapKeys`, a map list's key fields.
     }
 
 A map keeps its entries in the order given, and an index from each
-key's [`mapKey`](#map-keys) to its position, so `1`, `1u`, and `1.0`
-find the same entry, as CEL's numeric equality says. A Kubernetes
-object, as a [schema](k8s-schemas.temper.md) reads it, is a map from
-its fields' escaped names, with `unknownFields`, the rest of its data,
-by the data's names, which count in equality but can't be found.
+key to its position: string keys by themselves, and other keys by
+their [`mapKey`](#map-keys), so `1`, `1u`, and `1.0` find the same
+entry, as CEL's numeric equality says. A Kubernetes object, as a
+[schema](k8s-schemas.temper.md) reads it, is a map from its fields'
+escaped names, with `unknownFields`, the rest of its data, by the
+data's names, which count in equality but can't be found.
 
     export class CelMap(
       public keys: List<CelValue>,
       public values: List<CelValue>,
-      private index: Map<String, Int>,
+      private strings: Map<String, Int>,
+      private others: Map<String, Int>,
       public unknownFields: CelMap? = null,
     ) extends CelValue {
       public get length(): Int { keys.length }
 
-The value for `key`, or null when the map has no such key. An object
-also finds a field by its name in the data: `x-y` for `x__dash__y`,
-`namespace` for `__namespace__`, as Kubernetes does.
+The value for `key`, or null when the map has no such key.
 
       public lookup(key: CelValue): CelValue? {
+        if (key is CelString) { return field((key as CelString orelse panic()).value); }
         let k = mapKey(key);
         if (k == null) { return null; }
-        var i = index.getOr(k, -1);
-        if (i < 0 && unknownFields != null && key is CelString) {
-          let escaped = k8sEscape((key as CelString orelse panic()).value);
-          if (escaped != null) { i = index.getOr("s${escaped}", -1); }
+        let i = others.getOr(k, -1);
+        if (i < 0) { null } else { values[i] }
+      }
+
+The value for the string key `name`, or null when there's none. An
+object also finds a field by its name in the data: `x-y` for
+`x__dash__y`, `namespace` for `__namespace__`, as Kubernetes does.
+
+      public field(name: String): CelValue? {
+        var i = strings.getOr(name, -1);
+        if (i < 0 && unknownFields != null) {
+          let escaped = k8sEscape(name);
+          if (escaped != null) { i = strings.getOr(escaped, -1); }
         }
         if (i < 0) { null } else { values[i] }
       }
@@ -113,16 +123,15 @@ A map from keys and values, or an error when a key isn't an `int`,
 `uint`, `bool`, or `string`, or appears twice.
 
     export let celMapOf(keys: List<CelValue>, values: List<CelValue>): CelValue {
-      let index = new MapBuilder<String, Int>();
+      let index = new KeyIndex();
       for (var i = 0; i < keys.length; i += 1) {
         let key = keys[i];
         if (key is CelError) { return key; }
         if (!isKeyType(key)) { return new CelError("unsupported key type"); }
-        let k = mapKey(key) ?? "";
-        if (index.has(k)) { return new CelError("Failed with repeated key"); }
-        index.set(k, i);
+        if (index.has(key)) { return new CelError("Failed with repeated key"); }
+        index.set(key, i);
       }
-      new CelMap(keys, values, index.toMap())
+      index.map(keys, values)
     }
 
 A map with string keys, from a host's map (a Python `dict`, a
@@ -130,31 +139,22 @@ JavaScript `Map`, a Java `Map`, …), in its order, and a list of
 strings, from a host's list.
 
     export let celStringMap(entries: Mapped<String, CelValue>): CelMap {
-      let keys = new ListBuilder<CelValue>();
-      let values = new ListBuilder<CelValue>();
-      let index = new MapBuilder<String, Int>();
-      for (let entry of entries.toList()) {
-        let k = new CelString(entry.key);
-        index.set(mapKey(k) ?? "", keys.length);
-        keys.add(k);
-        values.add(entry.value);
-      }
-      new CelMap(keys.toList(), values.toList(), index.toMap())
+      celObjectOf(entries, null)
     }
 
 An object, from its fields, by their escaped names, and its unknown
 fields.
 
-    let celObjectOf(fields: Mapped<String, CelValue>, unknownFields: CelMap): CelMap {
+    let celObjectOf(fields: Mapped<String, CelValue>, unknownFields: CelMap?): CelMap {
       let keys = new ListBuilder<CelValue>();
       let values = new ListBuilder<CelValue>();
-      let index = new MapBuilder<String, Int>();
+      let strings = new MapBuilder<String, Int>();
       for (let entry of fields.toList()) {
-        index.set("s${entry.key}", keys.length);
+        strings.set(entry.key, keys.length);
         keys.add(new CelString(entry.key));
         values.add(entry.value);
       }
-      new CelMap(keys.toList(), values.toList(), index.toMap(), unknownFields)
+      new CelMap(keys.toList(), values.toList(), strings.toMap(), noKeys, unknownFields)
     }
 
     export let celStringList(items: List<String>): CelList {
@@ -162,7 +162,7 @@ fields.
     }
 
     let isKeyType(v: CelValue): Boolean {
-      v is CelInt || v is CelUint || v is CelBool || v is CelString
+      v is CelString || v is CelInt || v is CelUint || v is CelBool
     }
 
 A type, by its CEL name: `int`, `uint`, `double`, `bool`, `string`,
@@ -199,10 +199,11 @@ no JSON form. So the core reaches no extension's code through them.
 
 ## Map keys
 
-The text an index finds a key by: one for each number on the number
-line, whichever type holds it, so that `int`, `uint`, and integral
-`double` keys meet. A `double` with a fraction, or out of the integer
-ranges, finds nothing; other types have no keys.
+The text a map's index finds a key other than a string by: one for
+each number on the number line, whichever type holds it, so that
+`int`, `uint`, and integral `double` keys meet. A `double` with a
+fraction, or out of the integer ranges, finds nothing; strings are
+indexed by themselves, and other types have no keys.
 
     let mapKey(v: CelValue): String? {
       when (v) {
@@ -218,10 +219,42 @@ ranges, finds nothing; other types have no keys.
           }
         }
         is CelBool -> if (v.value) { "t" } else { "f" };
-        is CelString -> "s${v.value}";
         else -> null;
       }
     }
+
+A map's index as it's built, each half made when a key needs it.
+
+    class KeyIndex {
+      private var strings: MapBuilder<String, Int>? = null;
+      private var others: MapBuilder<String, Int>? = null;
+
+      public has(key: CelValue): Boolean {
+        if (key is CelString) { return strings?.has((key as CelString orelse panic()).value) ?? false; }
+        let k = mapKey(key);
+        k != null && (others?.has(k) ?? false)
+      }
+
+Sets `key`, of a key type, to position `i`.
+
+      public set(key: CelValue, i: Int): Void {
+        if (key is CelString) {
+          let s = strings ?? new MapBuilder<String, Int>();
+          strings = s;
+          s.set((key as CelString orelse panic()).value, i);
+        } else {
+          let o = others ?? new MapBuilder<String, Int>();
+          others = o;
+          o.set(mapKey(key) ?? "", i);
+        }
+      }
+
+      public map(keys: List<CelValue>, values: List<CelValue>): CelMap {
+        new CelMap(keys, values, strings?.toMap() ?? noKeys, others?.toMap() ?? noKeys)
+      }
+    }
+
+    let noKeys = new Map<String, Int>([]);
 
 `doubleToInt` and `doubleToUint` give an integral double's exact
 integer when it's in range, and null otherwise.
@@ -297,13 +330,11 @@ it can't compare; `celEquals` whether it's `true`.
     }
 
     let celEquality(a: CelValue, b: CelValue): CelValue {
-      if (isNumber(a) && isNumber(b)) {
-        return celBool(compareNumbers(a, b) == 0);
-      }
       when (a) {
+        is CelString -> celBool(b is CelString && a.value == (b as CelString).value orelse false);
+        is CelInt, is CelUint, is CelDouble -> celBool(isNumber(b) && compareNumbers(a, b) == 0);
         is CelNull -> celBool(b is CelNull);
         is CelBool -> celBool(b is CelBool && a.value == (b as CelBool).value orelse false);
-        is CelString -> celBool(b is CelString && a.value == (b as CelString).value orelse false);
         is CelBytes -> celBool(b is CelBytes && compareBytes(a.bytes, (b as CelBytes).bytes orelse panic()) == 0);
         is CelType -> celBool(b is CelType && a.name == (b as CelType).name orelse false);
         is CelTimestamp, is CelDuration -> celBool(compareTime(a, b) == 0);
@@ -471,4 +502,46 @@ the order.
       let both = CelProgram.compile("[tags[1], langs['en'], 'fr' in langs]") orelse panic();
       assert((both.evaluate(vars) orelse panic()).toString() == "[\"engines\", \"native\", true]");
       assert(celStringMap(new Map<String, CelValue>([])).toString() == "{}");
+    }
+
+A map's keys of each kind stay apart, a string key from a number or
+bool spelled the same, and repeats are errors whichever way they're
+spelled.
+
+    test("map keys of each kind") {
+      let m = "{'1': 'a', 1: 'b', true: 'c', 'true': 'd', 'n1': 'e', 't': 'f'}";
+      assert(run("${m}['1'] + ${m}[1] + ${m}[1u] + ${m}[1.0] + ${m}[true] + ${m}['true'] + ${m}['n1'] + ${m}['t']") == "\"abbbcdef\"");
+      assert(run("size(${m})") == "6");
+      assert(run(m) == "{\"1\": \"a\", 1: \"b\", true: \"c\", \"true\": \"d\", \"n1\": \"e\", \"t\": \"f\"}");
+      assert(run("{'a': 1, 2: 2} == {2: 2, 'a': 1}") == "true");
+      assert(run("dyn({'1': 1}) == dyn({1: 1})") == "false");
+      assert(isError("{1: 'a', 1u: 'b'}"));
+      assert(isError("{'a': 1, 'a': 2}"));
+      assert(isError("{true: 1, true: 2}"));
+      assert(isError("dyn({'1': 1})[2]"));
+      assert(isError("dyn({1: 1})['1']"));
+      assert(run("{1: 'x'}.map(k, k)") == "[1]");
+      assert(run("[1, 2].transformMapEntry(i, v, {string(v): i, v: i})") == "{\"1\": 0, 1: 0, \"2\": 1, 2: 1}");
+      assert(isError("[1, 1].transformMapEntry(i, v, {string(v): i})"));
+    }
+
+`field` finds string keys only, and an object's fields by their
+names in the data too.
+
+    test("fields by name") {
+      let m = celMapOf([new CelString("a"), new CelInt(1i64), celTrue], [new CelInt(10i64), new CelInt(11i64), new CelInt(12i64)]) as CelMap orelse panic();
+      assert(m.field("a")?.toString() == "10");
+      assert(m.field("b") == null);
+      assert(m.field("1") == null && m.field("n1") == null && m.field("true") == null && m.field("t") == null);
+      assert(m.field("x-y") == null);
+      let five = new CelInt(5i64);
+      let plain = celStringMap(new Map<String, CelValue>([new Pair<String, CelValue>("x__dash__y", five)]));
+      assert(plain.field("x__dash__y")?.toString() == "5" && plain.field("x-y") == null);
+      let object = celObjectOf(
+        new Map<String, CelValue>([new Pair<String, CelValue>("x__dash__y", five), new Pair<String, CelValue>("__namespace__", celTrue)]),
+        celStringMap(new Map<String, CelValue>([new Pair<String, CelValue>("z", five)])),
+      );
+      assert(object.field("x__dash__y")?.toString() == "5" && object.field("x-y")?.toString() == "5");
+      assert(object.field("namespace")?.toString() == "true" && object.lookup(new CelString("namespace"))?.toString() == "true");
+      assert(object.field("z") == null && object.field("y") == null);
     }
