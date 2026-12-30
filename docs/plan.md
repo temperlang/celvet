@@ -486,6 +486,14 @@ invalid pattern, a documented departure from cel-go.
    alike. Arbitrary native data (a Python dict of anything) goes
    through JSON: `celFromJson` takes `std/json`'s tree, which every
    host can parse its JSON text into, and `celToJson` gives one back.
+   *Host values* (2026-12-30): reading took 64 to 96% of the time on
+   Kubernetes objects, mostly `std/json`'s parser
+   ([measurements](benchmarks.md#host-values-2026-12-30)), so
+   `celFromHostJson` reads Python's and JavaScript's own JSON values,
+   connected, with `celFromJson` on a tree as its pure fallback
+   (experimental). Eager reading still takes half the time for a
+   typical object's rules; reading lazily, as rules reach values, is
+   the next step if wanted, and C#'s `JsonElement` the next host.
 3. **Time zones:** UTC and fixed offsets work, in pure Temper; IANA
    names are an error. A pure fallback is the rule, so the choice is
    a compact zone database generated from tzdata into Temper (every

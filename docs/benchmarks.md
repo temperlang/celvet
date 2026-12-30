@@ -5,7 +5,8 @@ same expressions and variables, after checking that every library gives
 the same results. How to run them, and exactly what each task times, is
 in [bench/README.md](../bench/README.md). [Real CEL](#real-cel-2026-12-30),
 first, is from
-[bench/results/2026-12-30-corpus.md](../bench/results/2026-12-30-corpus.md).
+[bench/results/2026-12-30-corpus.md](../bench/results/2026-12-30-corpus.md),
+and [host values](#host-values-2026-12-30), next, from its own run.
 Every number after it, but
 for [four JavaScript libraries](#javascript-four-libraries) on
 2026-12-24, is from
@@ -233,6 +234,46 @@ made up from schemas, the same for every library, so they say how
 fast a rule runs, not how often it passes. Most CRD rules are short
 (`self == oldSelf` is the most common), which favors libraries with
 little fixed cost per call.
+
+## Host values (2026-12-30)
+
+How long a program takes to hand Celvet its own data, against
+evaluating rules on it: do people need CEL to read a Python `dict` or
+a JavaScript object in place? On five Kubernetes objects shaped as
+`kubectl get -o json` shows them (metadata with managedFields, and
+status): a Service (0.5 kB of JSON), a Deployment with two containers
+(4.7 kB, typical), a Pod with 30 containers (45 kB, a stress case), a
+ConfigMap of 2,000 keys (0.9 MB, near its 1 MiB limit), and a custom
+resource with 3,000 list items (0.27 MB), each with two to five
+admission-style rules (`object.spec.replicas <= 5`, labels, every
+container's image, limits, and security context). From
+[bench/results/2026-12-30-host.md](../bench/results/2026-12-30-host.md)
+(`scripts/bench_host.py`, three rounds, same machine as below):
+
+| Deployment | Python | JavaScript |
+|---|---|---|
+| as JSON text, `parseJson`, `celFromJson` | 4.4 ms | 414 µs |
+| a walk of the program's own, with `celStringMap` | 464 µs | 113 µs |
+| `celFromHostJson` | 206 µs | 37 µs |
+| the host's own parser, for scale | 37 µs | 24 µs |
+| a rule, evaluated | 12 to 67 µs | 2 to 9 µs |
+
+- Before `celFromHostJson`, reading took 93 to 100% of the time for
+  the typical Deployment, 64 to 96% over all rules for every object,
+  and up to 100% for one cheap rule on a big one. Most of it is
+  `std/json`'s parser, 75 to 200 times `json.loads`'s time in Python
+  and 7 to 8 times `JSON.parse`'s in JavaScript, then `celFromJson`
+  (in JavaScript 6 times `celFromHostJson`'s time from the tree).
+- `celFromHostJson`, connected for both, is 21 times faster in Python
+  and 11 in JavaScript on the Deployment, and 2 to 3 times faster
+  than a program's own walk, which pays for `celStringMap` copying
+  every map's entries into lists and an index.
+- It still takes about half the time for every rule on the
+  Deployment, and 76 to 95% for one rule: rules read a few fields, and
+  eager reading builds them all. Rules that walk everything (every
+  container's environment, every key) cost more than the reading.
+  Reading values only as rules reach them, as Rootling's host
+  navigators do, would cut most of the rest; it isn't built.
 
 ## Results (2026-12-22)
 

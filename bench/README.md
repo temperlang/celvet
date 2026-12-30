@@ -171,6 +171,20 @@ where it isn't Celvet's and the source's anyway. How:
 - **Memory.** `mem` keeps 10 compiled programs of each expression every
   library in the language runs right (but cel-js, which runs too few).
 
+## Host values
+
+`scripts/bench_host.py` times how Python and JavaScript programs hand
+Celvet their own values (written out as JSON text for `parseJson`, a
+walk with `celStringMap`, or `celFromHostJson`) against evaluating
+admission-style rules on them, on Kubernetes objects from small to
+near the API server's limit, with workers `py/host.py` and
+`js/host.js`:
+
+    uv run scripts/bench_host.py [py] [js] [--rounds N] [--lock FILE]
+
+It writes `results/<date>-host.json` and `results/<date>-host.md`, with
+reading's share of the time; `--summary FILE` prints one again.
+
 ## JavaScript: size and conformance
 
 Two more measures for JavaScript, outside `scripts/bench.py`. Size:

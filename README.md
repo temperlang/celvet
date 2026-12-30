@@ -172,7 +172,11 @@ variables from their own data with the value classes
 `celStringMap` from a map with string keys, in the map's order, and
 `celFromJson` from `std/json`'s tree of any JSON (every number a
 `double`, as JSON's are, so `user.age >= 18` works and `user.age + 1`
-needs `int(user.age)`). `celToJson` gives a value back as JSON, by
+needs `int(user.age)`). Python and JavaScript programs can skip the
+text and the tree: `celFromHostJson`, experimental, reads what
+`json.loads` or `JSON.parse` gives, 11 to 21 times faster on a typical
+Kubernetes object ([details](src/host-json.temper.md)). `celToJson`
+gives a value back as JSON, by
 protobuf's mapping: integers past ±2^53 as strings, NaN and the
 infinities as `"NaN"` and the rest, bytes as base64, and timestamps
 and durations as their text; types, errors, and maps with keys other
