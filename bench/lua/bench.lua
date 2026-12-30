@@ -70,11 +70,18 @@ local function split(line)
   return fields
 end
 
+-- Undoes scripts/bench.py's escape_field: `\\`, `\t`, and `\n`.
+local unescapes = { t = "\t", n = "\n" }
+local function unescape(field)
+  return (field:gsub("\\(.)", function(c) return unescapes[c] or c end))
+end
+
 -- Workloads in file order, each {name, expression, vars}.
 local function read_workloads(path)
   local workloads, by_name = {}, {}
   for _, line in ipairs(read_lines(path)) do
     local fields = split(line)
+    fields[2], fields[3] = unescape(fields[2]), unescape(fields[3])
     workloads[#workloads + 1] = fields
     by_name[fields[1]] = fields
   end

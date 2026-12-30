@@ -242,8 +242,7 @@ def skipped(workload, library):
 
 def escape_field(text):
     """A workloads file's field: backslashes, tabs, and newlines escaped as
-    `\\`, `\\t`, and `\\n`, which the workers of scripts/bench_corpus.py
-    undo (C++'s and Lua's get only these workloads, which have none)."""
+    `\\`, `\\t`, and `\\n`, which every worker undoes."""
     return text.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
 
 

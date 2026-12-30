@@ -103,11 +103,25 @@ struct Workload {
   std::string name, expression, vars;
 };
 
+// Undoes scripts/bench.py's escape_field: `\\`, `\t`, and `\n`.
+static std::string unescape(std::string const & field) {
+  std::string out;
+  for (size_t i = 0; i < field.size(); ++i) {
+    char c = field[i];
+    if (c == '\\' && i + 1 < field.size()) {
+      c = field[++i];
+      c = c == 't' ? '\t' : c == 'n' ? '\n' : c;
+    }
+    out += c;
+  }
+  return out;
+}
+
 static std::vector<Workload> readWorkloads(std::string const & path) {
   std::vector<Workload> workloads;
   for (auto const & line : readLines(path)) {
     auto fields = split(line);
-    workloads.push_back({fields[0], fields[1], fields[2]});
+    workloads.push_back({fields[0], unescape(fields[1]), unescape(fields[2])});
   }
   return workloads;
 }
@@ -151,6 +165,9 @@ int main(int argc, char ** argv) {
         result = show(evaluate(compile(workload.expression), variables(workload.vars)));
       } catch (std::exception const & error) {
         result = std::string("error: ") + error.what();
+        for (auto & c : result) {
+          if (c == '\t' || c == '\n') c = ' ';
+        }
       }
       std::cout << "celvet\t" << workload.name << "\t" << result << "\n";
     }
