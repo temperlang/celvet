@@ -35,8 +35,19 @@ CORPUS = ROOT / "tests" / "corpus"
 WORKLOADS_FILE = BUILD / "corpus.tsv"
 SOURCES = ["kubernetes", "gateway-api", "cel-go", "cel-spec"]
 
-# C++ and Lua have no other CEL implementation here.
+# C++ and Lua have no other CEL implementation here. Go has no Celvet:
+# cel-go's results are compared with Celvet's in its `reference` language,
+# and its times with Celvet's in each language.
 COMPARED = [language for language in LANGUAGES if len(LANGUAGES[language]["libraries"]) > 1]
+
+
+def others(language):
+    """The language's libraries other than Celvet."""
+    return [lib for lib in LANGUAGES[language]["libraries"] if lib != "celvet"]
+
+
+def has_celvet(language):
+    return "celvet" in LANGUAGES[language]["libraries"]
 
 OPTIONAL_SYNTAX = re.compile(r"\.\?[A-Za-z_]|\[\?|\{\?|\boptional\.(?:of|none|ofNonZeroValue)\b")
 
@@ -339,14 +350,19 @@ def expected_values(workloads, lock):
 
 
 def check_language(language, path, lock):
-    """Each library's result for each workload, as shown."""
-    out, err, ok = bench.run_worker(language, ["check", str(path)], lock)
-    if not ok:
-        raise RuntimeError(f"{language} check failed:\n{err[-3000:]}")
+    """Each library's result for each workload, as shown, with Celvet's
+    from the `reference` language where this one has no Celvet."""
     found = {}
-    for line in out.splitlines():
-        library, name, result = line.split("\t", 2)
-        found.setdefault(library, {})[name] = result
+    runs = [(language, ["check", str(path)])]
+    if not has_celvet(language):
+        runs.append((LANGUAGES[language]["reference"], ["check", str(path), "celvet"]))
+    for worker, args in runs:
+        out, err, ok = bench.run_worker(worker, args, lock)
+        if not ok:
+            raise RuntimeError(f"{worker} check failed:\n{err[-3000:]}")
+        for line in out.splitlines():
+            library, name, result = line.split("\t", 2)
+            found.setdefault(library, {})[name] = result
     return found
 
 
@@ -519,18 +535,23 @@ def round_count(entry):
                 for v in by_name.values()), default=0)
 
 
-def ratio_rounds(entry, library, task, names):
+def ratio_rounds(entry, library, task, names, other=None):
     """Per round, the geometric mean over `names` of Celvet's median over
-    the library's."""
-    medians = entry.get("medians", {}).get(task, {})
-    mine, theirs = medians.get("celvet", {}), medians.get(library, {})
-    return [geomean([mine[n][i] / theirs[n][i] for n in names]) for i in range(round_count(entry))
+    the library's; the library's from the `other` language's entry if
+    given (cel-go's, against Celvet in each language)."""
+    other = other or entry
+    mine = entry.get("medians", {}).get(task, {}).get("celvet", {})
+    theirs = other.get("medians", {}).get(task, {}).get(library, {})
+    return [geomean([mine[n][i] / theirs[n][i] for n in names])
+            for i in range(min(round_count(entry), round_count(other)))
             if names and all(len(mine[n]) > i and len(theirs[n]) > i for n in names)]
 
 
-def timed_names(entry, library, task, names):
-    medians = entry.get("medians", {}).get(task, {})
-    return [n for n in names if n in medians.get("celvet", {}) and n in medians.get(library, {})]
+def timed_names(entry, library, task, names, other=None):
+    other = other or entry
+    mine = entry.get("medians", {}).get(task, {}).get("celvet", {})
+    theirs = other.get("medians", {}).get(task, {}).get(library, {})
+    return [n for n in names if n in mine and n in theirs]
 
 
 def ratio_text(rounds):
@@ -564,8 +585,7 @@ def summary(results):
     for language in COMPARED:
         entry = results["languages"].get(language)
         if entry and entry.get("runtime"):
-            versions = ", ".join(f"{lib} {entry['packages'].get(lib, '?')}"
-                                 for lib in LANGUAGES[language]["libraries"][1:])
+            versions = ", ".join(f"{lib} {entry['packages'].get(lib, '?')}" for lib in others(language))
             out.append(f"- {NAMES[language]}: {entry['runtime']}; {versions}.")
     out.append("")
     counts = {}
@@ -619,22 +639,35 @@ def summary(results):
     header = ["Language", "Against"] + [f"{g}, {t}" for g, t in COLUMNS]
     out.append("| " + " | ".join(header) + " |")
     out.append("|" + "---|" * len(header))
-    for language in COMPARED:
-        if language not in results["languages"]:
-            continue
-        entry = results["languages"][language]
-        if not round_count(entry):
-            continue
-        for library in LANGUAGES[language]["libraries"][1:]:
-            cells = [NAMES[language], library]
-            for group, task in COLUMNS:
-                names = [w["name"] for w in core if GROUPS[group](w)]
-                timed = timed_names(entry, library, task, names)
-                text = ratio_text(ratio_rounds(entry, library, task, timed))
-                cells.append(f"{text} [{len(timed)}]" if text else "")
-            out.append("| " + " | ".join(cells) + " |")
+    def speed_row(label, library, entry, other=None):
+        cells = [label, library]
+        for group, task in COLUMNS:
+            names = [w["name"] for w in core if GROUPS[group](w)]
+            timed = timed_names(entry, library, task, names, other)
+            text = ratio_text(ratio_rounds(entry, library, task, timed, other))
+            cells.append(f"{text} [{len(timed)}]" if text else "")
+        return "| " + " | ".join(cells) + " |"
+
+    timed_languages = [lang for lang in COMPARED if round_count(results["languages"].get(lang, {}))]
+    for language in timed_languages:
+        if has_celvet(language):
+            for library in others(language):
+                out.append(speed_row(NAMES[language], library, results["languages"][language]))
     out.append("")
-    out.append("Celvet's own times, the median over expressions of each one's median over the rounds:")
+    for reference in [lang for lang in timed_languages if not has_celvet(lang)]:
+        out.append(f"Celvet in each language over {NAMES[reference]}'s libraries, the same way, over the "
+                   "expressions both ran right:")
+        out.append("")
+        out.append("| " + " | ".join(["Celvet in", "Against"] + [f"{g}, {t}" for g, t in COLUMNS]) + " |")
+        out.append("|" + "---|" * (len(COLUMNS) + 2))
+        for library in others(reference):
+            for language in timed_languages:
+                if has_celvet(language):
+                    out.append(speed_row(NAMES[language], library, results["languages"][language],
+                                         results["languages"][reference]))
+        out.append("")
+    out.append("Celvet's own times (and those of libraries without Celvet beside them), the median over "
+               "expressions of each one's median over the rounds:")
     out.append("")
     out.append("| Language | " + " | ".join(f"{g}, {t}" for g, t in COLUMNS) + " |")
     out.append("|---|" + "---|" * len(COLUMNS))
@@ -642,12 +675,15 @@ def summary(results):
         entry = results["languages"].get(language, {})
         if not round_count(entry):
             continue
-        cells = [NAMES[language]]
-        for group, task in COLUMNS:
-            mine = entry["medians"].get(task, {}).get("celvet", {})
-            per = [statistics.median(v) for name, v in mine.items() if GROUPS[group](by_name[name])]
-            cells.append(bench.fmt_time(statistics.median(per)) if per else "")
-        out.append("| " + " | ".join(cells) + " |")
+        labeled = ([(NAMES[language], "celvet")] if has_celvet(language) else
+                   [(f"{NAMES[language]}, {lib}", lib) for lib in others(language)])
+        for label, library in labeled:
+            cells = [label]
+            for group, task in COLUMNS:
+                mine = entry["medians"].get(task, {}).get(library, {})
+                per = [statistics.median(v) for name, v in mine.items() if GROUPS[group](by_name[name])]
+                cells.append(bench.fmt_time(statistics.median(per)) if per else "")
+            out.append("| " + " | ".join(cells) + " |")
     out.append("")
     if any(results["languages"].get(lang, {}).get("memory") for lang in COMPARED):
         out.append("## Memory")

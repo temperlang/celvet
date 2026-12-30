@@ -3,9 +3,9 @@
 Celvet against the other CEL implementations in each language, on the
 same expressions and variables, after checking that every library gives
 the same results. How to run them, and exactly what each task times, is
-in [bench/README.md](../bench/README.md). [Real CEL](#real-cel-2026-12-29),
+in [bench/README.md](../bench/README.md). [Real CEL](#real-cel-2026-12-30),
 first, is from
-[bench/results/2026-12-29-corpus.md](../bench/results/2026-12-29-corpus.md).
+[bench/results/2026-12-30-corpus.md](../bench/results/2026-12-30-corpus.md).
 Every number after it, but
 for [four JavaScript libraries](#javascript-four-libraries) on
 2026-12-24, is from
@@ -15,7 +15,7 @@ their ranges, and peak memory), and its `.json` has every sample;
 the before-and-after of prebuilt literals, below, compares runs of its
 own and the day's earlier results (in git history).
 
-## Real CEL (2026-12-29)
+## Real CEL (2026-12-30)
 
 The workloads below are seven, written for the benchmark. These are
 the 878 expressions of Celvet's [corpus](../tests/corpus/README.md),
@@ -33,20 +33,26 @@ cel-go's examples their bindings; the policies have none in their
 sources and are only compiled. 290 have the source's result.
 
 On the same machine as below, three rounds of each language, each
-round a language at a time (JavaScript's in two parts), holding the
-machine's heavy-job lock; other agents' light work went on beside
-them. Celvet at 962113e, built by Temper at 94e172d3e (Celvet's pin),
-with each library's defaults, unchecked but cel-java's second run,
-which type-checks with every variable `dyn`.
+round a language at a time (JavaScript's in two parts), alternating
+the order, holding the machine's heavy-job lock; other agents' light
+work went on beside them. Celvet at 4232383 (after the faster
+evaluation of c36cec4), built by Temper at 94e172d3e (Celvet's pin),
+with each library's defaults, unchecked but cel-java's and cel-go's
+second runs, which type-check with every variable `dyn`. There's no
+Celvet in Go (Temper has no Go backend yet), so cel-go, Google's
+reference implementation, is compared with Celvet in each other
+language, and its results with Celvet's in Python.
 
 **Correctness.** Each library's result on each expression with inputs
-against Celvet's in the same language, and against the source's:
+against Celvet's in the same language (cel-go's against Python's), and
+against the source's:
 
 | Language | Library | Compiled (of 790) | Same as Celvet (of 606) | Error where Celvet has a value | Another value | Source's result (of 290) |
 |---|---|---:|---:|---:|---:|---:|
 | all five | Celvet | 790 | 606 in each language | | | 287 |
 | C# | Celly 1.2.1 | 790 | 603 | 0 | 0 | 290 |
 | C# | Cel.NET 2.3.1 | 790 | 591 | 5 | 7 | 278 |
+| Go | cel-go 0.30.0 (both runs) | 790 | 602 | 0 | 1 | 289 |
 | Java | cel-java 0.16.0 (both runs) | 790 | 603 | 0 | 0 | 290 |
 | JavaScript | cel-js 0.8.2 | 712 | 414 | 188 | 4 | 144 |
 | JavaScript | `@bufbuild/cel` 0.6.2 | 790 | 600 | 1 | 2 | 287 |
@@ -64,13 +70,15 @@ against Celvet's in the same language, and against the source's:
   indexed element (`has(self.matches[0].path)`), and cel-js lacks
   `matches` and the rest below.
 - **cel-java and Celly give the source's result on all 290**, and
-  match Celvet everywhere but the time zones.
+  match Celvet everywhere but the time zones. **cel-go** matches
+  Celvet everywhere but the time zones and `getMilliseconds`, below.
 - **The others' departures**, each checked against CEL's language
   definition and conformance suite:
-  - `duration('1.234s').getMilliseconds()` is 1234 in cel-python,
-    cel-rust, and `@marcbachmann/cel-js`, where the language
+  - `duration('1.234s').getMilliseconds()` is 1234 in cel-go,
+    cel-python, cel-rust, and `@marcbachmann/cel-js`, where the language
     definition and the suite (`get_milliseconds`) say 234, the
-    milliseconds part;
+    milliseconds part (the suite notes that this "will be
+    deprecated"; cel-go gives the whole duration in milliseconds);
   - cel-python has no three-argument `map` (`xs.map(x, x > 1, x * 2)`),
     no `timestamp(int)`, no `duration('0')`, and errors comparing
     across numeric types under `dyn` (`dyn(3.0) == 3`); its
@@ -97,72 +105,95 @@ and evaluated (270 to 284, as each library got them right).
 
 | Language | Against | CRD rules, compile | CRD rules, eval | policies, compile | examples, compile | examples, eval |
 |---|---|---|---|---|---|---|
-| C# | Celly | 1.2 (1.2 to 1.2) | 2.1 (2 to 2.2) | 0.83 (0.79 to 0.85) | 0.91 (0.85 to 0.92) | 2.5 (2.5 to 2.6) |
-| C# | Cel.NET | 0.2 (0.2 to 0.2) | 1.4 (1.4 to 1.5) | 0.12 (0.12 to 0.13) | 0.13 (0.13 to 0.14) | 1.9 (1.9 to 2.1) |
-| Java | cel-java, parsed only | 0.17 (0.15 to 0.17) | 0.55 (0.51 to 0.56) | 0.12 (0.12 to 0.12) | 0.14 (0.14 to 0.14) | 0.85 (0.82 to 0.87) |
-| Java | cel-java, type-checked | 0.078 (0.072 to 0.079) | 0.72 (0.69 to 0.75) | 0.068 (0.066 to 0.07) | 0.072 (0.071 to 0.074) | 1.1 (1.1 to 1.1) |
-| JavaScript | cel-js | 3.4 (3.1 to 3.5) | 0.9 (0.89 to 0.92) | 3.5 (3.2 to 3.6) | 3.1 (2.9 to 3.2) | 0.52 (0.51 to 0.53) |
-| JavaScript | `@bufbuild/cel` | 0.19 (0.17 to 0.19) | 1.5 (1.5 to 1.5) | 0.19 (0.17 to 0.19) | 0.21 (0.19 to 0.21) | 2.8 (2.8 to 2.8) |
-| JavaScript | `@marcbachmann/cel-js` | 18 (18 to 19) | 17 (17 to 18) | 27 (24 to 27) | 19 (19 to 19) | 15 (15 to 15) |
-| Python | cel-python | 0.49 (0.48 to 0.49) | 0.049 (0.049 to 0.049) | 0.45 (0.44 to 0.46) | 0.39 (0.39 to 0.4) | 0.057 (0.055 to 0.058) |
-| Rust | cel-rust | 0.77 (0.77 to 0.77) | 9.9 (9.8 to 9.9) | 0.77 (0.76 to 0.77) | 0.62 (0.62 to 0.63) | 11 (11 to 11) |
+| C# | Celly | 1.2 (1.1 to 1.2) | 1.7 (1.7 to 1.7) | 0.81 (0.78 to 0.88) | 0.87 (0.85 to 0.92) | 1.8 (1.8 to 1.9) |
+| C# | Cel.NET | 0.2 (0.19 to 0.21) | 1.2 (1.2 to 1.2) | 0.13 (0.12 to 0.13) | 0.13 (0.13 to 0.13) | 1.4 (1.3 to 1.5) |
+| Java | cel-java, parsed only | 0.16 (0.16 to 0.17) | 0.47 (0.47 to 0.48) | 0.12 (0.12 to 0.13) | 0.14 (0.14 to 0.16) | 0.76 (0.76 to 0.77) |
+| Java | cel-java, type-checked | 0.074 (0.073 to 0.079) | 0.65 (0.64 to 0.65) | 0.069 (0.067 to 0.074) | 0.073 (0.072 to 0.081) | 1 (0.99 to 1) |
+| JavaScript | cel-js | 3.5 (3.4 to 3.6) | 0.74 (0.73 to 0.75) | 3.6 (3.5 to 3.8) | 3.3 (3.3 to 3.3) | 0.42 (0.41 to 0.42) |
+| JavaScript | `@bufbuild/cel` | 0.19 (0.19 to 0.2) | 1.3 (1.3 to 1.3) | 0.19 (0.18 to 0.2) | 0.21 (0.21 to 0.22) | 2.4 (2.4 to 2.5) |
+| JavaScript | `@marcbachmann/cel-js` | 19 (17 to 19) | 14 (14 to 14) | 26 (26 to 29) | 20 (19 to 20) | 13 (12 to 13) |
+| Python | cel-python | 0.48 (0.48 to 0.49) | 0.038 (0.037 to 0.039) | 0.46 (0.45 to 0.46) | 0.39 (0.39 to 0.4) | 0.049 (0.048 to 0.049) |
+| Rust | cel-rust | 0.77 (0.67 to 0.77) | 8 (7 to 8.5) | 0.77 (0.71 to 0.79) | 0.62 (0.62 to 0.63) | 10 (10 to 10) |
+
+And Celvet in each language over cel-go, Go's, the same way (round by
+round, as the languages ran in turn); cel-go's checked run in the
+second line of each:
+
+| Celvet in | Against | CRD rules, compile | CRD rules, eval | policies, compile | examples, compile | examples, eval |
+|---|---|---|---|---|---|---|
+| C# | cel-go, parsed only | 0.093 (0.092 to 0.11) | 0.84 (0.78 to 0.85) | 0.047 (0.044 to 0.066) | 0.052 (0.041 to 0.059) | 1 (0.76 to 1) |
+| | cel-go, type-checked | 0.069 (0.069 to 0.078) | 1.2 (1.1 to 1.2) | 0.039 (0.037 to 0.055) | 0.042 (0.033 to 0.048) | 1.2 (0.92 to 1.2) |
+| Java | cel-go, parsed only | 0.075 (0.054 to 0.079) | 0.47 (0.35 to 0.48) | 0.03 (0.03 to 0.035) | 0.042 (0.033 to 0.043) | 0.49 (0.43 to 0.55) |
+| | cel-go, type-checked | 0.056 (0.041 to 0.059) | 0.67 (0.51 to 0.68) | 0.025 (0.025 to 0.029) | 0.034 (0.026 to 0.036) | 0.58 (0.52 to 0.67) |
+| JavaScript | cel-go, parsed only | 1.2 (1.2 to 1.3) | 14 (14 to 15) | 0.76 (0.62 to 0.82) | 0.83 (0.59 to 0.93) | 15 (11 to 17) |
+| | cel-go, type-checked | 0.92 (0.9 to 0.96) | 20 (20 to 22) | 0.63 (0.52 to 0.68) | 0.67 (0.48 to 0.76) | 19 (13 to 21) |
+| Python | cel-go, parsed only | 3.2 (3 to 3.3) | 28 (26 to 29) | 1.7 (1.6 to 1.8) | 1.7 (1.4 to 1.9) | 30 (25 to 34) |
+| | cel-go, type-checked | 2.4 (2.2 to 2.5) | 40 (37 to 43) | 1.4 (1.3 to 1.5) | 1.4 (1.1 to 1.6) | 36 (30 to 41) |
+| Rust | cel-go, parsed only | 0.63 (0.63 to 0.7) | 12 (12 to 13) | 0.32 (0.32 to 0.4) | 0.28 (0.26 to 0.32) | 8.9 (8.3 to 10) |
+| | cel-go, type-checked | 0.47 (0.47 to 0.52) | 17 (16 to 19) | 0.27 (0.26 to 0.33) | 0.23 (0.21 to 0.26) | 11 (10 to 12) |
 
 What it means:
 
-- **Python: about 20 times faster to evaluate than cel-python**, and
-  faster on every one of the 584 expressions both ran (8 to 60 times
-  on CRD rules), and 2 to 2.6 times faster to compile.
+- **Go: Celvet in Java and C# outrun cel-go**, Google's reference
+  implementation, at both tasks: they compile 10 to 40 times faster
+  (cel-go's parser is the slow part: about 60 µs for a CRD rule), and
+  Java evaluates in about half cel-go's time, C# about as fast (0.84
+  to 1.2). Celvet in Rust also compiles 1.6 to 4 times faster than
+  cel-go, and in JavaScript from 1.6 times faster (policies) to 1.2
+  times as long (CRD rules), but both evaluate 9 to 20
+  times slower, and Python 25 to 40. cel-go's checked programs
+  evaluate about 1.5 times faster than its unchecked ones and take
+  1.2 to 1.5 times as long to compile.
+- **Python: about 20 to 25 times faster to evaluate than
+  cel-python**, and 2 to 2.6 times faster to compile.
 - **Java: faster than cel-java, Google's own, at both.** Celvet
   compiles 6 to 8 times faster than cel-java parses, 13 to 15 times
-  faster than it type-checks, and evaluates CRD rules in a little over
-  half its time (faster on 254 of 314); the examples a little faster
-  (0.85), or about level with cel-java's checked programs (1.1).
-  cel-java's checked programs evaluate a little faster than its
-  unchecked ones; Celvet's numbers here are unchecked.
+  faster than it type-checks, and evaluates CRD rules in about half
+  its time; the examples in three quarters (0.76), or level with
+  cel-java's checked programs (1).
 - **C#: compiles 5 to 8 times faster than Cel.NET and about as fast as
-  Celly; both evaluate faster**: Celly 2 to 2.5 times, Cel.NET 1.4 to
-  1.9 times. The exception is `matches`: on the 38 expressions with it,
-  Celvet evaluates 2.5 times faster than Cel.NET (up to 800 times),
-  which seems to build its pattern on every call. Celvet evaluates a CRD rule
-  in about 0.5 µs at the median.
-- **JavaScript: `@marcbachmann/cel-js` is 15 to 27 times faster at
-  everything**, on every expression but one. Celvet compiles 5 times
-  faster than `@bufbuild/cel` and evaluates in 1.5 to 2.8 times its
-  time; cel-js (on the 269 CRD rules it runs) compiles 3 times faster
-  than Celvet and evaluates about as fast. Profiled, a quarter of
-  Celvet's evaluation time is Temper's own `instanceof`, which runs a
-  function of its own even for a class; with the engine's own for
-  classes (tried by hand on Temper's output, not yet in Temper), it evaluates
-  CRD rules 3 times faster, and the examples 1.4 times.
+  Celly; both evaluate faster**: Celly 1.7 to 1.8 times, Cel.NET 1.2
+  to 1.4 times. On `matches`, Celvet evaluates faster than Cel.NET
+  (up to 800 times on 2026-12-29), which seems to build its pattern
+  on every call.
+  Celvet evaluates a CRD rule in about 0.4 µs at the median.
+- **JavaScript: `@marcbachmann/cel-js` is 13 to 26 times faster at
+  everything**. Celvet compiles 5 times
+  faster than `@bufbuild/cel` and evaluates in 1.3 to 2.4 times its
+  time; cel-js (on the 269 CRD rules it runs) compiles 3.5 times
+  faster than Celvet, and Celvet evaluates in three quarters of its
+  time. Profiled, a quarter of Celvet's evaluation time is Temper's
+  own `instanceof`, which runs a function of its own even for a
+  class; with the engine's own for classes (tried by hand on Temper's
+  output, not yet in Temper), it evaluates CRD rules 3 times faster,
+  and the examples 1.4 times.
 - **Rust: compiles 1.3 to 1.6 times faster than cel-rust, and
-  evaluates in 10 to 11 times its time**, as on the seven workloads.
+  evaluates in 8 to 10 times its time**, as on the seven workloads.
   Celvet evaluates a CRD rule in about 6 µs at the median. Profiled,
   about two thirds of that is type tests (`is`) and the casts after
   them, as Temper's Rust allocates for each; without that (tried by
   hand on Temper's output, not yet in Temper) Celvet evaluates 1.7 to
   2 times faster.
 
-**Since these runs**, Celvet evaluates faster in every language (after
-757aa92): a map indexes its string keys by themselves, apart from its
-other keys, so selecting a field looks it up by its name without
-making a key each time, and equality and map keys test the common
-types first. Its time over before, CRD rules and then examples, the
-median of four to six runs of each, alternating: Java 0.8 and 0.91,
-JavaScript 0.81 and 0.82, Python 0.8 and 0.88, and Rust 0.84 and
-0.93; and, measured on a first version that's as fast in those four,
-C++ 0.82 and 0.9, C# 0.8 and 0.72, and Lua 0.86 and 0.92. The tables
-here are from before.
+Against 2026-12-29's runs (Celvet at 962113e, before c36cec4), the
+evaluation ratios to the same libraries are 0.72 to 0.91 of what they
+were, by language and group: c36cec4 made a map index its string keys by themselves,
+apart from its other keys, so selecting a field looks it up by its
+name without making a key each time, and equality and map keys test
+the common types first. Compile ratios are within noise of before.
 
-Celvet's own times, the median over the expressions of each one's
-median over the rounds:
+Celvet's own times, and cel-go's, the median over the expressions of
+each one's median over the rounds:
 
 | Language | CRD rules, compile | CRD rules, eval | policies, compile | examples, compile | examples, eval |
 |---|---|---|---|---|---|
-| C# | 5.1 µs | 511 ns | 1.5 µs | 1.6 µs | 218 ns |
-| Java | 3.2 µs | 252 ns | 870 ns | 1.2 µs | 90 ns |
-| JavaScript | 68 µs | 10 µs | 19 µs | 22 µs | 2.6 µs |
-| Python | 167 µs | 18 µs | 70 µs | 61 µs | 6.6 µs |
-| Rust | 29 µs | 6.2 µs | 9.7 µs | 9.6 µs | 1.9 µs |
+| C# | 5.5 µs | 426 ns | 1.6 µs | 1.6 µs | 171 ns |
+| Go, cel-go parsed only | 59 µs | 609 ns | 29 µs | 35 µs | 265 ns |
+| Go, cel-go type-checked | 88 µs | 368 ns | 35 µs | 42 µs | 173 ns |
+| Java | 3.5 µs | 234 ns | 1 µs | 1.4 µs | 86 ns |
+| JavaScript | 76 µs | 8.2 µs | 23 µs | 26 µs | 2.7 µs |
+| Python | 180 µs | 15 µs | 63 µs | 59 µs | 5.3 µs |
+| Rust | 36 µs | 6.4 µs | 10 µs | 9.9 µs | 1.7 µs |
 
 **Memory**, keeping 10 compiled programs of each of the 573 to 598
 expressions every library in the language runs right (cel-js aside),
@@ -170,30 +201,38 @@ each evaluated once, above a worker that only loads the libraries:
 
 | Language | Expressions | Celvet | Others |
 |---|---:|---:|---|
-| C# | 586 | 39 MiB | Celly 27 MiB, Cel.NET 64 MiB |
-| Java | 598 | 65 MiB | cel-java 83 MiB parsed, 223 MiB checked |
-| JavaScript | 573 | 54 MiB | `@bufbuild/cel` 96 MiB, `@marcbachmann/cel-js` 55 MiB |
-| Python | 584 | 23 MiB | cel-python 401 MiB |
-| Rust | 597 | 40 MiB | cel-rust 20 MiB |
+| C# | 586 | 38 MiB | Celly 27 MiB, Cel.NET 64 MiB |
+| Go | 597 | (none) | cel-go 64 MiB parsed, 80 MiB checked |
+| Java | 598 | 112 MiB | cel-java 90 MiB parsed, 249 MiB checked |
+| JavaScript | 573 | 53 MiB | `@bufbuild/cel` 93 MiB, `@marcbachmann/cel-js` 53 MiB |
+| Python | 584 | 23 MiB | cel-python 400 MiB |
+| Rust | 597 | 41 MiB | cel-rust 19 MiB |
 
-About 4 to 11 KiB a program for Celvet, single runs, and for the
-garbage-collected runtimes, peaks that depend on when they collect.
+About 4 to 7 KiB a program for Celvet but in Java (19 KiB), single
+runs, and for the garbage-collected runtimes, peaks that depend on
+when they collect. Celvet in Java peaked at 65 MiB on 2026-12-29 and
+112 to 114 MiB here, in two runs, where the other languages' Celvet
+stayed within 2 MiB of before and cel-java grew 10 to 20%: not
+explained yet.
 
-**Not compared.** cel-go, still: Go 1.27 is here now, and the Go
-module proxy answers, but Go's checksum database (`sum.golang.org`)
-doesn't, so the modules can't be verified to build against. Static cost estimation: Celvet has it,
-and so do Celly (`CelEnv.EstimateCost`) and Cel.NET; comparing them
-needs typed declarations from each CRD's schema in each library, not
-done here. cel-java, cel-rust, cel-python, and the JavaScript libraries
-have none. C++ and Lua have no other implementation.
+**Not compared.** Static cost estimation: Celvet has it, and so do
+Celly (`CelEnv.EstimateCost`), Cel.NET, and cel-go
+(`Env.EstimateCost`); comparing them needs typed declarations from
+each CRD's schema in each library, not done here. cel-java, cel-rust,
+cel-python, and the JavaScript libraries have none. C++ and Lua have
+no other implementation, and their bench workers show only the
+seven workloads' kinds of results, so they aren't run on the corpus
+against cel-go either.
 
 **Caveats.** Jobs are short, since there are about 1,400 per library:
 one expression's time can be off by a lot (a JIT compiling, a
 collection), so only means over many expressions are given; rounds
-agreed within a few percent. The inputs are made up from schemas, the
-same for every library, so they say how fast a rule runs, not how
-often it passes. Most CRD rules are short (`self == oldSelf` is the
-most common), which favors libraries with little fixed cost per call.
+agreed within a few percent, but cel-go's ratios across languages
+pair rounds run minutes apart, and spread up to 30%. The inputs are
+made up from schemas, the same for every library, so they say how
+fast a rule runs, not how often it passes. Most CRD rules are short
+(`self == oldSelf` is the most common), which favors libraries with
+little fixed cost per call.
 
 ## Results (2026-12-22)
 
@@ -537,11 +576,9 @@ measured.
 
 ## Not compared
 
-- **Go (cel-go):** blocked. The container reaches the Go module proxy
-  (`proxy.golang.org`) but not Go's checksum database
-  (`sum.golang.org`), so the modules can't be verified. Celvet has no Go
-  backend, so cel-go would be a reference point across languages, not a
-  comparison in one.
+- **Go (cel-go)** on the seven workloads: Celvet has no Go backend, so
+  cel-go is only a reference point across languages, on [real
+  CEL](#real-cel-2026-12-30).
 - **C++ (cel-cpp):** builds only with Bazel, which isn't installed;
   it would also need its dependencies (Abseil, protobuf, RE2, ANTLR)
   fetched by Bazel.

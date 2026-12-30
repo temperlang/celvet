@@ -8,6 +8,7 @@ what they mean, are in [docs/benchmarks.md](../docs/benchmarks.md).
 |---|---|---|
 | C++ | (none here: cel-cpp builds only with Bazel; Celvet alone) | `cpp/`, CMake |
 | C# | Celly and Cel.NET, parsed only | `csharp/`, `packages.lock.json` |
+| Go | (no Celvet in Go: cel-go, parsed only and type-checked, against Celvet in each language, on real CEL only) | `go/`, `go.mod` and `go.sum` |
 | Java | cel-java, parsed only and type-checked | `java/`, Gradle, `gradle.lockfile` |
 | JavaScript | cel-js, `@bufbuild/cel`, and `@marcbachmann/cel-js` | `js/`, `package-lock.json` |
 | Lua | (none usual; Celvet alone) | `lua/` |
@@ -23,6 +24,7 @@ Build the libraries, then run all languages or some:
 
 The C# project targets .NET 10, since Celly needs .NET 8 or later; set
 `DOTNET` to a .NET 10 SDK's `dotnet` if the one on `PATH` is older.
+cel-go 0.30 needs Go 1.27 or later; set `GO` the same way.
 
 It builds each project, writes the workloads to `build/workloads.tsv`,
 checks that every library gives each workload's expected result (and
@@ -66,7 +68,9 @@ Two tasks, since CEL is usually compiled once and evaluated many times:
   a function, in an environment that allows mixed list and map
   literals and undeclared variables, as CEL does unchecked;
   cel-rust parses (it has no type checker); Celly and Cel.NET parse and
-  plan without their type checkers.
+  plan without their type checkers; cel-go parses (`cel-go`), or parses
+  and type-checks with every variable `dyn` (`cel-go-checked`), then
+  plans its program (real CEL only).
 - **eval:** evaluating that program with the variables, made once.
 
 A library that can't run a workload the same way is skipped there,
@@ -119,7 +123,8 @@ Celvet's corpus ([tests/corpus](../tests/corpus/README.md)): the
 Kubernetes and Gateway API CRD rules (and their message expressions),
 Kubernetes' and Gateway API's admission policies, cel-go's examples,
 codelab, and policies, and the examples in CEL's language definition.
-C++ and Lua, with nothing to compare, are left out.
+C++ and Lua, with nothing to compare, are left out. Go, with no Celvet
+of its own, is compared with Celvet in each of the other languages.
 
     uv run scripts/bench_corpus.py [LANGUAGE ...] [--rounds N] [--quick]
 
@@ -149,7 +154,8 @@ where it isn't Celvet's and the source's anyway. How:
   extension, count with them. Those, and the source's own oddities that
   Celvet's corpus tests list, aren't compared.
 - **Correctness.** Each library's result is compared with Celvet's in
-  the same language (any two errors alike; 1 and 1.0 differ), and with
+  the same language (cel-go's with Celvet's in Python; any two errors
+  alike; 1 and 1.0 differ), and with
   the source's result where it gives one (by CEL's `==`, as the corpus
   tests compare). Where a result is shown only by its type's name, each
   library evaluates `(expression) == (expected)` instead. Celvet's
@@ -160,7 +166,8 @@ where it isn't Celvet's and the source's anyway. How:
   compilers, then up to five samples of about 3 ms), since there are
   about 1,400 per library; the summary gives each round's geometric
   mean, over the expressions both ran, of Celvet's median over the
-  library's.
+  library's, and the same of Celvet in each language over cel-go's
+  (round by round, as the languages ran in turn).
 - **Memory.** `mem` keeps 10 compiled programs of each expression every
   library in the language runs right (but cel-js, which runs too few).
 

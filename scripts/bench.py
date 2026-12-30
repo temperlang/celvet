@@ -41,9 +41,14 @@ RESULTS = BENCH / "results"
 # .NET 10; DOTNET names its `dotnet` when the one on PATH is older.
 DOTNET = os.environ.get("DOTNET", "dotnet")
 
+# Go 1.27 or later, for cel-go; GO names its `go` when the one on PATH is older.
+GO = os.environ.get("GO", "go")
+
 # Each language: its directory, build commands, worker command, and the
 # libraries it compares, Celvet first. Workers take `check WORKLOADS`,
-# `time PLAN WORKLOADS`, or `mem LIBRARY WORKLOADS COPIES`.
+# `time PLAN WORKLOADS`, or `mem LIBRARY WORKLOADS COPIES`. Go has no
+# Celvet: scripts/bench_corpus.py compares cel-go with Celvet in every
+# other language, and its results with Celvet's in its `reference`.
 LANGUAGES = {
     "cpp": {
         "dir": "bench/cpp",
@@ -65,6 +70,13 @@ LANGUAGES = {
         "after": [[DOTNET, "build-server", "shutdown"]],
         "libraries": ["celvet", "celly", "cel.net"],
         "warmup_ms": 1000,
+    },
+    "go": {
+        "dir": "bench/go",
+        "build": [[GO, "build", "-o", "build/bench", "."]],
+        "run": ["build/bench"],
+        "libraries": ["cel-go", "cel-go-checked"],
+        "reference": "py",
     },
     "java": {
         "dir": "bench/java",
@@ -103,7 +115,7 @@ LANGUAGES = {
     },
 }
 
-NAMES = {"cpp": "C++", "csharp": "C#", "java": "Java", "js": "JavaScript", "lua": "Lua", "py": "Python", "rust": "Rust"}
+NAMES = {"cpp": "C++", "csharp": "C#", "go": "Go", "java": "Java", "js": "JavaScript", "lua": "Lua", "py": "Python", "rust": "Rust"}
 
 
 # The workloads: typical policy and validation rules, each with its
@@ -421,6 +433,7 @@ def runtimes(languages):
     commands = {
         "cpp": ["c++", "--version"],
         "csharp": [DOTNET, "--version"],
+        "go": [GO, "version"],
         "java": ["java", "-version"],
         "js": ["node", "--version"],
         "lua": [LANGUAGES["lua"]["run"][0], "-v"],
@@ -440,6 +453,10 @@ def packages(languages):
         for line in (BENCH / "java" / "gradle.lockfile").read_text().splitlines():
             if line.startswith("dev.cel:cel:"):
                 found["cel-java"] = found["cel-java-checked"] = line[len("dev.cel:cel:"):].split("=")[0]
+    if "go" in languages:
+        for line in (BENCH / "go" / "go.mod").read_text().splitlines():
+            if line.startswith("require github.com/google/cel-go "):
+                found["cel-go"] = found["cel-go-checked"] = line.split()[-1].lstrip("v")
     if "js" in languages:
         lock = json.loads((BENCH / "js" / "package-lock.json").read_text())["packages"]
         for name in ("cel-js", "@bufbuild/cel", "@marcbachmann/cel-js"):
@@ -604,7 +621,8 @@ def summary(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("languages", nargs="*", metavar="LANGUAGE", help=", ".join(LANGUAGES))
+    parser.add_argument("languages", nargs="*", metavar="LANGUAGE",
+                        help=", ".join(lang for lang in LANGUAGES if "celvet" in LANGUAGES[lang]["libraries"]))
     parser.add_argument("--rounds", type=int, default=3, help="whole runs of each language (default 3)")
     parser.add_argument("--samples", type=int, default=7, help="most timed samples per job (default 7)")
     parser.add_argument("--quick", action="store_true", help="one short round, to check it all works")
@@ -619,10 +637,12 @@ def main():
     if args.summary:
         print(summary(json.loads(Path(args.summary).read_text(encoding="utf-8"))))
         return
-    languages = args.languages or list(LANGUAGES)
-    unknown = set(languages) - set(LANGUAGES)
+    # Only languages with Celvet, to compare with.
+    with_celvet = [language for language in LANGUAGES if "celvet" in LANGUAGES[language]["libraries"]]
+    languages = args.languages or with_celvet
+    unknown = set(languages) - set(with_celvet)
     if unknown:
-        parser.error(f"unknown: {', '.join(sorted(unknown))}")
+        parser.error(f"unknown, or without Celvet (see scripts/bench_corpus.py): {', '.join(sorted(unknown))}")
     settings = {"warmup_ms": 300, "sample_ms": 100, "samples": args.samples, "budget_ms": 3000,
                 "rounds": args.rounds}
     if args.quick:
