@@ -88,7 +88,7 @@ Console.WriteLine();
 Console.WriteLine("== JSON in and out");
 // Plain JSON, read with Temper's std/json, as a variable, and a result
 // back as JSON text.
-var order = CelvetGlobal.CelFromJson(JsonGlobal.ParseJson("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}"));
+var order = CelvetGlobal.CelFromJsonTree(JsonGlobal.ParseJson("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}"));
 Console.WriteLine(order);
 var summary = CelProgram.Compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}");
 Console.WriteLine($"> {summary.Source}");

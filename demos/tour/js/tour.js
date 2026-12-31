@@ -25,7 +25,7 @@ import {
   celStringMap,
   celToJson,
 } from "celvet";
-import { JsonTextProducer, parseJson } from "@temperlang/std/json";
+import { JsonTextProducer } from "@temperlang/std/json";
 
 // snippet: run
 // Compiles and evaluates `source`, printing the result or the error.
@@ -161,9 +161,9 @@ run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada);
 
 console.log();
 console.log("== JSON in and out");
-// Plain JSON, read with Temper's std/json, as a variable, and a result
-// back as JSON text.
-const order = celFromJson(parseJson('{"id": 7, "items": ["tea", "cake"], "paid": true}'));
+// Plain JSON, as JSON.parse reads it, as a variable, and a result back
+// as JSON text, with Temper's std/json.
+const order = celFromJson(JSON.parse('{"id": 7, "items": ["tea", "cake"], "paid": true}'));
 console.log(String(order));
 const summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}");
 console.log(`> ${summary.source}`);

@@ -246,34 +246,49 @@ status): a Service (0.5 kB of JSON), a Deployment with two containers
 ConfigMap of 2,000 keys (0.9 MB, near its 1 MiB limit), and a custom
 resource with 3,000 list items (0.27 MB), each with two to five
 admission-style rules (`object.spec.replicas <= 5`, labels, every
-container's image, limits, and security context). From
+container's image, limits, and security context). Measured
+eagerly first (the run at d9a9a46, in git), then lazily, as
 [bench/results/2026-12-30-host.md](../bench/results/2026-12-30-host.md)
-(`scripts/bench_host.py`, three rounds, same machine as below):
+has it (`scripts/bench_host.py`, three rounds, same machine as below):
 
 | Deployment | Python | JavaScript |
 |---|---|---|
-| as JSON text, `parseJson`, `celFromJson` | 4.4 ms | 414 µs |
-| a walk of the program's own, with `celStringMap` | 464 µs | 113 µs |
-| `celFromHostJson` | 206 µs | 37 µs |
-| the host's own parser, for scale | 37 µs | 24 µs |
-| a rule, evaluated | 12 to 67 µs | 2 to 9 µs |
+| as JSON text, `parseJson`, `celFromJsonTree` | 4.2 ms | 359 µs |
+| a walk of the program's own, with `celStringMap` | 447 µs | 99 µs |
+| eager `celFromJson`, every value read | 206 µs | 37 µs |
+| lazy `celFromJson`, every value read | 469 µs | 55 µs |
+| the host's own parser, for scale | 35 µs | 24 µs |
+| a rule, read eagerly and evaluated | 218 to 273 µs | 39 to 46 µs |
+| a rule, read lazily and evaluated | 23 to 112 µs | 4 to 19 µs |
+| a rule, evaluated alone | 12 to 67 µs | 2 to 9 µs |
 
-- Before `celFromHostJson`, reading took 93 to 100% of the time for
-  the typical Deployment, 64 to 96% over all rules for every object,
-  and up to 100% for one cheap rule on a big one. Most of it is
-  `std/json`'s parser, 75 to 200 times `json.loads`'s time in Python
-  and 7 to 8 times `JSON.parse`'s in JavaScript, then `celFromJson`
-  (in JavaScript 6 times `celFromHostJson`'s time from the tree).
-- `celFromHostJson`, connected for both, is 21 times faster in Python
-  and 11 in JavaScript on the Deployment, and 2 to 3 times faster
-  than a program's own walk, which pays for `celStringMap` copying
-  every map's entries into lists and an index.
-- It still takes about half the time for every rule on the
-  Deployment, and 76 to 95% for one rule: rules read a few fields, and
-  eager reading builds them all. Rules that walk everything (every
-  container's environment, every key) cost more than the reading.
-  Reading values only as rules reach them, as Rootling's host
-  navigators do, would cut most of the rest; it isn't built.
+- Reading through `std/json` took 93 to 100% of the time for the
+  typical Deployment. Most of it is `std/json`'s parser, 75 to 200
+  times `json.loads`'s time in Python and 7 to 8 times `JSON.parse`'s
+  in JavaScript.
+- Eager connected reading, of the host's own values, was 21 times
+  faster in Python and 11 in JavaScript, but still took about half
+  the time for every rule on the Deployment, and 76 to 95% for one
+  rule: rules read a few fields, and it built them all.
+- Lazy reading, a map's or list's entries when a rule first looks in,
+  makes every rule on every object as fast or faster per request
+  (a fresh value, read and evaluated): 2.3 to 10 times on the
+  Deployment's rules, 50 to 970 times for a cheap rule on a big
+  object, and even (1.01 to 1.14) for rules that walk everything,
+  where evaluating costs most. Reading everything costs 1.3 to 2.3
+  times eager reading's time, for the lazy maps and lists, but no
+  rule here pays it more than evaluating does.
+- `size()` of a big map or list reads its entries, one level (1.5 ms
+  in Python for the ConfigMap's 2,000 keys); taking the host's own
+  size would make it nearly free, if wanted.
+- Evaluating is as fast as before. `scripts/bench.py`'s seven
+  workloads' eval times, lazy over eager, geometric means of the
+  medians (each workload noisy by ±10 to 30%): Python 0.96, Rust
+  0.99, Java 0.99 (back-to-back runs; an earlier pair, on a busier
+  machine, gave 1.26), and JavaScript 1.00 to 1.03 (both builds in one
+  process, interleaved, three runs; `bench.py`'s separate runs gave
+  1.09 to 1.16, with arithmetic, which reads no maps or lists, moving
+  as much as any workload).
 
 ## Results (2026-12-22)
 

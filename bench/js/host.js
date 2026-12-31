@@ -3,15 +3,15 @@
 //     node --expose-gc --preserve-symlinks host.js DOCS
 //
 // The same phases as ../py/host.py, with JSON.stringify, parseJson,
-// celFromJson, JSON.parse, a walk with celStringMap, and celFromHostJson.
+// celFromJsonTree, JSON.parse, a walk with celStringMap, and celFromJson.
 
 import { readFileSync } from "node:fs";
 import { parseJson } from "@temperlang/std/json";
 import {
-  CelDouble, CelList, CelProgram, CelString, celBool, celFromHostJson, celFromJson, celNull, celStringMap,
+  CelDouble, CelList, CelMap, CelProgram, CelString, celBool, celFromJson, celFromJsonTree, celNull, celStringMap,
 } from "celvet";
 
-// A value as celFromJson gives it, by the generated API alone.
+// A value as celFromJsonTree gives it, by the generated API alone.
 function stringMap(x) {
   if (typeof x === "string") return new CelString(x);
   if (typeof x === "boolean") return celBool(x);
@@ -21,6 +21,13 @@ function stringMap(x) {
   const m = new Map();
   for (const k of Object.keys(x)) m.set(k, stringMap(x[k]));
   return celStringMap(m);
+}
+
+// Reads every map and list in a value.
+function readAll(v) {
+  if (v instanceof CelMap) for (const item of v.values) readAll(item);
+  else if (v instanceof CelList) for (const item of v.items) readAll(item);
+  return v;
 }
 
 // Median µs per op, after 0.3 s of warmup.
@@ -54,17 +61,19 @@ for (const d of docs) {
   const out = (phase, us) => console.log(JSON.stringify({ doc: d.name, phase, us }));
   out("dumps", measure(() => JSON.stringify(doc)));
   out("parse", measure(() => parseJson(text)));
-  out("from_json", measure(() => celFromJson(tree)));
+  out("from_json_tree", measure(() => celFromJsonTree(tree)));
   out("loads", measure(() => JSON.parse(text)));
   out("string_map", measure(() => stringMap(doc)));
-  out("host", measure(() => celFromHostJson(doc)));
-  const value = celFromHostJson(doc);
+  out("from_json", measure(() => celFromJson(doc)));
+  out("read_all", measure(() => readAll(celFromJson(doc))));
+  const value = readAll(celFromJson(doc));
   for (const r of d.rules) {
     const program = CelProgram.compile(r.expr);
-    for (const v of [celFromJson(tree), stringMap(doc), value]) {
+    for (const v of [celFromJsonTree(tree), stringMap(doc), value, celFromJson(doc)]) {
       const result = String(program.evaluate(new Map([["object", v]])));
       if (result !== "true") throw new Error(`${d.name} ${r.name}: ${result}`);
     }
     out(`eval:${r.name}`, measure(() => program.evaluate(new Map([["object", value]]))));
+    out(`fresh:${r.name}`, measure(() => program.evaluate(new Map([["object", celFromJson(doc)]]))));
   }
 }

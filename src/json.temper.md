@@ -1,8 +1,9 @@
 # JSON in and out
 
 Hosts pass plain JSON data as variables, and take results back as
-JSON, with `std/json`'s trees, as CEL maps values to and from JSON
-(`google.protobuf.Value`, by protobuf's JSON mapping, as cel-go does).
+JSON, with `std/json`'s trees or (in) their own JSON values, as CEL
+maps values to and from JSON (`google.protobuf.Value`, by protobuf's
+JSON mapping, as cel-go does).
 
     let {
       JsonArray, JsonBoolean, JsonFloat64, JsonInt64, JsonNull, JsonNumeric, JsonObject, JsonString,
@@ -11,15 +12,18 @@ JSON, with `std/json`'s trees, as CEL maps values to and from JSON
 
 ## In
 
-`celFromJson` gives JSON's value as CEL sees it: `null`, a bool, a
+`celFromJsonTree` gives JSON's value as CEL sees it: `null`, a bool, a
 string, a list, a map with string keys (in the object's order, the
 last of repeated keys winning, as most JSON readers do), and every
 number a `double`, as JSON's numbers are. So `user.age >= 18` works
 on `{"age": 42}`, since numbers compare across types, but
 `user.age + 1` has no overload (`int(user.age) + 1` does). A number
-too large for a double throws a `CelEvaluationError`.
+too large for a double throws a `CelEvaluationError`. It reads the
+whole tree up front; [`celFromJson`](host-json.temper.md) gives the
+same values, from a tree or the host's own JSON values, read as rules
+reach them.
 
-    export let celFromJson(json: JsonSyntaxTree): CelValue throws CelEvaluationError {
+    export let celFromJsonTree(json: JsonSyntaxTree): CelValue throws CelEvaluationError {
       when (json) {
         is JsonNull -> celNull;
         is JsonBoolean -> celBool(json.content);
@@ -38,14 +42,14 @@ too large for a double throws a `CelEvaluationError`.
         }
         is JsonArray -> do {
           let items = new ListBuilder<CelValue>();
-          for (let element of json.elements) { items.add(try celFromJson(element)); }
+          for (let element of json.elements) { items.add(try celFromJsonTree(element)); }
           new CelList(items.toList())
         }
         is JsonObject -> do {
           let values = new MapBuilder<String, CelValue>();
           for (let entry of json.properties.toList()) {
             let last = json.propertyValueOrNull(entry.key);
-            if (last != null) { values.set(entry.key, try celFromJson(last)); }
+            if (last != null) { values.set(entry.key, try celFromJsonTree(last)); }
           }
           celStringMap(values)
         }
@@ -76,7 +80,7 @@ does for an error.
 
 Lossy, by design: a JSON reader can't tell `1`, `1u`, and `1.0`
 apart, nor bytes, timestamps, durations, and big integers from
-strings, so `celFromJson(celToJson(v))` is `v` only for null, bools,
+strings, so `celFromJsonTree(celToJson(v))` is `v` only for null, bools,
 strings, doubles, and lists and maps of those.
 
     export let celToJson(value: CelValue): JsonSyntaxTree throws CelEvaluationError {
@@ -180,7 +184,7 @@ CEL text of JSON text's value.
     }
 
     let fromJson(text: String): String {
-      do { celFromJson(parseJson(text)).toString() } catch (e) { "error(${e.message})" }
+      do { celFromJsonTree(parseJson(text)).toString() } catch (e) { "error(${e.message})" }
     }
 
     test("JSON in") {
@@ -191,13 +195,14 @@ CEL text of JSON text's value.
       assert(fromJson("9007199254740993") == "9.007199254740992e+15");
       assert(fromJson("{}") == "{}");
       assert(startsWithText(fromJson("1e400"), "error(JSON number out of range"));
+      assert(startsWithText(fromJson("{\"a\": [1, {\"b\": 1e999}]}"), "error(JSON number out of range"));
     }
 
 Plain JSON data as a variable, as a host passes it.
 
     test("JSON variables") {
       let vars = new MapBuilder<String, CelValue>();
-      vars.set("user", celFromJson(parseJson("{\"name\": \"Ada\", \"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
+      vars.set("user", celFromJsonTree(parseJson("{\"name\": \"Ada\", \"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
       let program = CelProgram.compile("user.age >= 18 && 'admin' in user.roles && user.name.startsWith('A')") orelse panic();
       assert(outcome(program, vars) == "true");
       let sum = CelProgram.compile("int(user.age) + 1") orelse panic();
@@ -227,7 +232,7 @@ The README's examples of timestamps and JSON.
     test("readme JSON and time example") {
       assert(run("timestamp('2009-02-13T23:31:30Z') + duration('1h30m')") == "timestamp(\"2009-02-14T01:01:30Z\")");
       let data = new MapBuilder<String, CelValue>();
-      data.set("user", celFromJson(parseJson("{\"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
+      data.set("user", celFromJsonTree(parseJson("{\"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
       let program = CelProgram.compile("user.age >= 18 && 'admin' in user.roles") orelse panic();
       assert(outcome(program, data) == "true");
       let out = new JsonTextProducer();
@@ -239,6 +244,6 @@ What JSON can't tell apart comes back as strings and doubles.
 
     test("JSON round trips") {
       let value = CelProgram.compile("{'a': [1.5, null, 'x'], 'b': true}").evaluate(noVars) orelse panic();
-      assert((celFromJson(celToJson(value) orelse panic()) orelse panic()).toString() == value.toString());
-      assert((celFromJson(celToJson(new CelInt(2i64)) orelse panic()) orelse panic()).toString() == "2.0");
+      assert((celFromJsonTree(celToJson(value) orelse panic()) orelse panic()).toString() == value.toString());
+      assert((celFromJsonTree(celToJson(new CelInt(2i64)) orelse panic()) orelse panic()).toString() == "2.0");
     }

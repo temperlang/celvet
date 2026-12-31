@@ -11,7 +11,8 @@ Usage, from anywhere in the repo, after building the libraries:
 On Kubernetes objects as `kubectl get -o json` shows them, from small
 to near the API server's size limit, times the ways a Python or
 JavaScript program can turn its own values (a dict, a plain object)
-into Celvet's, and each of a few admission-style rules on the result,
+into Celvet's, and each of a few admission-style rules, on a value
+already read and on one `celFromJson` reads as the rule reaches it,
 then writes `bench/results/<date>-host.json` and a summary,
 `bench/results/<date>-host.md`, with reading's share of the time.
 Workers are `bench/py/host.py` and `bench/js/host.js`.
@@ -39,13 +40,13 @@ WORKERS = {
 NAMES = {"py": "Python", "js": "JavaScript"}
 NATIVE = {"py": "`json.loads`", "js": "`JSON.parse`"}
 
-# Ways to read a host value, each a sum of the workers' phases.
+# Ways to read all of a host value, each a sum of the workers' phases.
 PATHS = [
-    ("text, `parseJson`, `celFromJson`", ["dumps", "parse", "from_json"],
-     "the value written out as JSON text, then read as documented before `celFromHostJson`"),
-    ("`parseJson`, `celFromJson`", ["parse", "from_json"], "the same, for a program that has the text"),
+    ("text, `parseJson`, `celFromJsonTree`", ["dumps", "parse", "from_json_tree"],
+     "the value written out as JSON text, then read as a `std/json` tree"),
+    ("`parseJson`, `celFromJsonTree`", ["parse", "from_json_tree"], "the same, for a program that has the text"),
     ("own walk, `celStringMap`", ["string_map"], "the program's own walk, with `celStringMap` and the value classes"),
-    ("`celFromHostJson`", ["host"], "the connected reader"),
+    ("`celFromJson`, all read", ["read_all"], "the connected reader, with every map and list read"),
 ]
 
 
@@ -218,29 +219,31 @@ def summary(results):
     m = results["machine"]
     lines = [f"# Host values, {results['date']}", "",
              f"{m['cpu']}, {m['cores']} threads, {m['memory_gib']} GiB, {m['where']}.", "",
-             "Each way of reading a Kubernetes object, and its share of the time to read it and evaluate every"
-             " rule on it, and to read it and evaluate one rule (the range over the rules). Medians of the"
-             " rounds, with their ranges.", ""]
+             "Each way of reading all of a Kubernetes object; then each rule, evaluated on a value `celFromJson`"
+             " reads as the rule reaches it (as per request), and on one already read, and reading's share of"
+             " the first. Medians of the rounds, with their ranges.", ""]
     lines += [f"- {label}: {about}." for label, _, about in PATHS]
     for language, docs in results["languages"].items():
         lines += ["", f"## {NAMES[language]}"]
         for doc in DOCS:
             phases = docs[doc["name"]]
             med = {p: statistics.median(v) for p, v in phases.items()}
-            evals = {p[5:]: us for p, us in med.items() if p.startswith("eval:")}
-            total = sum(evals.values())
             size = len(json.dumps(doc["doc"], separators=(",", ":")))
             lines += ["", f"### {doc['name']}: {doc['about']} ({size / 1000:.1f} kB of JSON)", "",
-                      "| read by | time | share, all rules | share, one rule |", "|---|---|---|---|"]
+                      "| read all by | time |", "|---|---|"]
             for label, parts, _ in PATHS:
                 us = sum(med[p] for p in parts)
                 lo = sum(min(phases[p]) for p in parts)
                 hi = sum(max(phases[p]) for p in parts)
-                per = [us / (us + e) for e in evals.values()]
-                lines.append(f"| {label} | {fmt_us(us)} ({fmt_us(lo)} to {fmt_us(hi)}) | {us / (us + total):.0%} |"
-                             f" {min(per):.0%} to {max(per):.0%} |")
-            lines += ["", f"The host's own parser, {NATIVE[language]}, {fmt_us(med['loads'])}; rules: "
-                      + ", ".join(f"`{name}` {fmt_us(us)}" for name, us in evals.items()) + "."]
+                lines.append(f"| {label} | {fmt_us(us)} ({fmt_us(lo)} to {fmt_us(hi)}) |")
+            lines += ["", f"The host's own parser, {NATIVE[language]}, {fmt_us(med['loads'])}.", "",
+                      "| rule | read as reached, and evaluated | evaluated, already read | reading's share |",
+                      "|---|---|---|---|"]
+            for r in doc["rules"]:
+                fresh, warm = phases["fresh:" + r["name"]], phases["eval:" + r["name"]]
+                f, e = statistics.median(fresh), statistics.median(warm)
+                lines.append(f"| `{r['name']}` | {fmt_us(f)} ({fmt_us(min(fresh))} to {fmt_us(max(fresh))}) |"
+                             f" {fmt_us(e)} | {max(0.0, (f - e) / f):.0%} |")
     return "\n".join(lines) + "\n"
 
 

@@ -172,7 +172,7 @@ int main() {
     // Plain JSON, read with Temper's std/json, as a variable, and a
     // result back as JSON text.
     auto tree = temper_std::parseJson(Str(R"({"id": 7, "items": ["tea", "cake"], "paid": true})")).value();
-    auto order = celvet::celFromJson(tree).value();
+    auto order = celvet::celFromJsonTree(tree).value();
     std::cout << order->toString().str() << "\n";
     auto summary = celvet::CelProgram::compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}", nullptr).value();
     std::cout << "> " << summary->get_source().str() << "\n";

@@ -66,13 +66,35 @@ Temper has bytes of its own, RFC 663.)
 A list's `listType` is `atomic`, but for a Kubernetes list a
 [schema](k8s-schemas.temper.md) reads as a `set` or a `map` list, whose
 `==` and `+` work as Kubernetes' do ([list types](k8s-list-types.temper.md)),
-with `mapKeys`, a map list's key fields.
+with `mapKeys`, a map list's key fields. A list from
+[`celFromJson`](host-json.temper.md) holds its `json` and reads its
+items from it when they're first wanted.
 
-    export class CelList(
-      public items: List<CelValue>,
-      public listType: String = "atomic",
-      public mapKeys: List<String> = [],
-    ) extends CelValue {
+    export class CelList extends CelValue {
+      private itemList: List<CelValue>;
+      public listType: String;
+      public mapKeys: List<String>;
+      private json: AnyValue?;
+      private var read: List<CelValue>?;
+
+      public constructor(items: List<CelValue>, listType: String = "atomic", mapKeys: List<String> = [], json: AnyValue? = null) {
+        this.itemList = items;
+        this.listType = listType;
+        this.mapKeys = mapKeys;
+        this.json = json;
+        this.read = null;
+      }
+
+      public get items(): List<CelValue> {
+        let source = json;
+        if (source == null) { return itemList; }
+        let r = read;
+        if (r != null) { return r; }
+        let made = readJsonArray(source);
+        read = made;
+        made
+      }
+
       public toString(): String { celText(this) }
     }
 
@@ -84,23 +106,59 @@ entry, as CEL's numeric equality says. A Kubernetes object, as a
 escaped names, with `unknownFields`, the rest of its data, by the
 data's names, which count in equality but can't be found.
 
-    export class CelMap(
-      public keys: List<CelValue>,
-      public values: List<CelValue>,
-      private strings: Map<String, Int>,
-      private others: Map<String, Int>,
-      public unknownFields: CelMap? = null,
-    ) extends CelValue {
+    export class CelMap extends CelValue {
+      private keyList: List<CelValue>;
+      private valueList: List<CelValue>;
+      private strings: Map<String, Int>;
+      private others: Map<String, Int>;
+      public unknownFields: CelMap?;
+      private json: AnyValue?;
+      private var read: CelMap?;
+
+      public constructor(
+        keys: List<CelValue>,
+        values: List<CelValue>,
+        strings: Map<String, Int>,
+        others: Map<String, Int>,
+        unknownFields: CelMap? = null,
+        json: AnyValue? = null,
+      ) {
+        this.keyList = keys;
+        this.valueList = values;
+        this.strings = strings;
+        this.others = others;
+        this.unknownFields = unknownFields;
+        this.json = json;
+        this.read = null;
+      }
+
+      public get keys(): List<CelValue> { if (json == null) { keyList } else { full().keyList } }
+      public get values(): List<CelValue> { if (json == null) { valueList } else { full().valueList } }
       public get length(): Int { keys.length }
+
+A map from [`celFromJson`](host-json.temper.md) holds its `json`, and
+reads its entries, as a map of its own with no `json`, when they're
+first wanted.
+
+      private full(): CelMap {
+        let source = json;
+        if (source == null) { return this; }
+        let r = read;
+        if (r != null) { return r; }
+        let made = readJsonObject(source);
+        read = made;
+        made
+      }
 
 The value for `key`, or null when the map has no such key.
 
       public lookup(key: CelValue): CelValue? {
+        if (json != null) { return full().lookup(key); }
         if (key is CelString) { return field((key as CelString orelse panic()).value); }
         let k = mapKey(key);
         if (k == null) { return null; }
         let i = others.getOr(k, -1);
-        if (i < 0) { null } else { values[i] }
+        if (i < 0) { null } else { valueList[i] }
       }
 
 The value for the string key `name`, or null when there's none. An
@@ -108,12 +166,13 @@ object also finds a field by its name in the data: `x-y` for
 `x__dash__y`, `namespace` for `__namespace__`, as Kubernetes does.
 
       public field(name: String): CelValue? {
+        if (json != null) { return full().field(name); }
         var i = strings.getOr(name, -1);
         if (i < 0 && unknownFields != null) {
           let escaped = k8sEscape(name);
           if (escaped != null) { i = strings.getOr(escaped, -1); }
         }
-        if (i < 0) { null } else { values[i] }
+        if (i < 0) { null } else { valueList[i] }
       }
 
       public toString(): String { celText(this) }

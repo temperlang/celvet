@@ -508,7 +508,7 @@ as `double`.
           }
           celStringMap(values)
         }
-        else -> try celFromJson(json);
+        else -> try celFromJsonTree(json);
       }
     }
 

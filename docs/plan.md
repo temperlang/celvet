@@ -60,8 +60,9 @@ vendored at a pinned commit:
   that evaluates back to it (`36.0`, `1u`, `b"\xff"`,
   `double("NaN")`), so hosts print values without a formatter.
   `celStringList` and `celStringMap` make values from a host's list of
-  strings and map with string keys, and `celFromJson` and `celToJson`
-  convert to and from `std/json`'s trees (see question 2).
+  strings and map with string keys, `celFromJsonTree` and `celToJson`
+  convert to and from `std/json`'s trees, and `celFromJson` reads a
+  tree or the host's own JSON values lazily (see question 2).
 - **Entry points** are class statics, with no top-level functions:
   `CelProgram.compile(source, env)` gives a program or throws, and
   `program.evaluate(vars)` gives a value or throws (see question 1);
@@ -123,7 +124,7 @@ vendored at a pinned commit:
   definition and the suite say (cel-go gives all of it, as Celvet does
   with `celGoCompatible`), and `int(duration)` is nanoseconds, as in
   cel-go.
-- **JSON:** `celFromJson` reads `std/json`'s tree as CEL's JSON values
+- **JSON:** `celFromJsonTree` reads `std/json`'s tree as CEL's JSON values
   (`google.protobuf.Value`: numbers are doubles), and `celToJson`
   writes protobuf's JSON mapping (integers past ±2^53 as strings, NaN
   and the infinities as strings, bytes as base64, timestamps and
@@ -484,16 +485,19 @@ invalid pattern, a documented departure from cel-go.
    Values print as CEL text, and `celStringList` and `celStringMap`
    take a host's own list and map, typed, so every language has them
    alike. Arbitrary native data (a Python dict of anything) goes
-   through JSON: `celFromJson` takes `std/json`'s tree, which every
+   through JSON: `celFromJsonTree` takes `std/json`'s tree, which every
    host can parse its JSON text into, and `celToJson` gives one back.
    *Host values* (2026-12-30): reading took 64 to 96% of the time on
    Kubernetes objects, mostly `std/json`'s parser
    ([measurements](benchmarks.md#host-values-2026-12-30)), so
-   `celFromHostJson` reads Python's and JavaScript's own JSON values,
-   connected, with `celFromJson` on a tree as its pure fallback
-   (experimental). Eager reading still takes half the time for a
-   typical object's rules; reading lazily, as rules reach values, is
-   the next step if wanted, and C#'s `JsonElement` the next host.
+   `celFromJson` reads Python's and JavaScript's own JSON values,
+   connected, and trees in pure Temper (renamed 2026-12-30: the
+   host's own values get the plain name, trees the marker). Read
+   eagerly, they still took half the time for a typical object's
+   rules, so `celFromJson` now reads lazily, a map's or list's entries
+   when a rule first looks in: every rule measured is as fast or
+   faster, 2.3 to 10 times on a Deployment's, with evaluation as fast
+   as before. C#'s `JsonElement` is the next host.
 3. **Time zones:** UTC and fixed offsets work, in pure Temper; IANA
    names are an error. A pure fallback is the rule, so the choice is
    a compact zone database generated from tzdata into Temper (every

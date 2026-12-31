@@ -89,7 +89,7 @@ CelProgram.compile("x + 1", { container: "com.example" }) orelse panic();
 
 // Plain JSON in, as variables, and results out (std/json's trees).
 let data = new MapBuilder<String, CelValue>();
-data.set("user", celFromJson(parseJson("{\"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
+data.set("user", celFromJsonTree(parseJson("{\"age\": 36, \"roles\": [\"admin\"]}")) orelse panic());
 (CelProgram.compile("user.age >= 18 && 'admin' in user.roles") orelse panic())
   .evaluate(data);  // CelBool(true)
 celToJson(new CelList([new CelInt(1i64), new CelBytes([255])]));  // [1,"/w=="]
@@ -170,17 +170,18 @@ show values that way too (`str` in Python, `tostring` in Lua,
 variables from their own data with the value classes
 (`new CelString("Ada")`), `celStringList` from a list of strings,
 `celStringMap` from a map with string keys, in the map's order, and
-`celFromJson` from `std/json`'s tree of any JSON (every number a
+`celFromJsonTree` from `std/json`'s tree of any JSON (every number a
 `double`, as JSON's are, so `user.age >= 18` works and `user.age + 1`
-needs `int(user.age)`). Python and JavaScript programs can skip the
-text and the tree: `celFromHostJson`, experimental, reads what
-`json.loads` or `JSON.parse` gives, 11 to 21 times faster on a typical
-Kubernetes object ([details](src/host-json.temper.md)). `celToJson`
-gives a value back as JSON, by
-protobuf's mapping: integers past ±2^53 as strings, NaN and the
-infinities as `"NaN"` and the rest, bytes as base64, and timestamps
-and durations as their text; types, errors, and maps with keys other
-than strings throw ([details](src/json.temper.md)).
+needs `int(user.age)`). `celFromJson` takes a tree too, and in Python
+and JavaScript what `json.loads` or `JSON.parse` gives, and reads only
+what rules reach, so a rule on a typical Kubernetes object runs 2 to
+10 times faster than reading it all first, and a cheap one on a big
+object up to hundreds of times ([details](src/host-json.temper.md)).
+`celToJson` gives a value back as JSON, by protobuf's mapping:
+integers past ±2^53 as strings, NaN and the infinities as `"NaN"` and
+the rest, bytes as base64, and timestamps and durations as their
+text; types, errors, and maps with keys other than strings throw
+([details](src/json.temper.md)).
 
 A host adds functions by declaring them (a `CelFunction` named, say,
 `acme.greet`, with `CelOverload`s, each with an id) and passing their

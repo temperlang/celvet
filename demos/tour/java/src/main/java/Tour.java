@@ -145,7 +145,7 @@ public class Tour {
         // Plain JSON, read with Temper's std/json, as a variable, and a
         // result back as JSON text.
         try {
-            var order = CelvetGlobal.celFromJson(JsonGlobal.parseJson("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}"));
+            var order = CelvetGlobal.celFromJsonTree(JsonGlobal.parseJson("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}"));
             System.out.println(order);
             var summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}");
             System.out.println("> " + summary.getSource());

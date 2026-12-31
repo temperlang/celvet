@@ -5,6 +5,7 @@ The same program exists for each language Celvet supports, and they all
 print the same text. See demos/README.md for how to run them.
 """
 
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -30,7 +31,7 @@ from celvet import (
     cel_string_map,
     cel_to_json,
 )
-from temper_std.json import JsonTextProducer, parse_json
+from temper_std.json import JsonTextProducer
 
 
 # snippet: run
@@ -150,9 +151,9 @@ run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada)
 
 print()
 print("== JSON in and out")
-# Plain JSON, read with Temper's std/json, as a variable, and a result
-# back as JSON text.
-order = cel_from_json(parse_json('{"id": 7, "items": ["tea", "cake"], "paid": true}'))
+# Plain JSON, as json.loads reads it, as a variable, and a result back
+# as JSON text, with Temper's std/json.
+order = cel_from_json(json.loads('{"id": 7, "items": ["tea", "cake"], "paid": true}'))
 print(order)
 summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}")
 print(f"> {summary.source}")

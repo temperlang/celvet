@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use celvet::builders::{CelDeclarationsBuilder, CelEnvBuilder, CelFunctionBuilder, CelOverloadBuilder, CelVariableBuilder};
 use celvet::{
-    all_extensions, cel_from_json, cel_null, cel_string_list, cel_string_map, cel_to_json, CelBool, CelDouble, CelEnv, CelImplementation, CelInt,
+    all_extensions, cel_from_json_tree, cel_null, cel_string_list, cel_string_map, cel_to_json, CelBool, CelDouble, CelEnv, CelImplementation, CelInt,
     CelProgram, CelString, CelTypeSpec, CelValue, CelvetError,
 };
 use temper_core::{cast, Map, Mapped};
@@ -164,7 +164,7 @@ fn main() {
     // Plain JSON, read with Temper's std/json, as a variable, and a
     // result back as JSON text.
     let tree = parse_json(r#"{"id": 7, "items": ["tea", "cake"], "paid": true}"#).expect("it's JSON");
-    let order = cel_from_json(tree).expect("it fits CEL");
+    let order = cel_from_json_tree(tree).expect("it fits CEL");
     println!("{}", order.to_string());
     let summary = CelProgram::compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}", None)
         .expect("it compiles");
