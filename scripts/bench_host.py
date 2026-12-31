@@ -43,8 +43,8 @@ WORKERS = {
 }
 
 NAMES = {"csharp": "C#", "js": "JavaScript", "lua": "Lua", "py": "Python"}
-# The host's own parser; Lua has none.
-NATIVE = {"csharp": "`JsonDocument.Parse`", "js": "`JSON.parse`", "py": "`json.loads`"}
+# The host's own parser, or for Lua the usual one, lua-cjson.
+NATIVE = {"csharp": "`JsonDocument.Parse`", "js": "`JSON.parse`", "lua": "lua-cjson's `decode`", "py": "`json.loads`"}
 
 # Ways to read all of a host value, each a sum of the workers' phases.
 PATHS = [

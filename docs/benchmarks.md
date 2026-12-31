@@ -313,9 +313,12 @@ of the text, `celFromJsonTree`, and evaluating:
 - Host values are 19 to 180 times faster per request than trees for
   a Deployment's rules, in every language with them; for rules that
   walk everything, 2.4 to 5 times.
-- Lua has no JSON parser of its own, so its tables come from
+- Lua has no JSON parser of its own, so its tables came from
   `parseJson`'s tree, untimed; lua-cjson, a C library, would parse
-  far faster than `parseJson`, whose time is the trees' rows.
+  far faster than `parseJson`, whose time is the trees' rows. Since,
+  `bench/lua/host.lua` reads lua-cjson's tables (2.1.0.10, arrays
+  marked with `array_mt`) and times its `decode` as Lua's parser; not
+  rerun here yet.
 - `size()` of the ConfigMap's 2,000 keys, read lazily, before and
   after, back to back, three rounds: Python 1.3 to 2.4 ms against 44
   to 54 µs (30 times faster), and JavaScript 301 to 394 µs against

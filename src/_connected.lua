@@ -156,10 +156,84 @@ do
     return n
   end
 
-  ---JSON text as Lua's own values, for tests: tables as lua-cjson and
-  ---dkjson give them, with no JSON library, so from `parseJson`'s tree.
-  ---Empty arrays are marked as dkjson marks them, other arrays and
-  ---objects plain, and null `temper.null`.
+  local cjsonNoted = false
+
+  -- lua-cjson, for tests. Temper libraries can't declare test-only
+  -- dependencies yet, so it's looked for here: missing, it fails the
+  -- tests, saying how to install it, unless `LUA_CJSON_OPTIONAL` is set,
+  -- when the tests read no cjson values, saying so once on stderr.
+  local function testCjson()
+    local ok, cjson = pcall(require, "cjson")
+    if ok then
+      return cjson
+    elseif os.getenv("LUA_CJSON_OPTIONAL") == nil then
+      error("lua-cjson isn't installed, which the Lua tests need: see README.md's Development, or set LUA_CJSON_OPTIONAL=1 to test without it", 0)
+    elseif not cjsonNoted then
+      cjsonNoted = true
+      io.stderr:write("note: lua-cjson isn't installed, so the Lua tests read no cjson values\n")
+    end
+    return nil
+  end
+
+  -- A copy of a cjson value (from `decode_array_with_array_mt(true)`)
+  -- with plain arrays, and empty ones as `emptyArray()` gives them.
+  local function remarked(value, cjson, emptyArray)
+    if type(value) ~= "table" then
+      return value
+    end
+    local out = {}
+    for key, child in pairs(value) do
+      out[key] = remarked(child, cjson, emptyArray)
+    end
+    if getmetatable(value) == cjson.array_mt and next(value) == nil then
+      return emptyArray()
+    end
+    return out
+  end
+
+  -- Whether a cjson value (as above) has an empty array in it.
+  local function hasEmptyArray(value, cjson)
+    if type(value) ~= "table" then
+      return false
+    elseif getmetatable(value) == cjson.array_mt and next(value) == nil then
+      return true
+    end
+    for _, child in pairs(value) do
+      if hasEmptyArray(child, cjson) then
+        return true
+      end
+    end
+    return false
+  end
+
+  -- JSON text as lua-cjson gives it, each way it can: arrays marked with
+  -- `array_mt` (`decode_array_with_array_mt(true)`); plain, with empty
+  -- arrays as `cjson.empty_array`, and as tables marked with
+  -- `empty_array_mt`; and cjson's default, all plain, only where there's
+  -- no empty array, which it reads as `{}`. Nulls are `cjson.null`.
+  ---@param text string
+  ---@param values any[]
+  local function addCjsonValues(text, values)
+    local cjson = testCjson()
+    if cjson == nil then
+      return
+    end
+    local marking = cjson.new()
+    marking.decode_array_with_array_mt(true)
+    local marked = marking.decode(text)
+    local n = #values
+    values[n + 1] = marked
+    values[n + 2] = remarked(marked, cjson, function() return cjson.empty_array end)
+    values[n + 3] = remarked(marked, cjson, function() return setmetatable({}, cjson.empty_array_mt) end)
+    if not hasEmptyArray(marked, cjson) then
+      values[n + 4] = cjson.decode(text)
+    end
+  end
+
+  ---JSON text as Lua's own values, for tests: tables built from
+  ---`parseJson`'s tree, as lua-cjson and dkjson give them, empty arrays
+  ---marked as dkjson marks them, other arrays and objects plain, and
+  ---null `temper.null`; then as lua-cjson parses it, each way it can.
   ---@param text string
   ---@return any[]
   function _connected.jsonValuesOf(text)
@@ -198,7 +272,9 @@ do
       end
       return temper.int64_tofloat64unsafe(n)
     end
-    return { convert(parseJson(text)) }
+    local values = { convert(parseJson(text)) }
+    addCjsonValues(text, values)
+    return values
   end
 
   ---Lua's tables keep no order, so objects' members come sorted.

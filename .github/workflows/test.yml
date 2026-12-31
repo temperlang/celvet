@@ -125,14 +125,22 @@ jobs:
         with:
           dotnet-version: "6.0.x"
       # Lua 5.4.6, from Ubuntu's archive, as `lua`, and 5.1.5 as `lua5.1`,
-      # for the runs under older Lua after the tests.
+      # for the runs under older Lua after the tests, with lua-cjson,
+      # whose values the Lua tests read: test-only, though Temper
+      # libraries can't say so yet. Pinned, from LuaRocks, for each, into
+      # /usr/local, where LuaJIT finds 5.1's.
       - if: matrix.backend == 'lua'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q lua5.4 lua5.1
+          sudo apt-get install -y -q lua5.4 lua5.1 liblua5.4-dev liblua5.1-0-dev luarocks
           sudo update-alternatives --set lua-interpreter /usr/bin/lua5.4
+          for v in 5.4 5.1; do
+            sudo luarocks --lua-version "$v" install lua-cjson 2.1.0.10-1 LUA_INCDIR="/usr/include/lua$v"
+          done
           lua -v
           lua5.1 -v
+          lua -e 'print(require("cjson")._VERSION)'
+          lua5.1 -e 'print(require("cjson")._VERSION)'
       # libcurl's headers, for std's net in generated C++.
       - if: matrix.backend == 'cpp'
         run: |
@@ -178,6 +186,7 @@ jobs:
           make -C "$RUNNER_TEMP/luajit-src" -s install PREFIX="$RUNNER_TEMP/luajit"
           export LUA="$RUNNER_TEMP/luajit/bin/luajit"
           "$LUA" -v
+          "$LUA" -e 'print(require("cjson")._VERSION)'
           temper test -b lua --library celvet
           python3 demos/run.py lua
 

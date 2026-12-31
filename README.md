@@ -329,6 +329,23 @@ Or on every backend:
 
 `--library celvet` leaves out the regex parser's own tests.
 
+Lua's tests also read values as
+[lua-cjson](https://github.com/openresty/lua-cjson) parses them, so
+they need it, for testing only: Temper libraries can't declare
+test-only dependencies yet, so the tests look for it themselves, and
+fail without it, saying so, unless `LUA_CJSON_OPTIONAL=1` is set. CI
+installs 2.1.0.10-1 from LuaRocks for Lua 5.4 and 5.1, whose build
+LuaJIT loads too. Locally, either:
+
+    luarocks --lua-version 5.4 install --local lua-cjson 2.1.0.10-1
+    eval "$(luarocks --lua-version 5.4 path)"
+
+(likewise 5.1), or build it from its source (tag 2.1.0.10) against
+each Lua's headers, and point `LUA_CPATH` at it:
+
+    cc -O2 -fPIC -shared -I<lua's include dir> lua_cjson.c strbuf.c fpconv.c -o <dir>/cjson.so
+    LUA_CPATH='<dir>/?.so;;' temper test -b lua --library celvet
+
 Run the tours, after `temper build` for their languages, and compare
 their output (see [demos](demos/README.md)):
 

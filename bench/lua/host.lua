@@ -4,10 +4,10 @@
 --     lua host.lua DOCS
 --
 -- The phases of ../py/host.py that Lua has: `parse` (std/json's
--- parseJson of the document's text), `from_json_tree`, `from_json`,
--- `read_all`, and each rule's `eval:RULE` and `fresh:RULE`, on tables as
--- lua-cjson or dkjson gives them. Lua has no JSON parser of its own, so
--- the tables are made from parseJson's tree, untimed. Times are CPU time
+-- parseJson of the document's text), `from_json_tree`, `loads`
+-- (lua-cjson's decode, arrays marked with array_mt), `from_json`,
+-- `read_all`, and each rule's `eval:RULE` and `fresh:RULE`, on the
+-- tables lua-cjson gives, so it needs lua-cjson. Times are CPU time
 -- (os.clock), as in bench.lua.
 
 package.path = "../../temper.out/lua/?/init.lua;../../temper.out/lua/?.lua;" .. package.path
@@ -19,34 +19,8 @@ local is = temper.instance_of
 local CelList, CelMap, CelProgram = celvet.CelList, celvet.CelMap, celvet.CelProgram
 local celFromJson, celFromJsonTree = celvet.celFromJson, celvet.celFromJsonTree
 
--- A tree as tables, empty arrays marked as dkjson marks them, null as
--- Temper's.
-local arrayMark = { __jsontype = "array" }
-local function tables(node)
-  if is(node, json.JsonObject) then
-    local out = {}
-    for _, entry in ipairs(temper.mapped_tolist(node.properties)) do
-      out[entry.key] = tables(node:propertyValueOrNull(entry.key))
-    end
-    return out
-  elseif is(node, json.JsonArray) then
-    local out = {}
-    for i, element in ipairs(node.elements) do
-      out[i] = tables(element)
-    end
-    if #out == 0 then
-      setmetatable(out, arrayMark)
-    end
-    return out
-  elseif is(node, json.JsonNull) then
-    return temper.null
-  end
-  local n = node.content
-  if type(n) == "table" then
-    return temper.int64_tofloat64unsafe(n)
-  end
-  return n
-end
+local cjson = require("cjson").new()
+cjson.decode_array_with_array_mt(true)
 
 -- Reads every map and list in a value.
 local function readAll(v)
@@ -88,12 +62,13 @@ for _, d in ipairs(docs.elements) do
   docTree:produce(out)
   local text = out:toJsonString()
   local tree = json.parseJson(text)
-  local doc = tables(tree)
+  local doc = cjson.decode(text)
   local function emit(phase, us)
     print(string.format('{"doc": "%s", "phase": "%s", "us": %.6g}', name, phase, us))
   end
   emit("parse", measure(function() return json.parseJson(text) end))
   emit("from_json_tree", measure(function() return celFromJsonTree(tree) end))
+  emit("loads", measure(function() return cjson.decode(text) end))
   emit("from_json", measure(function() return celFromJson(doc) end))
   emit("read_all", measure(function() return readAll(celFromJson(doc)) end))
   local value = readAll(celFromJson(doc))

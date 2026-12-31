@@ -179,8 +179,9 @@ programs hand Celvet their own values (written out as JSON text for
 as rules reach values) against evaluating admission-style rules on
 them, on Kubernetes objects from small to near the API server's
 limit, with workers `csharp/Host.cs`, `js/host.js`, `lua/host.lua`, and
-`py/host.py` (C# and Lua time fewer ways; Lua's tables are made from
-`parseJson`'s tree, as Lua has no parser of its own):
+`py/host.py` (C# and Lua time fewer ways; Lua's tables are
+lua-cjson's, so it needs lua-cjson, installed as for the tests in the
+[README](../README.md#development)):
 
     uv run scripts/bench_host.py [csharp] [js] [lua] [py] [--rounds N] [--lock FILE]
 

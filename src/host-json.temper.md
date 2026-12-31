@@ -136,8 +136,9 @@ the error; with none, `""`.
 
 `jsonValuesOf` is JSON text as each of the host's own kinds of JSON
 values (C#'s `JsonElement` and `JsonNode`; Lua's tables, null as
-`temper.null`, with empty arrays marked as dkjson marks them), as its
-own parsers give them, or as `parseJson`'s tree where there's no
+`temper.null`, with empty arrays marked as dkjson marks them, and as
+lua-cjson parses it, each way it marks arrays, with `cjson.null`), as
+its own parsers give them, or as `parseJson`'s tree where there's no
 connected `hostValue`. `jsonOrderKept` is whether they keep an
 object's order (Lua's tables don't), and `oddJsonValues` values the
 host can make whose maps have keys that aren't strings, or (C#'s
@@ -176,6 +177,7 @@ CEL's `==`.
         "100000000000000000000", "[]", "{}", "[1, [2, [3]], {\"a\": []}]",
         "{\"b\": 1, \"a\": [2.5, null, \"x\"], \"c\": {\"d\": true}}",
         "{\"x\": 1, \"y\": 2, \"x\": 3}",
+        "[null, [null], {\"a\": null, \"b\": []}, [[]], {\"c\": {}}, [{}, [], null]]",
       ];
       let same = CelProgram.compile("x == y") orelse panic();
       for (let text of texts) {
