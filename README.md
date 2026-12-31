@@ -172,9 +172,11 @@ variables from their own data with the value classes
 `celStringMap` from a map with string keys, in the map's order, and
 `celFromJsonTree` from `std/json`'s tree of any JSON (every number a
 `double`, as JSON's are, so `user.age >= 18` works and `user.age + 1`
-needs `int(user.age)`). `celFromJson` takes a tree too, and in Python
-and JavaScript what `json.loads` or `JSON.parse` gives, and reads only
-what rules reach, so a rule on a typical Kubernetes object runs 2 to
+needs `int(user.age)`). `celFromJson` takes a tree too, and the host's own
+JSON values (C#'s `JsonElement` and `JsonNode`, JavaScript's
+`JSON.parse`, Lua's tables as lua-cjson or dkjson give them, and
+Python's `json.loads`; not yet C++, Java, or Rust, whose JSON
+libraries aren't built in), and reads only what rules reach, so a rule on a typical Kubernetes object runs 2 to
 10 times faster than reading it all first, and a cheap one on a big
 object up to hundreds of times ([details](src/host-json.temper.md)).
 `celToJson` gives a value back as JSON, by protobuf's mapping:

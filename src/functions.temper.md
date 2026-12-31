@@ -414,7 +414,7 @@ Sizes: a string's in code points, bytes', lists', and maps' in elements.
       when (a) {
         is CelString -> new CelInt(a.value.countBetween(String.begin, a.value.end).toInt64());
         is CelBytes -> new CelInt(a.bytes.length.toInt64());
-        is CelList -> new CelInt(a.items.length.toInt64());
+        is CelList -> new CelInt(a.length.toInt64());
         is CelMap -> new CelInt(a.length.toInt64());
         else -> noOverload("size", [a]);
       }

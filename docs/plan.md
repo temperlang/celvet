@@ -62,7 +62,8 @@ vendored at a pinned commit:
   `celStringList` and `celStringMap` make values from a host's list of
   strings and map with string keys, `celFromJsonTree` and `celToJson`
   convert to and from `std/json`'s trees, and `celFromJson` reads a
-  tree or the host's own JSON values lazily (see question 2).
+  tree or the host's own JSON values lazily, in C#, JavaScript, Lua,
+  and Python (see question 2).
 - **Entry points** are class statics, with no top-level functions:
   `CelProgram.compile(source, env)` gives a program or throws, and
   `program.evaluate(vars)` gives a value or throws (see question 1);
@@ -497,7 +498,12 @@ invalid pattern, a documented departure from cel-go.
    rules, so `celFromJson` now reads lazily, a map's or list's entries
    when a rule first looks in: every rule measured is as fast or
    faster, 2.3 to 10 times on a Deployment's, with evaluation as fast
-   as before. C#'s `JsonElement` is the next host.
+   as before. Since 2026-12-31 C# (`JsonElement`, `JsonNode`) and Lua
+   (tables, as Rootling reads them) are connected too, and `size()`
+   takes the host's own count. C++, Java, and Rust wait for Temper's
+   optional host dependencies (nlohmann/json, Jackson, serde_json);
+   there `celFromJson` takes trees, and throws on anything else,
+   naming the language.
 3. **Time zones:** UTC and fixed offsets work, in pure Temper; IANA
    names are an error. A pure fallback is the rule, so the choice is
    a compact zone database generated from tzdata into Temper (every

@@ -55,11 +55,28 @@ class _connected:
             value = _connected.host_value
             for name, item in json.items():
                 if not isinstance(name, str):
-                    raise CelEvaluationError(f"JSON object keys must be strings, not {type(name).__name__}")
+                    raise _connected.bad_key(name)
                 index[name] = len(keys)
                 keys.append(CelString(name))
                 values.append(value(item))
         return CelMap(tuple(keys), tuple(values), _MappingProxyType(index), _no_keys)
+
+    def bad_key(name: object, /) -> "CelEvaluationError":
+        return CelEvaluationError(f"JSON object keys must be strings, not {type(name).__name__}")
+
+    def host_length(json: object, /) -> int:
+        """A dict's or a list's length, without reading its items, or -1.
+        A dict's keys must all be strings, as when it's read, which
+        `map(type, …)` checks at C's speed."""
+        if isinstance(json, dict):
+            if set(map(type, json)) - {str}:
+                for name in json:
+                    if not isinstance(name, str):
+                        raise _connected.bad_key(name)
+            return len(json)
+        if isinstance(json, (list, tuple)):
+            return len(json)
+        return -1
 
     def read_host_array(json: object, /) -> "tuple[CelValue, ...]":
         """A list's items, one level."""
@@ -68,8 +85,12 @@ class _connected:
         value = _connected.host_value
         return tuple([value(item) for item in json])
 
-    def json_value_of(text: str, /) -> object:
+    def json_values_of(text: str, /) -> "tuple[object, ...]":
         """JSON text as Python's own values, for tests."""
         import json
 
-        return json.loads(text)
+        return (json.loads(text),)
+
+    def odd_json_values() -> "tuple[object, ...]":
+        """Dicts whose keys aren't all strings, for tests."""
+        return ({1: "a"}, {"a": 1, None: 2})

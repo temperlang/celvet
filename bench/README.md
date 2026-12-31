@@ -173,14 +173,16 @@ where it isn't Celvet's and the source's anyway. How:
 
 ## Host values
 
-`scripts/bench_host.py` times how Python and JavaScript programs hand
-Celvet their own values (written out as JSON text for `parseJson`, a
-walk with `celStringMap`, or `celFromJson`, which reads as rules reach
-values) against evaluating admission-style rules on them, on
-Kubernetes objects from small to near the API server's limit, with
-workers `py/host.py` and `js/host.js`:
+`scripts/bench_host.py` times how C#, JavaScript, Lua, and Python
+programs hand Celvet their own values (written out as JSON text for
+`parseJson`, a walk with `celStringMap`, or `celFromJson`, which reads
+as rules reach values) against evaluating admission-style rules on
+them, on Kubernetes objects from small to near the API server's
+limit, with workers `csharp/Host.cs`, `js/host.js`, `lua/host.lua`, and
+`py/host.py` (C# and Lua time fewer ways; Lua's tables are made from
+`parseJson`'s tree, as Lua has no parser of its own):
 
-    uv run scripts/bench_host.py [py] [js] [--rounds N] [--lock FILE]
+    uv run scripts/bench_host.py [csharp] [js] [lua] [py] [--rounds N] [--lock FILE]
 
 It writes `results/<date>-host.json` and `results/<date>-host.md`, with
 reading's share of the time; `--summary FILE` prints one again.

@@ -5,17 +5,19 @@
 
 Usage, from anywhere in the repo, after building the libraries:
 
-    temper build -b js -b py
-    uv run scripts/bench_host.py [py] [js] [--rounds N] [--lock FILE]
+    temper build -b csharp -b js -b lua -b py
+    uv run scripts/bench_host.py [csharp] [js] [lua] [py] [--rounds N] [--lock FILE]
 
 On Kubernetes objects as `kubectl get -o json` shows them, from small
-to near the API server's size limit, times the ways a Python or
-JavaScript program can turn its own values (a dict, a plain object)
-into Celvet's, and each of a few admission-style rules, on a value
+to near the API server's size limit, times the ways a C#, JavaScript,
+Lua, or Python program can turn its own values (a `JsonElement`, a
+plain object, a table, a dict) into Celvet's, and each of a few admission-style rules, on a value
 already read and on one `celFromJson` reads as the rule reaches it,
 then writes `bench/results/<date>-host.json` and a summary,
 `bench/results/<date>-host.md`, with reading's share of the time.
-Workers are `bench/py/host.py` and `bench/js/host.js`.
+Workers are `bench/csharp/Host.cs`, `bench/js/host.js`,
+`bench/lua/host.lua`, and `bench/py/host.py`. `DOTNET` and `LUA` name
+the .NET 10 SDK's `dotnet` and the Lua, as for scripts/bench.py.
 """
 
 import argparse
@@ -27,18 +29,22 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bench import BENCH, BUILD, RESULTS, ROOT, locked, machine  # noqa: E402
+from bench import BENCH, BUILD, DOTNET, LANGUAGES, RESULTS, ROOT, locked, machine  # noqa: E402
 
 DOCS_FILE = BUILD / "host-docs.json"
 
 WORKERS = {
-    "py": {"dir": ROOT, "run": [".venv/bin/python", "bench/py/host.py"], "build": [["uv", "sync", "-q", "--group", "bench"]]},
+    "csharp": {"dir": BENCH / "csharp", "run": [DOTNET, "bin/Release/net10.0/Bench.dll", "host"],
+               "build": LANGUAGES["csharp"]["build"], "after": LANGUAGES["csharp"]["after"]},
     "js": {"dir": BENCH / "js", "run": ["node", "--expose-gc", "--preserve-symlinks", "host.js"],
            "build": [["npm", "ci", "--silent", "--no-audit", "--no-fund"]]},
+    "lua": {"dir": BENCH / "lua", "run": LANGUAGES["lua"]["run"][:1] + ["host.lua"], "build": []},
+    "py": {"dir": ROOT, "run": [".venv/bin/python", "bench/py/host.py"], "build": [["uv", "sync", "-q", "--group", "bench"]]},
 }
 
-NAMES = {"py": "Python", "js": "JavaScript"}
-NATIVE = {"py": "`json.loads`", "js": "`JSON.parse`"}
+NAMES = {"csharp": "C#", "js": "JavaScript", "lua": "Lua", "py": "Python"}
+# The host's own parser; Lua has none.
+NATIVE = {"csharp": "`JsonDocument.Parse`", "js": "`JSON.parse`", "py": "`json.loads`"}
 
 # Ways to read all of a host value, each a sum of the workers' phases.
 PATHS = [
@@ -208,6 +214,8 @@ def run(language, rounds, lock):
             for line in out.splitlines():
                 row = json.loads(line)
                 samples.setdefault(row["doc"], {}).setdefault(row["phase"], []).append(row["us"])
+        for command in worker.get("after", []):
+            subprocess.run(command, cwd=worker["dir"], check=False)
     return samples
 
 
@@ -232,11 +240,15 @@ def summary(results):
             lines += ["", f"### {doc['name']}: {doc['about']} ({size / 1000:.1f} kB of JSON)", "",
                       "| read all by | time |", "|---|---|"]
             for label, parts, _ in PATHS:
+                if any(p not in med for p in parts):
+                    continue  # a way this host doesn't have
                 us = sum(med[p] for p in parts)
                 lo = sum(min(phases[p]) for p in parts)
                 hi = sum(max(phases[p]) for p in parts)
                 lines.append(f"| {label} | {fmt_us(us)} ({fmt_us(lo)} to {fmt_us(hi)}) |")
-            lines += ["", f"The host's own parser, {NATIVE[language]}, {fmt_us(med['loads'])}.", "",
+            if "loads" in med:
+                lines += ["", f"The host's own parser, {NATIVE[language]}, {fmt_us(med['loads'])}."]
+            lines += ["",
                       "| rule | read as reached, and evaluated | evaluated, already read | reading's share |",
                       "|---|---|---|---|"]
             for r in doc["rules"]:
@@ -249,7 +261,7 @@ def summary(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("languages", nargs="*", help="py, js, or both (the default)")
+    parser.add_argument("languages", nargs="*", help="csharp, js, lua, py, or all (the default)")
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--lock", help="a file to hold an exclusive flock on while building and timing")
     parser.add_argument("--summary", metavar="JSON", help="print a results file's summary again, and rewrite it")

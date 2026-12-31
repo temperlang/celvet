@@ -95,6 +95,17 @@ items from it when they're first wanted.
         made
       }
 
+Its size, from its `json` before its items are read.
+
+      public get length(): Int {
+        let source = json;
+        if (source == null) { return itemList.length; }
+        let r = read;
+        if (r != null) { return r.length; }
+        let n = jsonLength(source);
+        if (n >= 0) { n } else { items.length }
+      }
+
       public toString(): String { celText(this) }
     }
 
@@ -134,11 +145,18 @@ data's names, which count in equality but can't be found.
 
       public get keys(): List<CelValue> { if (json == null) { keyList } else { full().keyList } }
       public get values(): List<CelValue> { if (json == null) { valueList } else { full().valueList } }
-      public get length(): Int { keys.length }
+      public get length(): Int {
+        let source = json;
+        if (source == null) { return keyList.length; }
+        let r = read;
+        if (r != null) { return r.length; }
+        let n = jsonLength(source);
+        if (n >= 0) { n } else { full().length }
+      }
 
 A map from [`celFromJson`](host-json.temper.md) holds its `json`, and
 reads its entries, as a map of its own with no `json`, when they're
-first wanted.
+first wanted; its `length` comes from its `json` where that can say.
 
       private full(): CelMap {
         let source = json;

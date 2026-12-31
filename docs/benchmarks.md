@@ -6,7 +6,8 @@ the same results. How to run them, and exactly what each task times, is
 in [bench/README.md](../bench/README.md). [Real CEL](#real-cel-2026-12-30),
 first, is from
 [bench/results/2026-12-30-corpus.md](../bench/results/2026-12-30-corpus.md),
-and [host values](#host-values-2026-12-30), next, from its own run.
+and [host values](#host-values-2026-12-30), next, from runs of its
+own.
 Every number after it, but
 for [four JavaScript libraries](#javascript-four-libraries) on
 2026-12-24, is from
@@ -278,9 +279,9 @@ has it (`scripts/bench_host.py`, three rounds, same machine as below):
   where evaluating costs most. Reading everything costs 1.3 to 2.3
   times eager reading's time, for the lazy maps and lists, but no
   rule here pays it more than evaluating does.
-- `size()` of a big map or list reads its entries, one level (1.5 ms
-  in Python for the ConfigMap's 2,000 keys); taking the host's own
-  size would make it nearly free, if wanted.
+- `size()` of a big map or list read its entries, one level (1.5 ms
+  in Python for the ConfigMap's 2,000 keys); it now takes the host's
+  own count ([below](#c-lua-and-size-2026-12-31)).
 - Evaluating is as fast as before. `scripts/bench.py`'s seven
   workloads' eval times, lazy over eager, geometric means of the
   medians (each workload noisy by ±10 to 30%): Python 0.96, Rust
@@ -289,6 +290,45 @@ has it (`scripts/bench_host.py`, three rounds, same machine as below):
   process, interleaved, three runs; `bench.py`'s separate runs gave
   1.09 to 1.16, with arithmetic, which reads no maps or lists, moving
   as much as any workload).
+
+### C#, Lua, and `size()` (2026-12-31)
+
+`celFromJson` reads C#'s `JsonElement`s and Lua's tables too, and
+`size()` of a map or list it hasn't read takes the host's own count.
+From [bench/results/2026-12-31-host.md](../bench/results/2026-12-31-host.md)
+(three rounds, medians; same machine). Per request, as a service
+would run a rule on an object it has parsed: `celFromJson` on the
+host's value, read as reached, and evaluated, against `parseJson`
+of the text, `celFromJsonTree`, and evaluating:
+
+| Rules on | C# | JavaScript | Lua | Python |
+|---|---|---|---|---|
+| a Deployment, host values | 3 to 12 µs | 3 to 17 µs | 69 to 353 µs | 22 to 109 µs |
+| a Deployment, trees | 262 µs | 319 to 326 µs | 6.6 to 6.7 ms | 4.0 ms |
+| the ConfigMap's `size()`, host values | 125 µs | 126 µs | 206 µs | 48 µs |
+| the ConfigMap's `size()`, trees | 9.2 ms | 7.3 ms | 381 ms | 425 ms |
+| the custom resource's 3,000 `ports`, host values | 8.9 ms | 13 ms | 208 ms | 90 ms |
+| the same, trees | 44 ms | 31 ms | 492 ms | 344 ms |
+
+- Host values are 19 to 180 times faster per request than trees for
+  a Deployment's rules, in every language with them; for rules that
+  walk everything, 2.4 to 5 times.
+- Lua has no JSON parser of its own, so its tables come from
+  `parseJson`'s tree, untimed; lua-cjson, a C library, would parse
+  far faster than `parseJson`, whose time is the trees' rows.
+- `size()` of the ConfigMap's 2,000 keys, read lazily, before and
+  after, back to back, three rounds: Python 1.3 to 2.4 ms against 44
+  to 54 µs (30 times faster), and JavaScript 301 to 394 µs against
+  125 to 167 µs (2.4 times), where `Object.keys` itself takes 119 µs
+  on so big an object; `size()` of the custom resource's list of
+  3,000, 1.5 to 2.5 ms against 20 to 22 µs in Python and 89 to 116 µs
+  against 3.4 to 4.8 µs in JavaScript. A Python dict's keys are
+  checked to be strings, as reading would, at C's speed, and C#
+  counts a `JsonElement`'s names once each, as it may repeat them.
+- Reading lazily costs most in Lua, which sorts each object's names,
+  and in C#, whose `JsonElement` reads allocate: the custom
+  resource's `ports` rule spends 81% of its time reading in C#, 38%
+  in Lua.
 
 ## Results (2026-12-22)
 

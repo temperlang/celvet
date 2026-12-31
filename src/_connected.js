@@ -69,8 +69,19 @@ export function readHostArray(json) {
 }
 
 /**
+ * An object's or an array's length, without reading its entries, or -1.
+ * @param {unknown} json
+ * @returns {number}
+ */
+export function hostLength(json) {
+  if (Array.isArray(json)) return json.length;
+  if (typeof json === "object" && json !== null) return Object.keys(json).length;
+  return -1;
+}
+
+/**
  * JSON text as JavaScript's own values, for tests.
  * @param {string} text
- * @returns {unknown}
+ * @returns {readonly unknown[]}
  */
-export const jsonValueOf = (text) => JSON.parse(text);
+export const jsonValuesOf = (text) => Object.freeze([JSON.parse(text)]);

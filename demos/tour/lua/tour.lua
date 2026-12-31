@@ -11,7 +11,7 @@ local CelInt, CelProgram, CelString, CelSyntaxError = celvet.CelInt, celvet.CelP
 local celStringList, celStringMap = celvet.celStringList, celvet.celStringMap
 local CelDeclarations, CelFunction, CelOverload = celvet.CelDeclarations, celvet.CelFunction, celvet.CelOverload
 local CelTypeSpec, CelVariable = celvet.CelTypeSpec, celvet.CelVariable
-local celFromJsonTree, celToJson = celvet.celFromJsonTree, celvet.celToJson
+local celFromJson, celToJson = celvet.celFromJson, celvet.celToJson
 local json = require("std/json")
 local is = temper.instance_of
 
@@ -143,9 +143,9 @@ run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada)
 
 print()
 print("== JSON in and out")
--- Plain JSON, read with Temper's std/json, as a variable, and a result
--- back as JSON text.
-local order = celFromJsonTree(json.parseJson('{"id": 7, "items": ["tea", "cake"], "paid": true}'))
+-- Plain JSON, as tables, as lua-cjson or dkjson decodes it, as a
+-- variable, and a result back as JSON text, with Temper's std/json.
+local order = celFromJson({ id = 7, items = { "tea", "cake" }, paid = true })
 print(tostring(order))
 local summary = CelProgram.compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}")
 print("> " .. summary.source)

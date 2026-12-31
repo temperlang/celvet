@@ -3,6 +3,7 @@
 //     dotnet bin/Release/net10.0/Bench.dll check WORKLOADS
 //     dotnet bin/Release/net10.0/Bench.dll time PLAN WORKLOADS
 //     dotnet bin/Release/net10.0/Bench.dll mem LIBRARY WORKLOADS COPIES
+//     dotnet bin/Release/net10.0/Bench.dll host DOCS   (Host.cs)
 //
 // See ../README.md for the formats and what each task does.
 
@@ -18,6 +19,11 @@ using CelNetTypes = Cel.Common.Types;
 using CelNetRef = Cel.Common.Types.Ref;
 using CellyValues = Celly.Values;
 
+if (args[0] == "host")
+{
+    HostBench.Run(args[1]);
+    return;
+}
 var workloads = ReadWorkloads(args[0] == "check" ? args[1] : args[2]);
 switch (args[0])
 {

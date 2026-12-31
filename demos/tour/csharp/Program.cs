@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using Celvet;
 using TemperLang.Std.Json;
 
@@ -86,9 +87,10 @@ Cel.Run("string(timestamp(1234567890)) + ' ' + string(duration('1m1ms'))", ada);
 
 Console.WriteLine();
 Console.WriteLine("== JSON in and out");
-// Plain JSON, read with Temper's std/json, as a variable, and a result
-// back as JSON text.
-var order = CelvetGlobal.CelFromJsonTree(JsonGlobal.ParseJson("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}"));
+// Plain JSON, as System.Text.Json reads it, as a variable, and a result
+// back as JSON text, with Temper's std/json.
+using var document = JsonDocument.Parse("{\"id\": 7, \"items\": [\"tea\", \"cake\"], \"paid\": true}");
+var order = CelvetGlobal.CelFromJson(document.RootElement);
 Console.WriteLine(order);
 var summary = CelProgram.Compile("{'id': int(order.id), 'count': size(order.items), 'at': timestamp(1234567890)}");
 Console.WriteLine($"> {summary.Source}");
